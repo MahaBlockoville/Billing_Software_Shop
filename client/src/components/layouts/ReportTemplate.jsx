@@ -121,7 +121,10 @@ class ReportTemplate extends Component {
         <td className="item_cell" style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
           <div>
           {
-          data.selectionOption && data.selectionOption.label 
+          data.selectionOption && data.selectionOption.label   
+          }
+          {
+            data.gst_number ? ' -  GST NUMBER: '  + data.gst_number : ""
           }
           </div>
           <br/>
