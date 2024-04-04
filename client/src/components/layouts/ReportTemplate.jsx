@@ -74,7 +74,8 @@ class ReportTemplate extends Component {
         <div id="Buyer Details" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}}>
           <div>{this.props.name} </div>
           <div> {this.props.address} </div>
-          <div>{this.props.phone}</div> 
+          <div>Ph: {this.props.phone}</div> 
+          <div>GSTIN: {this.props?.gst_number}</div> 
           </div>
       </div>
     </td>

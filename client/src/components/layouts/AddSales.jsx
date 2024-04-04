@@ -457,6 +457,19 @@ class AddSales extends Component {
                             <div className="row">
                               {/* team */}
                               <div className="col">
+                              <label>GST Number</label>
+                              <input
+                                type="text"
+                                name="gst_number"
+                                value={this.state.gst_number}
+                                className="form-control mb-3 "
+                                placeholder="Type value"
+                                onChange={(e) =>
+                                  this.onChange
+                                }
+                              />
+                            </div>
+                              <div className="col">
                                 <label htmlFor="team">Sales Person</label>
                                 <select
                                   className="form-control"
@@ -567,23 +580,6 @@ class AddSales extends Component {
                                     </div>
                                     {this.state.type === "wgst" && (
                                       <div className="row">
-                                        <div className="col-md-3">
-                                          <label>GST Number</label>
-                                          <input
-                                            type="text"
-                                            name="gst_number"
-                                            value={data.gst_number}
-                                            className="form-control mb-3 "
-                                            placeholder="Type value"
-                                            onChange={(e) =>
-                                              this.handleList(
-                                                i,
-                                                "gst_number",
-                                                e.target.value
-                                              )
-                                            }
-                                          />
-                                        </div>
                                         <div className="col-md-3">
                                           <label>GST Percentage</label>
                                           <input

@@ -20,8 +20,10 @@ class GenerateSalesReport extends Component {
     const saleId = this.props.match.params.id;
     this.setState({sale_id: saleId});
     const salesData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getSaleData/${saleId}`);
-    const branchData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getBranchDataByName/${salesData.data.branch}`);
+    const branchName = salesData.data.branch ? salesData.data.branch : salesData.data.product_list[0].branch;
+    const branchData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getBranchDataByName/${branchName}`);
     const salesCount = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getSaleCount`);
+    console.log(branchData, 'Sales');
     this.setState({
       branchName: process.env.REACT_APP_BILL_NAME,
       branchGst: branchData.data.gst_number,
