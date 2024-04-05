@@ -380,7 +380,7 @@ router.post("/addInWard", async (req, res) => {
 router.post("/addSale", async (req, res) => {
   try {
     let {name, phone, address, email, productList,
-      tenure, payment_type, dos, type, sales_person,
+      tenure, payment_type, dos, type, sales_person, gst_number,
       finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone} = req.body;
     // validation
     if (
@@ -400,7 +400,7 @@ router.post("/addSale", async (req, res) => {
     })
     if(!req.body.sale_id) {
     const newSaleItem = new Sale({
-      name, phone, address, email, product_list: productList,
+      name, phone, address, email, gst_number, product_list: productList,
       tenure, payment_type, dos, type, sales_person, invoice_id,
       finance_name, order_no, shipping_address, 
       shipping_name, shipping_email, shipping_phone
@@ -411,7 +411,7 @@ router.post("/addSale", async (req, res) => {
       Sale.findOneAndUpdate(
         { _id: req.body.sale_id },
         {
-          name, phone, address, email, product_list: productList,
+          name, phone, address, email, gst_number, product_list: productList,
           tenure, payment_type, dos,sales_person, finance_name, order_no, 
           shipping_address, shipping_name, shipping_email, shipping_phone
         },
