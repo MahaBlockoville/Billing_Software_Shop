@@ -465,7 +465,7 @@ class AddSales extends Component {
                                 className="form-control mb-3 "
                                 placeholder="Type value"
                                 onChange={(e) =>
-                                  this.onChange
+                                  this.onChange(e)
                                 }
                               />
                             </div>
