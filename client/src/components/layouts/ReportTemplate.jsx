@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import "../../assets/billTemplate.css";
 import { ToWords } from 'to-words';
 import moment from 'moment';
-import visaka  from "../../assets/images/visaka_icon.jpeg";
+import visaka  from "../../assets/images/mithra_icon.jpeg";
 
 const toWords = new ToWords();
 let body = document.querySelector('body');
