@@ -336,8 +336,8 @@ router.post("/addInWard", async (req, res) => {
         gst_percentage, branch, product: product_value, doi, type, is_sale: false, reference_invoice_number
       });
       const savedInWard = await newInward.save();
-      res.json(savedInWard);
     })
+    res.json({message: 'saved successfully'});
     /**/
 
     }else {
