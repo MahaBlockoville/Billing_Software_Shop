@@ -302,7 +302,7 @@ router.get('/inwardCount', async (req, res) => {
 // @desc: add addInWard by admin
 router.post("/addInWard", async (req, res) => {
   try {
-    console.log("Please enter", req.body.imei_number);
+    console.log("Please enter ", req.body.imei_number);
 
     let {  imei_number, purchase_value, selling_value, 
       gst_percentage, branch, product, doi, type, quantity, reference_invoice_number } = req.body;
@@ -324,7 +324,7 @@ router.post("/addInWard", async (req, res) => {
       const existing = await InWard.findOne({ imei_number: data });
       console.log(existing, 'existing');
       if (existing) {
-        const message = existing.product.category.name  === 'Accessories' ? 
+        const message = existing.product.category.name  === 'Accessories' || existing.product.category.name === 'ACCESSORIES'? 
         "The serial_number is already in use by another stock." : 
         "The imei_number is already in use by another stock.";
         return res.status(400).json({
@@ -335,11 +335,9 @@ router.post("/addInWard", async (req, res) => {
         imei_number: data, purchase_value, selling_value, 
         gst_percentage, branch, product: product_value, doi, type, is_sale: false, reference_invoice_number
       });
-      const savedInWard = await newInward.save();
-      res.json(savedInWard);
+      await newInward.save();
     })
-    /**/
-
+    res.json({message: 'saved'});
     }else {
       const existing = await InWard.findOne({ 
         imei_number: imei_number,
@@ -347,7 +345,7 @@ router.post("/addInWard", async (req, res) => {
       });
       console.log(existing, 'existing');
       if (existing) {
-        const message = existing.product.category.name  === 'Accessories' ? 
+        const message = existing.product.category.name  === 'Accessories' || existing.product.category.name === 'ACCESSORIES' ? 
         "The serial_number is already in use by another stock." : 
         "The imei_number is already in use by another stock.";
         return res.status(400).json({

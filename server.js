@@ -26,7 +26,8 @@ const url = process.env.ATLAS_URI;
 const connectionParams={
     useNewUrlParser: true,
     useCreateIndex: true,
-    useUnifiedTopology: true 
+    useUnifiedTopology: true, 
+    useFindAndModify: false
 }
 mongoose.connect(url,connectionParams)
   .then( () => {

@@ -192,7 +192,7 @@ class AddInWard extends Component {
   onChange = (e) => this.setState({ [e.target.name]: e.target.value });
 
   onQuantityChange = (e) => {
-    console.log(`onQuantityChange`, e.target.value);
+    console.log(`onQuantityChange`, e.target.value, this.state.category);
     if(e.target.value === '') {
       this.setState({
         purchase_value: this.state.initial_purchase_value,
@@ -200,16 +200,24 @@ class AddInWard extends Component {
       });
     } else {
       const imeiNumberList = [];
+      const imei_number_data = [];
       for(let i = e.target.value - 1; i >= 0; i--) {
         imeiNumberList.push(i);
+        if(this.state.category === "Accessories" || this.state.category === "ACCESSORIES") {
+          imei_number_data.push(Math.floor((Math.random() * 1000000000000) + 1));
+        }
       }
+      console.log(`onQuantityChange category`, imei_number_data);
       this.setState({ 
         [e.target.name]: e.target.value,
         purchase_value: this.state.initial_purchase_value * e.target.value,
         selling_value: this.state.initial_selling_value * e.target.value,
-        imeiNumberList: imeiNumberList
+        imeiNumberList: imeiNumberList,
+        imei_number: imei_number_data
       });
     }
+
+
   }
 
   onNumberChange = (i, e) => {
@@ -336,7 +344,7 @@ class AddInWard extends Component {
                                 </div>
                             </div>
                             <div className="row">
-                            {this.state.category !== "Accessories" ? (
+                            {this.state.category !== "Accessories" && this.state.category !== "ACCESSORIES" ? (
                                 this.state.imeiNumberList.map((data) => {
                                   return <div className="col">
                                   <label htmlFor="imei_number">
@@ -365,8 +373,7 @@ class AddInWard extends Component {
                                     value={this.state.imei_number[data]}
                                     className="form-control mb-3 "
                                     placeholder="Serial Number"
-                                    onChange={(e) => this.onNumberChange(data, e)}
-                                    required
+                                    readOnly="true"
                                   />
                                 </div>
                                 })
