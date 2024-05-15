@@ -272,17 +272,18 @@ router.post("/addEmployee", async (req, res) => {
   }
 });
 
-router.get('/inwardCount', async (req, res) => {
+router.get('/inwardCount/:type', async (req, res) => {
   try {
     const inward_list_data = await InWard.aggregate([
       {
         $match: {
             is_sale: false,
+            type: req.params.type
         }
       },
       {
         $group: {
-          _id: '$product.model',
+          _id: '$product.name',
           inward: { $first: '$$ROOT' },
           count: { $sum: 1 }
         },

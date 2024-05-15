@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/anchor-is-valid */
 import React, { Component } from "react";
 import "../../../assets/search-emp/empCard.css";
 import { Link } from "react-router-dom/cjs/react-router-dom.min";
@@ -21,7 +22,7 @@ export default class InWardCard extends Component {
   }
 
   componentDidMount = async () => {
-    const inwardCount = await axios.get(process.env.REACT_APP_API_URL + "/api/admin/inwardCount");
+    const inwardCount = await axios.get(process.env.REACT_APP_API_URL + "/api/admin/inwardCount/" + this.props.type);
     console.log(inwardCount.data, 'inwardCount');
     this.setState({
       countData: inwardCount.data
@@ -87,12 +88,12 @@ export default class InWardCard extends Component {
     console.log("clickExcel", e.target);
   };
 
-  imeiNumberList = (model) => {
+  imeiNumberList = (name) => {
     const number_list = []
     const dataByModel = this.props.inwardList.filter((data) => {
-      return data.product.model === model;
+      return data.product.name === name;
     })
-    console.log(dataByModel, 'inwardCount model')
+    console.log(dataByModel, 'inwardCount name')
     dataByModel.length > 0 && dataByModel.map((data) => {
       return number_list.push(data.imei_number)
     })
@@ -185,7 +186,7 @@ export default class InWardCard extends Component {
                 <tr>
                   <td>
                      <div><b>{product_data.product.name} {" - "} {product_data.product.model} {'/ Count - '} {product_data.count}</b> </div>
-                      {this.imeiNumberList(product_data.product.model).length > 0 && this.imeiNumberList(product_data.product.model).map((data) => (
+                      {this.imeiNumberList(product_data.product.name).length > 0 && this.imeiNumberList(product_data.product.name).map((data) => (
                         <div>{data}</div>
                       ))}
                   </td>
