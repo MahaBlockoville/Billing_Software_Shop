@@ -283,7 +283,7 @@ router.get('/inwardCount/:type', async (req, res) => {
       },
       {
         $group: {
-          _id: '$product.name',
+          _id: '$product.model',
           inward: { $first: '$$ROOT' },
           count: { $sum: 1 }
         },
@@ -294,6 +294,7 @@ router.get('/inwardCount/:type', async (req, res) => {
         }
       }
     ])
+    console.log('================================', inward_list_data)
     res.json(inward_list_data);
   } catch (err) {
     res.status(500).json({ error: err.message });

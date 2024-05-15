@@ -88,10 +88,10 @@ export default class InWardCard extends Component {
     console.log("clickExcel", e.target);
   };
 
-  imeiNumberList = (name) => {
+  imeiNumberList = (model) => {
     const number_list = []
     const dataByModel = this.props.inwardList.filter((data) => {
-      return data.product.name === name;
+      return data.product.model === model;
     })
     console.log(dataByModel, 'inwardCount name')
     dataByModel.length > 0 && dataByModel.map((data) => {
@@ -186,7 +186,7 @@ export default class InWardCard extends Component {
                 <tr>
                   <td>
                      <div><b>{product_data.product.name} {" - "} {product_data.product.model} {'/ Count - '} {product_data.count}</b> </div>
-                      {this.imeiNumberList(product_data.product.name).length > 0 && this.imeiNumberList(product_data.product.name).map((data) => (
+                      {this.imeiNumberList(product_data.product.model).length > 0 && this.imeiNumberList(product_data.product.model).map((data) => (
                         <div>{data}</div>
                       ))}
                   </td>
