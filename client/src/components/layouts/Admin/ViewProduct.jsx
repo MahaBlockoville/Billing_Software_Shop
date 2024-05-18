@@ -10,6 +10,7 @@ import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
 import { createHashHistory } from 'history'
 import SearchProduct from "./SearchProduct";
+import ReactHTMLTableToExcel from 'react-html-table-to-excel-3';
 export const history = createHashHistory()
 
 //import "../../../assets/add-product/addProduct.css";
@@ -21,17 +22,39 @@ export default class ViewProduct extends Component {
 
     this.state = {
       productList: [],
+      groupProductList: [],
       loading: true,
     };
+    this.exportTableRef = React.createRef();
   }
 
   componentDidMount = async () => {
     const productList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getProductList");
     console.log("List: ", productList.data);
+    const groupedData = this.groupByCategory(productList.data);
+    const result = Object.values(groupedData);
+    console.log(result, 'Product group List');
     this.setState({
       productList: productList.data,
+      groupProductList: result,
       loading: false,
     });
+  };
+
+  groupByCategory = (data) => {
+    return data.reduce((acc, item) => {
+      const categoryName = item.category.name;
+      if (!acc[categoryName]) {
+        acc[categoryName] = {
+          category: categoryName,
+          count: 0,
+          items: []
+        };
+      }
+      acc[categoryName].items.push(item);
+      acc[categoryName].count += 1;
+      return acc;
+    }, {});
   };
 
   // to filter data according to search criteria
@@ -72,6 +95,7 @@ export default class ViewProduct extends Component {
           let { user } = value;
 
           const token = localStorage.getItem("auth-token");
+          const currentdate = "product " +  new Date().toISOString().split('T')[0] +'.xlsx';
 
           if (!token) return <Redirect to="/login" />;
           if (user && (user.role !== "admin"  && user.role !== 'branch'))
@@ -98,7 +122,28 @@ export default class ViewProduct extends Component {
                     </div>
 
                       <hr />
-
+                      <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.15.5/xlsx.full.min.js"></script>
+                        <ReactHTMLTableToExcel
+                      id="test-table-xlsx-button"
+                      className="btn btn-primary pull-right"
+                      table="table-to-xlsx"
+                      filetype="xlsx"
+                      buttonText="Download XLSX"
+                      filename={currentdate}
+                      sheet="stock"
+                      currentTableRef={this.exportTableRef.current}
+                      />
+                      &nbsp;&nbsp;&nbsp;&nbsp;
+                      <ReactHTMLTableToExcel
+                      id="test-table-xlsx-button"
+                      className="btn btn-primary pull-right"
+                      table="table-to-xlsx"
+                      filetype="xls"
+                      buttonText="Download XLS"
+                      filename={currentdate}
+                      sheet="stock"
+                      currentTableRef={this.exportTableRef.current}
+                      />
                       {/* branch list */}
                       {this.state.loading ? (
                         <h1 className="text-center">Loading...</h1>
@@ -111,7 +156,7 @@ export default class ViewProduct extends Component {
                             }}
                           >
         <div className="table table-striped sortable">
-         <table className="inputTable searchable sortable">
+         <table className="inputTable searchable sortable" style={{display: 'none'}}>
            <thead>
             <th>Name</th>
             <th>Model</th>
@@ -161,6 +206,37 @@ export default class ViewProduct extends Component {
             </tbody>
            ))}
          </table>
+         <table className="inputTable searchable sortable" id="table-to-xlsx" ref={this.exportTableRef}>
+  <thead>
+    <tr>
+      <th>Category</th> {/* Add a header for Category */}
+      <th>Model</th>
+      <th>Selling Value</th>
+      <th>Purchase Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    {this.state.groupProductList.map((categoryData, categoryIndex) => (
+      categoryData.items.map((itemData, itemIndex) => (
+        <tr key={itemData._id}>
+          {itemIndex === 0 && ( // Render category name only once per category
+            <td rowSpan={categoryData.items.length}>{categoryData.category}</td>
+          )}
+          <td>
+            {itemData.name} {itemData.model} ({itemData.variant})
+          </td>
+          <td>
+            {itemData.selling_value}
+          </td>
+          <td>
+            {itemData.purchase_value}
+          </td>
+        </tr>
+      ))
+    ))}
+  </tbody>
+</table>
+
          </div>
                           </div>
                         </div>

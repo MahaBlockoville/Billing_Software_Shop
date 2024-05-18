@@ -109,6 +109,7 @@ export default class SaleCard extends Component {
             <th></th>
             <th></th>
             <th></th>
+            <th></th>
            </tr>
         {salesList.map((data, index) => (
           <tr>
@@ -117,6 +118,18 @@ export default class SaleCard extends Component {
                <td>{data.product_list[0]?.selectionOption?.label}</td>
                <td>{data.payment_type}</td>
                <td>{this.onGetDate(data.dos)}</td>
+               <td>
+                 <Link
+                    to={`/viewSalesHistory/${data._id}`}
+                    style={{
+                      textDecoration: "none",
+                      display: "flex",
+                      justifyContent: "center",
+                    }}
+                  >
+                    <i className="fa fa-eye"></i>
+                  </Link>
+               </td>
                <td>
                  <Link
                     to={`/editSales/${data._id}`}

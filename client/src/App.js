@@ -51,6 +51,7 @@ import AddExpense from "./components/layouts/Admin/AddExpense";
 import UserProfile from "./components/layouts/UserProfile";
 import AddStockTransfer from "./components/layouts/Admin/AddStockTransfer";
 import ViewStockTransfer from "./components/layouts/Admin/ViewStockTransfer";
+import ViewSaleHistory from "./components/layouts/Admin/View Requests/ViewSaleHistory";
 
 export default class App extends Component {
   render() {
@@ -138,6 +139,11 @@ export default class App extends Component {
                 exact
                 path="/editSales/:id"
                 component={EditSales}
+              />
+              <Route
+                exact
+                path="/viewSalesHistory/:id"
+                component={ViewSaleHistory}
               />
               
               <Route component={PageNotFound} />

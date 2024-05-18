@@ -239,12 +239,13 @@ export default class Payroll extends Component {
                                     <th>Details </th>
                                     <th>Branch</th>
                                     <th>Category</th>
-                                    <th>CREDIT</th>
-                                    <th>DEBIT</th>
+                                    <th>SALE</th>
+                                    <th>PURCHASE</th>
                                     <th></th>
                                     <th></th>
                                   </thead>
                                   {this.state.itemList.map((data, index) => (
+                                    data != null && data !== undefined && data.product !== undefined &&
                                     <tbody>
                                       <td></td>
                                       <td>{data.doi ? 
@@ -255,7 +256,7 @@ export default class Payroll extends Component {
                                         'DD MMM'
                                       )}</td>
                                       <td>
-                                        {data.product && data.product.name
+                                        {data?.product && data.product.name
                                           ? data.product.name
                                           : data.inward.product.name}{" "}
                                         {data.product && data.product.model
@@ -277,8 +278,8 @@ export default class Payroll extends Component {
                                           ? data.product.category.name
                                           : data.inward.product.category.name}
                                       </td>
-                                      <td>{data.inward !== undefined ? parseFloat(data.selling_value).toFixed(2) : ''}</td>
                                       <td>{data.product !== undefined ? parseFloat(data.selling_value).toFixed(2) : ''}</td>
+                                      <td>{data.inward !== undefined ? parseFloat(data.selling_value).toFixed(2) : ''}</td>
                                       <td></td>
                                       <td></td>
                                     </tbody>
@@ -308,8 +309,8 @@ export default class Payroll extends Component {
                                      <td></td>
                                      <td></td>
                                      <td></td>
-                                     <td>{parseFloat(this.state.total_revenue).toFixed(2)}</td>
                                      <td>{parseFloat(this.state.total_expense).toFixed(2)}</td>
+                                     <td>{parseFloat(this.state.total_revenue).toFixed(2)}</td>
                                      <td>{(parseFloat(this.state.total_revenue).toFixed(2) - parseFloat(this.state.total_expense).toFixed(2)).toFixed(2)}</td>
                                      <td></td>
                                   </tbody>

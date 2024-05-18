@@ -127,6 +127,21 @@ export default class InWardCard extends Component {
     }
   };
 
+  getDateDifferenceInDays(startDate, endDate) {
+    const oneDay = 24 * 60 * 60 * 1000; 
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const differenceMs = Math.abs(end - start);
+    return Math.round(differenceMs / oneDay);
+  }
+
+  getDateDifferenceToToday(dateOfInterest) {
+    const today = new Date();
+    const doi = new Date(dateOfInterest);
+    const daysDifference = this.getDateDifferenceInDays(doi, today);
+    return daysDifference;
+  }
+
   render() {
     const { inwardList } = this.props;
     const currentdate = "stock " + this.props.type  + ' ' +  new Date().toISOString().split('T')[0];
@@ -257,7 +272,17 @@ export default class InWardCard extends Component {
                 <td>{data.gst_percentage}</td>
                 <td>{data.purchase_value}{ " / "}{data.selling_value}</td>
                 <td>{data.reference_invoice_number ? data.reference_invoice_number : ''}</td>
-                <td>{this.onGetDate(data.doi)}</td>
+                <td>
+                  {
+                  this.onGetDate(data.doi)
+                  }
+                  <br />
+                  <span style={{color: 'blue', fontSize: '15px'}}>
+                    {
+                      this.getDateDifferenceToToday(data.doi) + " days ago"
+                    }
+                  </span>
+                </td>
                 <td>
                   <Link
                      to={`/editInWard/${data._id}`}
