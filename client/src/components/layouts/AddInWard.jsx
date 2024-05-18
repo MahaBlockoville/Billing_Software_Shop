@@ -140,14 +140,19 @@ class AddInWard extends Component {
       doi,
       type,
       quantity,
-      reference_invoice_number
+      reference_invoice_number,
+      category
     } = this.state;
     console.log(branch, 'branch')
    if (branch === "Select Branch") {
       this.setState({
         error: "Branch is required",
       });
-    } else {
+    } else if(category !== 'Accessories' && (imei_number?.length > 15 || imei_number.length < 15)) {
+      this.setState({
+        error: "Imei_number must be in 15",
+      });
+    }else {
       // disable signup btn
       this.setState({
         disabled: true,
@@ -222,8 +227,14 @@ class AddInWard extends Component {
 
   onNumberChange = (i, e) => {
     const temp = this.state.imei_number;
-    const val = e.target.value;
-    temp[i] = val;
+    let val = e.target.value;
+    if(this.state.category !== 'Accessories') {
+      if (val?.length > 15) {
+        val = val.substring(0, 15)
+        alert('Only allow 15 characters')
+      }
+      temp[i] = val;
+    }
     this.setState({
       imei_number: temp,
     });

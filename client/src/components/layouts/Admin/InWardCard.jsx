@@ -1,3 +1,4 @@
+/* eslint-disable jsx-a11y/anchor-is-valid */
 import React, { Component } from "react";
 import "../../../assets/search-emp/empCard.css";
 import { Link } from "react-router-dom/cjs/react-router-dom.min";
@@ -21,7 +22,7 @@ export default class InWardCard extends Component {
   }
 
   componentDidMount = async () => {
-    const inwardCount = await axios.get(process.env.REACT_APP_API_URL + "/api/admin/inwardCount");
+    const inwardCount = await axios.get(process.env.REACT_APP_API_URL + "/api/admin/inwardCount/" + this.props.type);
     console.log(inwardCount.data, 'inwardCount');
     this.setState({
       countData: inwardCount.data
@@ -92,7 +93,7 @@ export default class InWardCard extends Component {
     const dataByModel = this.props.inwardList.filter((data) => {
       return data.product.model === model;
     })
-    console.log(dataByModel, 'inwardCount model')
+    console.log(dataByModel, 'inwardCount name')
     dataByModel.length > 0 && dataByModel.map((data) => {
       return number_list.push(data.imei_number)
     })
@@ -125,6 +126,21 @@ export default class InWardCard extends Component {
       downloadLink.click();
     }
   };
+
+  getDateDifferenceInDays(startDate, endDate) {
+    const oneDay = 24 * 60 * 60 * 1000; 
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const differenceMs = Math.abs(end - start);
+    return Math.round(differenceMs / oneDay);
+  }
+
+  getDateDifferenceToToday(dateOfInterest) {
+    const today = new Date();
+    const doi = new Date(dateOfInterest);
+    const daysDifference = this.getDateDifferenceInDays(doi, today);
+    return daysDifference;
+  }
 
   render() {
     const { inwardList } = this.props;
@@ -256,7 +272,17 @@ export default class InWardCard extends Component {
                 <td>{data.gst_percentage}</td>
                 <td>{data.purchase_value}{ " / "}{data.selling_value}</td>
                 <td>{data.reference_invoice_number ? data.reference_invoice_number : ''}</td>
-                <td>{this.onGetDate(data.doi)}</td>
+                <td>
+                  {
+                  this.onGetDate(data.doi)
+                  }
+                  <br />
+                  <span style={{color: 'blue', fontSize: '15px'}}>
+                    {
+                      this.getDateDifferenceToToday(data.doi) + " days ago"
+                    }
+                  </span>
+                </td>
                 <td>
                   <Link
                      to={`/editInWard/${data._id}`}

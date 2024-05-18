@@ -17,6 +17,7 @@ const Category = require("../models/category.model");
 const Supplier = require("../models/supplier.model");
 const Product = require("../models/product.model");
 const Expense = require("../models/expense.model");
+const SaleHistory = require("../models/saleHistory.model");
 
 // @desc: register a user
 router.post("/register", async (req, res) => {
@@ -272,12 +273,13 @@ router.post("/addEmployee", async (req, res) => {
   }
 });
 
-router.get('/inwardCount', async (req, res) => {
+router.get('/inwardCount/:type', async (req, res) => {
   try {
     const inward_list_data = await InWard.aggregate([
       {
         $match: {
             is_sale: false,
+            type: req.params.type
         }
       },
       {
@@ -293,6 +295,7 @@ router.get('/inwardCount', async (req, res) => {
         }
       }
     ])
+    console.log('================================', inward_list_data)
     res.json(inward_list_data);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -406,6 +409,14 @@ router.post("/addSale", async (req, res) => {
     const savedSaleItem = await newSaleItem.save();
     res.json(savedSaleItem);
     }else {
+      const newSaleHistoryItem = new SaleHistory({
+        sale_id: req.body.sale_id,
+        name, phone, address, email, gst_number, product_list: productList,
+        tenure, payment_type, dos, type, sales_person, invoice_id,
+        finance_name, order_no, shipping_address, 
+        shipping_name, shipping_email, shipping_phone
+      });
+      await newSaleHistoryItem.save();
       Sale.findOneAndUpdate(
         { _id: req.body.sale_id },
         {
@@ -1107,6 +1118,24 @@ router.get("/getDayBook", async (req, res) => {
       query.doi = { $lte: moment().format('Y-MM-DD') };
       query.type = {$in: ['firstPurchase', 'secondPurchase']}
     }
+    if (req.query.from_date != undefined && req.query.from_date != "" && req.query.to_date != undefined && req.query.to_date != "") {
+      expense_query.doe = {
+        $gte: moment(req.query.from_date).format('YYYY-MM-DD'),
+        $lte: moment(req.query.to_date).format('YYYY-MM-DD')
+      };
+
+      sales_query.dos = { 
+        $gte: moment(req.query.from_date).format('Y-MM-DD'),
+        $lte: moment(req.query.to_date).format('YYYY-MM-DD')
+      };
+      sales_query.type = {$in: ['wgstReturn', 'wogstReturn']}
+
+      query.doi = { 
+        $gte: moment(req.query.from_date).format('Y-MM-DD'),
+        $lte: moment(req.query.to_date).format('YYYY-MM-DD')
+      };
+      query.type = {$in: ['firstPurchase', 'secondPurchase']}
+    }
     if(req.query.branch) {
       expense_query.doe = req.query.branch;
 
@@ -1116,13 +1145,13 @@ router.get("/getDayBook", async (req, res) => {
     }
     console.log(query);
     const inwardList = await InWard.find(query);
-    console.log(inwardList);
+    //console.log(inwardList);
 
     const salesList = await Sale.find(sales_query);
-    console.log(salesList);
+    //console.log(salesList);
 
     const expenseList = await Expense.find(expense_query);
-    console.log(expenseList);
+    //console.log(expenseList);
 
     dayBookData = inwardList.concat(salesList);
     res.send({
@@ -1221,6 +1250,18 @@ router.get("/getSaleData/:id", async (req, res) => {
     res.status(500).json(err);
   }
 });
+
+
+// @desc: get a particular sales data
+router.get("/getSaleHistoryData/:id", async (req, res) => {
+  try {
+    const sale = await SaleHistory.find({sale_id: req.params.id});
+    res.json(sale);
+  } catch (err) {
+    res.status(500).json(err);
+  }
+});
+
 
 // @desc: get a particular sales data
 router.get("/getBranchData/:name", async (req, res) => {
@@ -1376,6 +1417,8 @@ router.post("/searchSale", async (req, res) => {
   if(name !== "") {
     filter.$or =  [ 
       { 'product_list': { $elemMatch: { "selectionOption.label": new RegExp(name, "i") } } },
+      { name: new RegExp(name, "i") },
+      { phone: new RegExp(name, "i") }
     ];
   }
   if(category && category !== 'All' && category !== 'Select'){
