@@ -156,7 +156,7 @@ export default class ViewProduct extends Component {
                             }}
                           >
         <div className="table table-striped sortable">
-         <table className="inputTable searchable sortable" style={{display: 'none'}}>
+         <table className="inputTable searchable sortable" >
            <thead>
             <th>Name</th>
             <th>Model</th>
@@ -206,7 +206,7 @@ export default class ViewProduct extends Component {
             </tbody>
            ))}
          </table>
-         <table className="inputTable searchable sortable" id="table-to-xlsx" ref={this.exportTableRef}>
+         <table className="inputTable searchable sortable" style={{display: 'none'}}id="table-to-xlsx" ref={this.exportTableRef}>
   <thead>
     <tr>
       <th>Category</th> {/* Add a header for Category */}
