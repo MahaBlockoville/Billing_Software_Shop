@@ -216,13 +216,13 @@ class AddInWard extends Component {
   onNumberChange = (i, e) => {
     const temp = this.state.imei_number;
     let val = e.target.value;
-    if(this.state.category !== 'Accessories') {
+    if(this.state.category !== 'ACCESSORIES') {
       if (val?.length > 15) {
         val = val.substring(0, 15)
         alert('Only allow 15 characters')
       }
-      temp[i] = val;
     }
+    temp[i] = val;
     this.setState({
       imei_number: temp,
     });
@@ -343,7 +343,7 @@ class AddInWard extends Component {
                                 </div>
                             </div>
                             <div className="row">
-                            {this.state.category !== "Accessories" ? (
+                            {this.state.category !== "ACCESSORIES" ? (
                                 this.state.imeiNumberList.map((data) => {
                                   return <div className="col">
                                   <label htmlFor="imei_number">
