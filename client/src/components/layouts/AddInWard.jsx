@@ -148,7 +148,7 @@ class AddInWard extends Component {
       this.setState({
         error: "Branch is required",
       });
-    } else if(category !== 'Accessories' && (imei_number?.length > 15 || imei_number.length < 15)) {
+    } else if(category !== 'Accessories' && category !== 'ACCESSORIES' && (imei_number?.length > 15 || imei_number.length < 15)) {
       this.setState({
         error: "Imei_number must be in 15",
       });
