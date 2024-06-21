@@ -1397,16 +1397,23 @@ router.post("/searchInward", async (req, res) => {
 // @desc: search sale component
 router.post("/searchSale", async (req, res) => {
   let name = req.body.name;
-  let dos = req.body.dos;
+  let from_dos = req.body.from_dos;
+  let to_dos = req.body.to_dos;
   let category = req.body.category;
   let type = req.body.type;
   let branch = req.body.branch;
-
-  if (dos === "") dos = new RegExp(/.+/s);
+  if(from_dos === "" )from_dos = new RegExp(/.+/s);
+  if(to_dos === "" )to_dos = new RegExp(/.+/s);
   if(branch === "" )branch = new RegExp(/.+/s);
+
   let filter = {
     $and: [
-      { dos: new RegExp(dos, "i") }
+      { 
+        dos: {
+          $gte: from_dos,
+          $lte: to_dos
+        } 
+      }
     ]
   };
   

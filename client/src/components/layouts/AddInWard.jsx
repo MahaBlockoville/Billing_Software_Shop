@@ -140,8 +140,7 @@ class AddInWard extends Component {
       doi,
       type,
       quantity,
-      reference_invoice_number,
-      category
+      reference_invoice_number
     } = this.state;
     console.log(branch, 'branch')
    if (branch === "Select Branch") {

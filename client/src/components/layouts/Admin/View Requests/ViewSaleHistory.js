@@ -4,8 +4,6 @@ import { Redirect } from "react-router-dom";
 import axios from "axios";
 import { Spring } from "react-spring/renderprops";
 import "../../../../assets/add-emp/addEmp.css";
-import AdminSidePanel from "../AdminSidePanel";
-import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
 //import Select from "react-select";
 
@@ -70,7 +68,7 @@ class ViewSaleHistory extends Component {
     return (
       <Consumer>
         {(value) => {
-          let { user, dispatch, token } = value;
+          let { user, token } = value;
           if (token === undefined) token = "";
 
           if (token) {
