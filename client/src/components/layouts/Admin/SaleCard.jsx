@@ -71,7 +71,7 @@ export default class SaleCard extends Component {
 
   render() {
     const { salesList } = this.props;
-    const currentdate = "sales " + this.props.type  + ' '+ new Date().toISOString().split('T')[0] +'.xlsx';
+    const currentdate = "sales " + this.props.type  + ' '+ new Date().toISOString().split('T')[0];
     return (        
         <div className="table table-striped sortable">
           <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.15.5/xlsx.full.min.js"></script>
@@ -117,6 +117,7 @@ export default class SaleCard extends Component {
                <td>{data.phone}</td>
                <td>{data.product_list[0]?.selectionOption?.label}</td>
                <td>{data.payment_type}</td>
+               <td>{data.product_list[0]?.selling_value}</td>
                <td>{this.onGetDate(data.dos)}</td>
                <td>
                  <Link
