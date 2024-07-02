@@ -57,7 +57,7 @@ export default class ViewInWards extends Component {
   fetchInWardList = async () => {
     const type = this.props.match.params.type;
     const { page, limit } = this.state;
-    const response = await axios.get(process.env.REACT_APP_API_URL + `/api/admin/getInWardList`, {
+    const response = await axios.get(process.env.REACT_APP_API_URL + `/api/admin/getInWardListWithPagination`, {
       params: { page, limit, type }
     });
     this.setState({

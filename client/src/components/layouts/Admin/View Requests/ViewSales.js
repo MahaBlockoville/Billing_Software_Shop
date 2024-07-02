@@ -29,7 +29,7 @@ export default class ViewSales extends Component {
     if(is_branch) {
       params_data.branch = branch;
     }
-    const response = await axios.get(process.env.REACT_APP_API_URL + `/api/admin/getSalesList`, {
+    const response = await axios.get(process.env.REACT_APP_API_URL + `/api/admin/getSalesListWithPagination`, {
       params: params_data
     });
     this.setState({

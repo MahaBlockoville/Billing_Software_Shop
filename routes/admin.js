@@ -985,7 +985,7 @@ router.delete("/deleteProduct/:id", async (req, res) => {
 });
 
 // @desc: get list of all inward
-router.get("/getInWardList", async (req, res) => {
+router.get("/getInWardListWithPagination", async (req, res) => {
   const query = {}
   if(req.query.type) {
     query.type = req.query.type
@@ -1016,7 +1016,7 @@ router.get("/getInWardList", async (req, res) => {
 });
 
 // @desc: get list of all sales
-router.get("/getSalesList", async (req, res) => {
+router.get("/getSalesListWithPagination", async (req, res) => {
   const query = {}
   if(req.query.type) {
     if(req.query.type === 'wgst') {
@@ -1048,6 +1048,50 @@ router.get("/getSalesList", async (req, res) => {
     currentPage: page,
     data: salesList
   });
+});
+
+// @desc: get list of all inward
+router.get("/getInWardList", async (req, res) => {
+  const query = {}
+  if(req.query.type) {
+    query.type = req.query.type
+  }
+  if(req.query.branch) {
+    query.branch = req.query.branch
+  }
+  
+  if(req.query.stock) {
+    query.type = {$in: req.query.stock.split(",")};
+  }
+  query.is_sale = false;
+  console.log(query);
+  const inwardList = await InWard.find(query)      
+    .sort({_id: -1});
+  res.send(inwardList);
+});
+
+// @desc: get list of all sales
+router.get("/getSalesList", async (req, res) => {
+  const query = {}
+  if(req.query.type) {
+    if(req.query.type === 'wgst') {
+      query.type = 'wgst'
+    }
+    if(req.query.type === 'wogst') {
+      query.type = 'wogst'
+    }
+    if(req.query.type === 'return') {
+      query.type = {$in: ['wgstReturn', 'wogstReturn']}
+    }
+  }
+  if(req.query.branch) {
+    query.branch = req.query.branch;
+  }
+  console.log(query);
+
+  const salesList = await Sale.find(query)
+    .sort({_id: -1});
+  res.send(salesList);
 });
 
 // @desc: get list of all inward
