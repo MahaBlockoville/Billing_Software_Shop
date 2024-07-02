@@ -16,7 +16,57 @@ export default class ViewSales extends Component {
       salesList: [],
       branch: '',
       loading: true,
+      page: 1,
+      limit: 10,
+      totalPages: 0,
+      totalItems: 0,
     };
+  }
+
+  fetchSalesList = async (is_branch) => {
+    const { page, limit, branch, type } = this.state;
+    let params_data = {page, limit, type};
+    if(is_branch) {
+      params_data.branch = branch;
+    }
+    const response = await axios.get(process.env.REACT_APP_API_URL + `/api/admin/getSalesList`, {
+      params: params_data
+    });
+    this.setState({
+      loading: false,
+      salesList: response.data.data,
+      totalItems: response.data.totalItems,
+      totalPages: response.data.totalPages,
+    });
+  }
+
+  handlePageChange = (newPage) => {
+    if (newPage > 0 && newPage <= this.state.totalPages) {
+      this.setState({ page: newPage }, this.fetchSalesList);
+    }
+  }
+
+  renderPagination() {
+    const { page, totalPages } = this.state;
+    return (
+      <div>
+        <button
+        className="btn btn-primary"
+          onClick={() => this.handlePageChange(page - 1)}
+          disabled={page === 1}
+        >
+          Prev
+        </button>
+        <span> Page {page} of {totalPages} </span>
+        <button
+                className="btn btn-primary"
+          onClick={() => this.handlePageChange(page + 1)}
+          disabled={page === totalPages}
+        >
+          Next
+        </button>
+      </div>
+    );
   }
 
   componentDidMount = async () => {
@@ -38,20 +88,12 @@ export default class ViewSales extends Component {
         admin: adminRes.data.user,
       });
       if(adminRes.data.user && adminRes.data.user.role === 'branch')  {
-        const salesList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSalesList?type=" + type + "&branch=" + adminRes.data.user.name);
-        console.log("List: ", salesList.data);
+        this.fetchSalesList('branch');
         this.setState({
-          salesList: salesList.data,
-          branch: adminRes.data.user ? adminRes.data.user.name : '',
-          loading: false,
+          branch: adminRes.data.user ? adminRes.data.user.name : ''
         });
       } else {
-        const salesList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSalesList?type=" + type);
-        console.log("List: ", salesList.data);
-        this.setState({
-          salesList: salesList.data,
-          loading: false,
-        });
+        this.fetchSalesList();
       }
     }
   };
@@ -63,12 +105,7 @@ export default class ViewSales extends Component {
       prevProps.match.params.type !==  this.props.match.params.type) {
       const type = this.props.match.params.type;
       this.setState({type: type});
-      const salesList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSalesList?type="+ type);
-      console.log("List: ", salesList.data);
-      this.setState({
-        salesList: salesList.data,
-        loading: false,
-      });
+      this.fetchSalesList();
     }
   }
 
@@ -121,6 +158,7 @@ export default class ViewSales extends Component {
                             }}
                           >
                           <SaleCard salesList={this.state.salesList}  type={this.state.type} />
+                          {this.renderPagination()}
                           </div>
                         </div>
                       ) : (
