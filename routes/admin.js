@@ -1015,9 +1015,23 @@ router.get("/getInWardList", async (req, res) => {
     query.type = {$in: req.query.stock.split(",")};
   }
   query.is_sale = false;
+
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+
   console.log(query);
-  const inwardList = await InWard.find(query).sort({_id: -1});
-  res.send(inwardList);
+  const inwardList = await InWard.find(query)      
+      .sort({_id: -1})
+      .skip(skip)
+      .limit(limit);
+  const totalItems = await InWard.countDocuments(query);
+  res.send({
+    totalItems,
+    totalPages: Math.ceil(totalItems / limit),
+    currentPage: page,
+    data: inwardList
+  });
 });
 
 // @desc: get list of all sales
@@ -1038,8 +1052,21 @@ router.get("/getSalesList", async (req, res) => {
     query.branch = req.query.branch;
   }
   console.log(query);
-  const salesList = await Sale.find(query).sort({_id: -1});
-  res.send(salesList);
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  const salesList = await Sale.find(query)
+    .sort({_id: -1}) 
+    .skip(skip)
+    .limit(limit);
+  const totalItems = await Sale.countDocuments(query);
+  res.send({
+  totalItems,
+  totalPages: Math.ceil(totalItems / limit),
+  currentPage: page,
+  data: salesList
+  });
 });
 
 // @desc: get list of all sales

@@ -101,20 +101,6 @@ export default class InWardCard extends Component {
     return number_list.length > 0 ? number_list : [];
   };
 
-  // generateBarCode = () => {
-  //   const qrCodeURL = document.getElementById('barCodeEl')
-  //     .toDataURL("image/png")
-  //     .replace("image/png", "image/octet-stream");
-  //   console.log(qrCodeURL)
-  //   let aEl = document.createElement("a");
-  //   aEl.href = qrCodeURL;
-  //   const bar_name = "Bar_Code_" +  new Date().toISOString().split('T')[0] + '.png';
-  //   aEl.download = bar_name;
-  //   document.body.appendChild(aEl);
-  //   aEl.click();
-  //   document.body.removeChild(aEl);
-  // };
-
   downloadQR = (e, imei_number) => {
     e.preventDefault();
     const canvas = this.downloadRef.current?.children[0];
