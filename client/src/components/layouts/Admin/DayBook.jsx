@@ -123,28 +123,21 @@ export default class DayBook extends Component {
                                 {this.state.itemList.map((data, index) => (
                                   <tbody>
                                     <td>
-                                      {data.product && data.product.name
-                                        ? data.product.name
-                                        : data.inward.product.name}{" "}
-                                      {data.product && data.product.model
-                                        ? data.product.model
-                                        : data.inward.product.model}{" "}
-                                      {data.product && data.product.variant
-                                        ? data.product.variant
-                                        : data.inward.product.variant}{" "}
-                                      {data.product && data.product.color
-                                        ? data.product.color
-                                        : data.inward.product.color}
+                                      {
+                                        data.product_list[0] && data.product_list[0].selectionOption
+                                        ? data.product_list[0].selectionOption.label
+                                        : data.inward.product.name + " " + data.inward.product.model + "" + data.inward.product.color
+                                      }
                                     </td>
                                     <td>{data.branch}</td>
                                     <td>
-                                      {data.imei_number
-                                        ? data.imei_number
+                                      {data.product_list[0].imei_number
+                                        ? data.product_list[0].imei_number
                                         : data.inward.product.imei_number}
                                     </td>
                                     <td>
-                                      {data.product && data.product.category
-                                        ? data.product.category.name
+                                      {data.product_list[0]
+                                        ? data.product_list[0].category
                                         : data.inward.product.category.name}
                                     </td>
                                     <td>{data.selling_value}</td>
