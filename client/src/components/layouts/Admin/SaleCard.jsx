@@ -117,6 +117,7 @@ export default class SaleCard extends Component {
                <td>{data.phone}</td>
                <td>{data.product_list[0]?.selectionOption?.label}</td>
                <td>{data.payment_type}</td>
+               <td>{data.product_list[0]?.selling_value}</td>
                <td>{this.onGetDate(data.dos)}</td>
                <td>
                  <Link
