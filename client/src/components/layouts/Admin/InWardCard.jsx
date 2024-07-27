@@ -8,6 +8,7 @@ import axios from "axios";
 import ReactHTMLTableToExcel from 'react-html-table-to-excel-3';
 import Barcode from 'react-barcode';
 //import { MDBDataTable, MDBBtn } from 'mdbreact';
+import * as XLSX from 'xlsx';
 
 export default class InWardCard extends Component {
   constructor() {
@@ -127,6 +128,66 @@ export default class InWardCard extends Component {
     const daysDifference = this.getDateDifferenceInDays(doi, today);
     return daysDifference;
   }
+  
+  handleDownload = () => {
+    // Parse JSON data
+    let imei_number_list = [];
+    this.state.countData.map((product_data, i) => {
+      this.imeiNumberList(product_data.product.model).length > 0 && this.imeiNumberList(product_data.product.model).map((data) => {
+        imei_number_list.push(data)
+      });
+    });
+    const data = this.state.countData.map(item => ({
+      name: item.product.name,
+      model: item.product.model,
+      count: item.count,
+      imei_number_list: imei_number_list,
+    }));
+    console.log('countData', data)
+    let result = [];
+    data.forEach(item => {
+      let header = `${item.name} ${item.model} / count - ${item.imei_number_list.length}`;
+      result.push(header);
+      for (let i = 0; i < item.imei_number_list.length; i++) {
+          result.push(item.imei_number_list[i]);
+      }
+    });  
+    console.log('countData result', result)
+    // Prepare Excel workbook and initial sheet data
+    const workbook = XLSX.utils.book_new();
+    let rows = [];
+    let column = 0;
+    let rowCount = 0;
+    let sheetIndex = 1;
+    const addNewSheet = () => {
+      const worksheet = XLSX.utils.aoa_to_sheet(rows);
+      XLSX.utils.book_append_sheet(workbook, worksheet, `Sheet${sheetIndex}`);
+      rows = [];
+      column = 0;
+      rowCount = 0;
+      sheetIndex += 1;
+    };
+    result.forEach((item, index) => {
+      let row = item;
+      if (rowCount >= 20) {
+        column += 1;
+        rowCount = 0;
+      }
+      if (column >= 4) {
+        addNewSheet();
+      }
+      if (!rows[rowCount]) rows[rowCount] = [];
+      rows[rowCount][column] = row;
+      rowCount += 1;
+    });
+    // Add the final sheet if there are remaining rows
+    if (rows.length > 0) {
+      addNewSheet();
+    }
+    // Download Excel file
+    XLSX.writeFile(workbook, 'data.xlsx');
+  };
+
 
   render() {
     const { inwardList } = this.props;
@@ -157,45 +218,7 @@ export default class InWardCard extends Component {
         currentTableRef={this.exportTableRef.current}
         />
         &nbsp;&nbsp;&nbsp;&nbsp;
-      <ReactHTMLTableToExcel
-        id="test-table-xlsx-button"
-        className="btn btn-primary pull-right"
-        table="table-to-stock"
-        filetype="xlsx"
-        buttonText="Download Stock XLSX"
-        filename={currentdate}
-        sheet="stock"
-        currentTableRef={this.exportTableStockRef.current}
-        />
-        &nbsp;&nbsp;&nbsp;&nbsp;
-        <ReactHTMLTableToExcel
-        id="test-table-xlsx-button"
-        className="btn btn-primary pull-right"
-        table="table-to-stock"
-        filetype="xls"
-        buttonText="Download Stock XLS"
-        filename={currentdate}
-        sheet="stock"
-        currentTableRef={this.exportTableStockRef.current}
-        />
-
-        {
-          this.state.countData.length > 0 &&
-          <table className="inputTable searchable sortable" id="table-to-stock" ref={this.exportTableStockRef}  style={{display: 'none'}}>
-            {
-              this.state.countData.map((product_data, i) => (
-                <tr>
-                  <td>
-                     <div><b>{product_data.product.name} {" - "} {product_data.product.model} {'/ Count - '} {product_data.count}</b> </div>
-                      {this.imeiNumberList(product_data.product.model).length > 0 && this.imeiNumberList(product_data.product.model).map((data) => (
-                        <div>{data}</div>
-                      ))}
-                  </td>
-                </tr>
-              ))
-            }
-          </table>
-        }
+        <button className={"btn btn-primary"} onClick={this.handleDownload}>Download Stock Report</button>
         {
             inwardList.length > 0 &&
             <table className="inputTable searchable sortable" style={{display: 'none'}} id="table-to-xlsx" ref={this.exportTableRef}>
