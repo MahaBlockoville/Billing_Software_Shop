@@ -169,7 +169,7 @@ export default class InWardCard extends Component {
     };
     result.forEach((item, index) => {
       let row = item;
-      if (rowCount >= 20) {
+      if (rowCount >= 35) {
         column += 1;
         rowCount = 0;
       }
