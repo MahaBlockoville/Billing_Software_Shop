@@ -19,6 +19,8 @@ export default class SearchInWard extends Component {
       branchList: [],
       categoryList: [],
       name: "",
+      from_date: "",
+      to_date: "",
       doi: "",
       category: "",
       dopCheck: false,
@@ -56,12 +58,14 @@ export default class SearchInWard extends Component {
   onSubmit = async (e) => {
     e.preventDefault();
 
-    let { name, doi, category, branch } = this.state;
+    let { name, doi, category, branch, from_date, to_date } = this.state;
 
     try {
       const res = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/searchInward", {
         name,
         doi,
+        from_date,
+        to_date,
         category, 
         branch, 
         type: this.props.type
@@ -139,19 +143,31 @@ export default class SearchInWard extends Component {
               </div>
             </div>
             <div className="col">
-              <label htmlFor="doj">Date</label>
+              <label htmlFor="from_date">From</label>
               <div className="form-group">
                 <input
                   placeholder="Date"
-                  name="doi"
+                  name="from_date"
                   type="date"
-                  id="doi"
+                  id="from_date"
                   className="form-control"
                   onChange={this.onChange}
                 />
               </div>
             </div>
-
+            <div className="col">
+              <label htmlFor="to_date">To</label>
+              <div className="form-group">
+                <input
+                  placeholder="Date"
+                  name="to_date"
+                  type="date"
+                  id="to_date"
+                  className="form-control"
+                  onChange={this.onChange}
+                />
+              </div>
+            </div>
             <div
               className="col"
               style={{

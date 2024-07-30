@@ -278,23 +278,30 @@ router.get('/inwardCount/:type', async (req, res) => {
     const inward_list_data = await InWard.aggregate([
       {
         $match: {
-            is_sale: false,
-            type: req.params.type
+          is_sale: false,
+          type: req.params.type
         }
       },
       {
         $group: {
-          _id: '$product.model',
-          inward: { $first: '$$ROOT' },
-          count: { $sum: 1 }
-        },
+          _id: {
+            model: '$product.model',
+            name: '$product.name' // Assuming name is part of the product object
+          },
+          count: { $sum: 1 },
+          imei_number_list: { $push: '$imei_number' }
+        }
       },
       {
-        $replaceRoot: {
-          newRoot: { $mergeObjects: [{ count: '$count' }, '$inward'] }
+        $project: {
+          _id: 0,
+          name: '$_id.name', // Use the dynamic name from the grouped document
+          model: '$_id.model',
+          count: 1,
+          imei_number_list: 1
         }
       }
-    ])
+    ]);
     console.log('================================', inward_list_data)
     res.json(inward_list_data);
   } catch (err) {
@@ -1429,6 +1436,8 @@ router.post("/searchInward", async (req, res) => {
   let branch = req.body.branch; 
   let category = req.body.category;
   let type = req.body.type;
+  let from_date = req.body.from_date;
+  let to_date = req.body.to_date;
 
   if (doi === "") doi = new RegExp(/.+/s);
   if(branch === "" )branch = new RegExp(/.+/s);
@@ -1461,6 +1470,15 @@ router.post("/searchInward", async (req, res) => {
     filter.$and.push({type: {$in: req.body.stock}});
   }
   filter.$and.push({is_sale: false});
+
+
+  if (req.body.from_date != undefined && req.body.from_date != "" && req.body.to_date != undefined && req.body.to_date != "") {
+    filter.doi = { 
+      $gte: moment(req.body.from_date).format('Y-MM-DD'),
+      $lte: moment(req.body.to_date).format('YYYY-MM-DD')
+    };
+  }
+
   console.log(filter);
   InWard.find(filter).sort({_id: -1})
     .then((emp) => {

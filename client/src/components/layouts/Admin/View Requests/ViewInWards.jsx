@@ -14,6 +14,7 @@ export default class ViewInWards extends Component {
     super();
 
     this.state = {
+      allInwardList: [],
       inwardList: [],
       type: '',
       loading: true,
@@ -143,7 +144,7 @@ export default class ViewInWards extends Component {
                               display: "flex",
                             }}
                           >
-                            <InWardCard inwardList={this.state.inwardList} type={this.state.type} parentCallback={this.handleCallback} />
+                            <InWardCard inwardList={this.state.inwardList} allInwardList={this.state.allInwardList} type={this.state.type} parentCallback={this.handleCallback} />
                             <div className="right">
                           {this.renderPagination()}
                           </div>

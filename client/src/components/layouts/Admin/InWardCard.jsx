@@ -89,19 +89,6 @@ export default class InWardCard extends Component {
     console.log("clickExcel", e.target);
   };
 
-  imeiNumberList = (model) => {
-    const number_list = []
-    const dataByModel = this.props.inwardList.filter((data) => {
-      return data.product.model === model;
-    })
-    console.log(dataByModel, 'inwardCount name')
-    dataByModel.length > 0 && dataByModel.map((data) => {
-      return number_list.push(data.imei_number)
-    })
-
-    return number_list.length > 0 ? number_list : [];
-  };
-
   downloadQR = (e, imei_number) => {
     e.preventDefault();
     const canvas = this.downloadRef.current?.children[0];
@@ -131,24 +118,19 @@ export default class InWardCard extends Component {
   
   handleDownload = () => {
     // Parse JSON data
-    let imei_number_list = [];
-    this.state.countData.map((product_data, i) => {
-      this.imeiNumberList(product_data.product.model).length > 0 && this.imeiNumberList(product_data.product.model).map((data) => {
-        imei_number_list.push(data)
-      });
-    });
+    
     const data = this.state.countData.map(item => ({
-      name: item.product.name,
-      model: item.product.model,
+      name: item.name,
+      model: item.model,
       count: item.count,
-      imei_number_list: imei_number_list,
+      imei_number_list: item.imei_number_list,
     }));
     console.log('countData', data)
     let result = [];
     data.forEach(item => {
-      let header = `${item.name} ${item.model} / count - ${item.imei_number_list.length}`;
+      let header = `${item.name} ${item.model} / count - ${item.count}`;
       result.push(header);
-      for (let i = 0; i < item.imei_number_list.length; i++) {
+      for (let i = 0; i < item.count; i++) {
           result.push(item.imei_number_list[i]);
       }
     });  
