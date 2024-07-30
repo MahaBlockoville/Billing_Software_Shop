@@ -830,7 +830,9 @@ router.get("/returnSale/:id/:type", async (req, res) => {
       { _id: req.params.id },
       { type: type  },
     );
-    await InWard.findOneAndUpdate({_id: sale.inward._id}, {is_sale: false});
+    sale.product_list.map(async (data, i) => {
+      await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: false});
+    })
     console.log(sale);
     res.json(sale);
   } catch (err) {

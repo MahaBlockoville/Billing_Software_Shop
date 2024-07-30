@@ -58,6 +58,7 @@ export default class SaleCard extends Component {
       toast.notify("Changed to return status", {
         position: "top-right",
       });
+      this.props.pageRefresh();
       window.location.reload();
     } catch (err) {
       console.log("Error", e);

@@ -20,6 +20,7 @@ export default class ViewSales extends Component {
       limit: 10,
       totalPages: 0,
       totalItems: 0,
+      pageRefresh: false,
     };
   }
 
@@ -107,6 +108,16 @@ export default class ViewSales extends Component {
       this.setState({type: type});
       this.fetchSalesList();
     }
+    if(this.state.pageRefresh === true) {
+      const type = this.props.match.params.type;
+      this.setState({type: type});
+      this.fetchSalesList();
+      this.setState({pageRefresh: false});
+    }
+  }
+
+  refresh = () => {
+    this.setState({pageRefresh: true});
   }
 
   // to filter data according to search criteria
@@ -157,7 +168,7 @@ export default class ViewSales extends Component {
                               display: "flex",
                             }}
                           >
-                          <SaleCard salesList={this.state.salesList}  type={this.state.type} />
+                          <SaleCard salesList={this.state.salesList}  pageRefresh={this.refresh} type={this.state.type} />
                           {this.renderPagination()}
                           </div>
                         </div>
