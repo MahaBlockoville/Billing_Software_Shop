@@ -9,12 +9,13 @@ import ReactHTMLTableToExcel from 'react-html-table-to-excel-3';
 import Barcode from 'react-barcode';
 //import { MDBDataTable, MDBBtn } from 'mdbreact';
 import * as XLSX from 'xlsx';
-
-export default class InWardCard extends Component {
+import { withRouter } from 'react-router-dom';
+ class InWardCard extends React.Component {
   constructor() {
     super();
     this.state = {
       countData: [],
+      inwardIds: [],
       type: this.props !== undefined && this.props.type ? this.props.type : "",
     };
     this.exportTableRef = React.createRef();
@@ -170,6 +171,37 @@ export default class InWardCard extends Component {
     XLSX.writeFile(workbook, 'data.xlsx');
   };
 
+  handleCheckboxChange = (e, id) => {
+    if (e.target.checked) {
+      this.setState((prevState) => ({
+        inwardIds: [...prevState.inwardIds, id]
+      }));
+    } else {
+      this.setState((prevState) => ({
+        inwardIds: prevState.inwardIds.filter((inwardId) => inwardId !== id)
+      }));
+    }
+  };
+
+  handleDelete = async () => {
+    try {
+    const response = await axios.delete(process.env.REACT_APP_API_URL + '/api/admin/bulk_inwards_delete', { data: { ids: this.state.inwardIds } });
+    console.log(response.data.message); // Optional: handle the response as needed
+    toast.notify(response.data.message, {
+      position: "top-right",
+    });
+    window.location.reload();
+    } catch (error) {
+      console.error('Error updating inwards', error);
+    }
+  }
+
+  navigateToAddStockTransfer = () => {
+    const { inwardIds } = this.state;
+    const idsParam = inwardIds.join(',');
+    this.props.history.push(`/addStockTransfer/${idsParam}`);
+  };
+
 
   render() {
     const { inwardList } = this.props;
@@ -201,6 +233,11 @@ export default class InWardCard extends Component {
         />
         &nbsp;&nbsp;&nbsp;&nbsp;
         <button className={"btn btn-primary"} onClick={this.handleDownload}>Download Stock Report</button>
+        &nbsp;&nbsp;&nbsp;&nbsp;
+        <button className={"btn btn-primary"} onClick={this.navigateToAddStockTransfer}>Multiple Stock Transfer</button>
+        &nbsp;&nbsp;&nbsp;&nbsp;
+        <button className={"btn btn-primary"} onClick={this.handleDelete}>Multiple Delete</button>
+
         {
             inwardList.length > 0 &&
             <table className="inputTable searchable sortable" style={{display: 'none'}} id="table-to-xlsx" ref={this.exportTableRef}>
@@ -251,6 +288,15 @@ export default class InWardCard extends Component {
             </tr>
          {inwardList.map((data, index) => (
            <tr>
+                <td>
+                <input
+                  type="checkbox"
+                  name="is_information_saved"
+                  className="me-2 mt-4"
+                  checked={this.state.inwardIds.includes(data._id)}
+                  onChange={(e) => this.handleCheckboxChange(e, data._id)}
+                />
+                </td>
                 <td>{data.product.name} - {data.product.model} - {data.product.variant} - {data.product.color}</td>
                 <td>{data.imei_number} <br/>
                 <div style={{display: 'none'}} ref={this.downloadRef} className="HpQrcode">
@@ -344,3 +390,4 @@ export default class InWardCard extends Component {
     );
   }
 }
+export default withRouter(InWardCard);

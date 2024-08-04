@@ -1822,5 +1822,31 @@ router.put("/loanPaid", async (req, res) => {
     res.status(500).json(e);
   }
 });
+
+router.put('/bulk_inwards_stock_transfer', async (req, res) => {
+  const { ids, branch } = req.body;
+
+  try {
+    await InWard.updateMany(
+      { _id: { $in: ids } },
+      { $set: { branch: branch } }
+    );
+    res.status(200).send({ message: 'Inwards updated successfully' });
+  } catch (error) {
+    res.status(500).send({ message: 'Error updating inwards', error });
+  }
+});
+
+router.delete('/bulk_inwards_delete', async (req, res) => {
+  const { ids } = req.body;
+  
+  try {
+    await InWard.deleteMany({ _id: { $in: ids } });
+    res.status(200).send({ message: 'Inwards deleted successfully' });
+  } catch (error) {
+    res.status(500).send({ message: 'Error deleting inwards', error });
+  }
+});
+
 // ********************** LOAN APIS START *******************************
 module.exports = router;
