@@ -103,6 +103,8 @@ export default class SaleCard extends Component {
             <th>Phone</th>
              <th>Brand Details </th>
              <th>Payment Type</th>
+             <th>GST (%)</th>
+             <th>Value</th>
              <th>Selling Value</th>
              <th>Date</th>
             <th>
@@ -118,6 +120,8 @@ export default class SaleCard extends Component {
                <td>{data.phone}</td>
                <td>{data.product_list[0]?.selectionOption?.label}</td>
                <td>{data.payment_type}</td>
+               <td>{data.product_list[0]?.gst_percentage}</td>
+               <td>{parseFloat(data.product_list[0]?.selling_value - (data.product_list[0]?.selling_value * (data.product_list[0]?.gst_percentage / 100))).toFixed(2)}</td>
                <td>{data.product_list[0]?.selling_value}</td>
                <td>{this.onGetDate(data.dos)}</td>
                <td>
