@@ -24,6 +24,8 @@ const saleSchema = new Schema({
   shipping_phone: { type: String },
   shipping_address: { type: String },
   shipping_email: { type: String },
+  selling_value: { type: String},
+  is_product: false,
 });
 
 const Sale = mongoose.model("Sale", saleSchema);

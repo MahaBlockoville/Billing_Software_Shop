@@ -18,6 +18,7 @@ const Supplier = require("../models/supplier.model");
 const Product = require("../models/product.model");
 const Expense = require("../models/expense.model");
 const SaleHistory = require("../models/saleHistory.model");
+const mongoose = require('mongoose');
 
 // @desc: register a user
 router.post("/register", async (req, res) => {
@@ -448,6 +449,62 @@ router.post("/addSale", async (req, res) => {
   }
 });
 
+
+router.get('/saleProductCount/:name/:model', async (req, res) => {
+  try {
+    const productCount = await InWard.countDocuments({
+      'product.name': req.params.name, 'product.model': req.params.model
+    })
+
+    await InWard.updateMany(
+      { 'product.name': req.params.name, 'product.model': req.params.model},
+      { $set: {is_sale: false} }
+    );
+
+
+    console.log('productCount', productCount)
+    res.json(productCount);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+})
+
+
+// @desc: add addSaleProcut by admin
+router.post("/addSaleProcut", async (req, res) => {
+  try {
+    let {product, quantity, name, phone, address, email,
+      tenure, payment_type, dos, type, sales_person, gst_number,
+      finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone, selling_value} = req.body;
+    // validation
+    
+    const salesCount = await Sale.countDocuments({
+      type: {$in: ['wgst', 'wogst']}
+    })
+    const invoice_id = process.env.INVOICE_ID + '/00' + (parseInt(salesCount) + 1);    
+    if(!req.body.sale_id) {
+    const inward_documents = await InWard.find({
+      is_sale: false, 
+      'product._id': mongoose.Types.ObjectId(product)
+    }).sort({ createdAt: 1 }).limit(parseInt(quantity));
+    inward_documents.map(async (data, i) => {
+      await InWard.findOneAndUpdate({_id: data._id}, {is_sale: true});
+    })
+    // Adjust sorting if needed
+    const newSaleItem = new Sale({
+      name, phone, address, email, gst_number, product_list: inward_documents,
+      tenure, payment_type, dos, type, sales_person, invoice_id,
+      finance_name, order_no, shipping_address, 
+      shipping_name, shipping_email, shipping_phone, is_product: true, selling_value
+    });
+    const savedSaleItem = await newSaleItem.save();
+    res.json(savedSaleItem);
+    }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // @desc: get list of all emp
 router.get("/getSaleCount", async (req, res) => {
   let query = {};
@@ -814,12 +871,21 @@ router.delete("/deleteStock/:id", async (req, res) => {
 router.delete("/deleteSale/:id", async (req, res) => {
   try {
     const sale_data = await Sale.findOne({_id: req.params.id});
-    sale_data.product_list.map(async (data, i) => {
-      await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: false});
-    })  
-    const deleteSale = await Sale.findByIdAndDelete(req.params.id);
+    if(sale_data.is_product === true) {
+      sale_data.product_list.map(async (data, i) => {
+        await InWard.findOneAndUpdate({_id: data._id}, {is_sale: false});
+      })  
+      const deleteSale = await Sale.findByIdAndDelete(req.params.id);
+      res.json(deleteSale);
 
-    res.json(deleteSale);
+    }else {
+      sale_data.product_list.map(async (data, i) => {
+        await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: false});
+      })  
+      const deleteSale = await Sale.findByIdAndDelete(req.params.id);
+      res.json(deleteSale);
+    }
+
   } catch (err) {
     res.status(500).json({ err: err.message });
   }

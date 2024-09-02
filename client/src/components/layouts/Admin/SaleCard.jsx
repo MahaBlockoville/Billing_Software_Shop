@@ -166,11 +166,28 @@ export default class SaleCard extends Component {
           <tr>
                <td>{data.name}</td>
                <td>{data.phone}</td>
-               <td>{data.product_list[0]?.selectionOption?.label}</td>
+               {
+                data.is_product !== true &&
+                <td>{data.product_list[0]?.selectionOption?.label}</td>
+               }
+               {
+                data.is_product === true &&
+                <td>{data.product_list[0]?.product?.name + '-' + data.product_list[0]?.product?.model
+                  + '-' + data.product_list[0]?.product?.variant + '-' + data.product_list[0]?.product?.color}</td>
+               }
                <td>{data.payment_type}</td>
                <td>{data.product_list[0].discount}</td>
+               {
+                data.is_product !== true &&
                <td>{data.product_list[0]?.selling_value}</td>
+              }
+              {
+                data.is_product === true &&
+                <td>{data?.selling_value}</td>
+              }
                <td>{this.onGetDate(data.dos)}</td>
+               {
+                data.is_product !== true &&
                <td>
                  <Link
                     to={`/viewSalesHistory/${data._id}`}
@@ -183,18 +200,22 @@ export default class SaleCard extends Component {
                     <i className="fa fa-eye"></i>
                   </Link>
                </td>
-               <td>
-                 <Link
-                    to={`/editSales/${data._id}`}
-                    style={{
-                      textDecoration: "none",
-                      display: "flex",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <i className="fa fa-edit"></i>
-                  </Link>
-               </td>
+              }
+               {
+                data.is_product !== true &&            
+                <td>
+                <Link
+                   to={`/editSales/${data._id}`}
+                   style={{
+                     textDecoration: "none",
+                     display: "flex",
+                     justifyContent: "center",
+                   }}
+                 >
+                   <i className="fa fa-edit"></i>
+                 </Link>
+              </td>
+               }
                <td>
                {
                 this.state.admin && this.state.admin.role === "admin" &&
@@ -231,7 +252,7 @@ export default class SaleCard extends Component {
                         <i className="fa fa-undo"></i>
                       </Link>
                    </td>
-               }
+               }               
                <td>
                <Link
                   to={`/salesBill/${data._id}`}

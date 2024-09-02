@@ -274,6 +274,7 @@ import { withRouter } from 'react-router-dom';
             inwardList.length > 0 &&
             <table className="inputTable searchable sortable">
             <tr>
+            <th></th>
             <th>Brand Details </th>
             <th>IMEI Number</th>
               <th>GST Percentage</th>
