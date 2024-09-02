@@ -201,14 +201,19 @@ class AddInWard extends Component {
       });
     } else {
       const imeiNumberList = [];
+      const imei_number_data = [];
       for(let i = e.target.value - 1; i >= 0; i--) {
         imeiNumberList.push(i);
+        if(this.state.category === "PROCUT") {
+          imei_number_data.push(Math.floor((Math.random() * 1000000000000) + 1));
+        }
       }
       this.setState({ 
         [e.target.name]: e.target.value,
         purchase_value: this.state.initial_purchase_value * e.target.value,
         selling_value: this.state.initial_selling_value * e.target.value,
-        imeiNumberList: imeiNumberList
+        imeiNumberList: imeiNumberList,
+        imei_number: imei_number_data
       });
     }
   }
@@ -343,7 +348,7 @@ class AddInWard extends Component {
                                 </div>
                             </div>
                             <div className="row">
-                            {this.state.category !== "ACCESSORIES" ? (
+                            {(this.state.category !== "ACCESSORIES" && this.state.category !== "PROCUT") ? (
                                 this.state.imeiNumberList.map((data) => {
                                   return <div className="col">
                                   <label htmlFor="imei_number">
@@ -373,6 +378,7 @@ class AddInWard extends Component {
                                     className="form-control mb-3 "
                                     placeholder="Serial Number"
                                     onChange={(e) => this.onNumberChange(data, e)}
+                                    readOnly={this.state.category === "PROCUT" ? true : false}
                                     required
                                   />
                                 </div>

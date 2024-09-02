@@ -53,6 +53,7 @@ class AddSales extends Component {
           selling_value: "",
           gst_percentage: "",
           gst_number: "",
+          discount: "",
         },
       ],
       // error
@@ -336,6 +337,7 @@ class AddSales extends Component {
         selling_value: "",
         gst_percentage: "",
         gst_number: "",
+        discount: ""
       },
     ];
     this.setState({
@@ -574,6 +576,27 @@ class AddSales extends Component {
                                         className="form-control mb-3 "
                                         placeholder="Type value"
                                         readOnly={true}
+                                        required
+                                      />
+                                    </div>
+                                    <div className="col">
+                                      <label>Discount</label>
+                                      <input
+                                        type="number"
+                                        name="discount"
+                                        value={data.discount}
+                                        className="form-control mb-3 "
+                                        placeholder="Type discount"
+                                        onChange={(e) => {                                          
+                                            const updatedExtras = [...this.state.productList];
+                                            updatedExtras[i]['discount'] = e.target.value;
+                                            this.setState({
+                                              productList: updatedExtras,
+                                            });
+                                            console.log(updatedExtras, e.target.value, 'updatedExtras');
+
+                                          }
+                                        }
                                         required
                                       />
                                     </div>

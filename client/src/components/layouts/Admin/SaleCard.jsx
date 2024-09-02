@@ -4,13 +4,14 @@ import { Link } from "react-router-dom/cjs/react-router-dom.min";
 import axios from "axios";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
-import ReactHTMLTableToExcel from 'react-html-table-to-excel-3';
+import * as XLSX from 'xlsx';
 
 export default class SaleCard extends Component {
   constructor() {
     super();
     this.state = {
       type: this.props !== undefined && this.props.type ? this.props.type : "",
+      isReport: false,
     };
     this.exportTableRef = React.createRef();
   }
@@ -64,6 +65,75 @@ export default class SaleCard extends Component {
     }
   };
 
+  handleDownload = () => {
+    // Parse JSON data
+    const data = this.props.salesList.map((item) => ({
+      name: item.name,
+      phone: item.phone,
+      brand: item.product_list[0]?.selectionOption?.label || '',
+      payment_type: item.payment_type,
+      selling_value: item.product_list[0]?.discount ? item.product_list[0]?.selling_value - item.product_list[0]?.discount : item.product_list[0]?.selling_value,
+      dos: this.onGetDate(item.dos),
+    }));
+  
+    console.log('Parsed Data:', data);
+  
+    // Prepare Excel workbook and initial sheet data
+    const workbook = XLSX.utils.book_new();
+    let rows = [];
+    let rowCount = 0;
+    let sheetIndex = 1;
+  
+    // Add headers as the first row
+    const headers = [
+      'Name',
+      'Phone',
+      'Brand Details',
+      'Payment Type',
+      'Selling Value',
+      'Date',
+    ];
+    rows.push(headers);
+  
+    const addNewSheet = () => {
+      const worksheet = XLSX.utils.aoa_to_sheet(rows);
+      XLSX.utils.book_append_sheet(workbook, worksheet, `Sheet${sheetIndex}`);
+      rows = [headers]; // Reset rows and include headers for new sheet
+      rowCount = 0;
+      sheetIndex += 1;
+    };
+  
+    // Populate rows with data
+    data.forEach((item) => {
+      const row = [
+        item.name,
+        item.phone,
+        item.brand,
+        item.payment_type,
+        item.selling_value,
+        item.dos,
+      ];
+  
+      rows.push(row);
+      rowCount += 1;
+  
+      // If row count exceeds 35, create a new sheet
+      if (rowCount >= 35) {
+        addNewSheet();
+      }
+    });
+  
+    // Add the final sheet if there are remaining rows
+    if (rows.length > 1) {
+      addNewSheet();
+    }
+    const currentdate = "sales " + this.props.type  + ' '+ new Date().toISOString().split('T')[0] +'.xlsx';
+
+    // Download Excel file
+    XLSX.writeFile(workbook, currentdate);
+  };
+  
+  
   productDetails = async (data) => {
     console.log("Product Details", data.product_list[0].selectionOption.label);
    return data.product_list[0].selectionOption.label
@@ -71,37 +141,18 @@ export default class SaleCard extends Component {
 
   render() {
     const { salesList } = this.props;
-    const currentdate = "sales " + this.props.type  + ' '+ new Date().toISOString().split('T')[0] +'.xlsx';
     return (        
         <div className="table table-striped sortable">
           <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.15.5/xlsx.full.min.js"></script>
-          <ReactHTMLTableToExcel
-        id="test-table-xlsx-button"
-        className="btn btn-primary pull-right"
-        table="table-to-xlsx"
-        filetype="xlsx"
-        buttonText="Download XLSX"
-        filename={currentdate}
-        sheet="stock"
-        currentTableRef={this.exportTableRef.current}
-        />
-        &nbsp;&nbsp;&nbsp;&nbsp;
-        <ReactHTMLTableToExcel
-        id="test-table-xlsx-button"
-        className="btn btn-primary pull-right"
-        table="table-to-xlsx"
-        filetype="xls"
-        buttonText="Download XLS"
-        filename={currentdate}
-        sheet="stock"
-        currentTableRef={this.exportTableRef.current}
-        />
+
+        <button className={"btn btn-primary"} onClick={this.handleDownload}>Download Report</button>
          <table className="inputTable searchable sortable" id="table-to-xlsx" ref={this.exportTableRef}>
            <tr>
             <th>Name</th>
             <th>Phone</th>
              <th>Brand Details </th>
              <th>Payment Type</th>
+             <th>Discount</th>
              <th>Selling Value</th>
              <th>Date</th>
             <th>
@@ -117,6 +168,7 @@ export default class SaleCard extends Component {
                <td>{data.phone}</td>
                <td>{data.product_list[0]?.selectionOption?.label}</td>
                <td>{data.payment_type}</td>
+               <td>{data.product_list[0].discount}</td>
                <td>{data.product_list[0]?.selling_value}</td>
                <td>{this.onGetDate(data.dos)}</td>
                <td>
