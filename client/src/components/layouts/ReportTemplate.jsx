@@ -160,7 +160,8 @@ class ReportTemplate extends Component {
   }
 
 {
-    this.props.is_product === true && 
+    this.props.is_product === true  && this.props.procut_list && this.props.procut_list.map((data, index) => {
+      return  <> 
       <tr className="bold" style={
         {
         //backgroundImage: `url(${local})`, 
@@ -175,44 +176,45 @@ class ReportTemplate extends Component {
         height: '100px',
         backgroundSize: '400px'}
         }>
-        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}> {1} </td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}> {index+1} </td>
         <td className="item_cell" style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
           <div>
           {
-          this.props.product_list[0].product.name + '-' + this.props.product_list[0].product.model 
-            + '-' + this.props.product_list[0].product.variant + '-' + this.props.product_list[0].product.color   
+          data.selectionOption && data.selectionOption.label   
           }
           {
-            this.props.gst_number ? ' -  GST NUMBER: '  + this.props.gst_number : ""
+            data.gst_number ? ' -  GST NUMBER: '  + data.gst_number : ""
           }
           </div>
           <br/>
           <div>
-              CGST {this.props.product_list[0].gst_percentage / 2} %
+              CGST {data.gst_percentage / 2} %
           </div>
           <br/>
           <div>
-          SGST {this.props.product_list[0].gst_percentage / 2} %
+          SGST {data.gst_percentage / 2} %
           </div>
         </td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}></td>
-        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{this.props.product_list.length}</td>
-        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{this.props.product_list[0].selling_value}</td>
-        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{this.props.gst_percentage}</td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>1</td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{data.selling_value - (data.selling_value * (data.gst_percentage / 100))}</td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{data.gst_percentage}</td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
           <div>
-          {parseFloat(this.props.selling_value - (this.props.selling_value * (this.props.product_list[0].gst_percentage / 100))).toFixed(2)}
+          {parseFloat(data.selling_value - (data.selling_value * (data.gst_percentage / 100))).toFixed(2)}
           </div>
           <br/>
           <div>
-          {parseFloat(((this.props.selling_value * (this.props.product_list[0].gst_percentage / 100))) / 2).toFixed(2)}
+          {parseFloat(((data.selling_value * (data.gst_percentage / 100))) / 2).toFixed(2)}
           </div>
           <br/>
           <div>
-          {parseFloat(((this.props.selling_value * (this.props.product_list[0].gst_percentage / 100))) / 2).toFixed(2)}
+          {parseFloat(((data.selling_value * (data.gst_percentage / 100))) / 2).toFixed(2)}
           </div>
         </td>
       </tr>
+      </>
+    })
   }
   <tr style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'bold', border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
     <td style={{ border: '3px solid black',alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}} colspan="3">Total Amount</td>

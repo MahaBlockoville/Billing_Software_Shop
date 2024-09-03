@@ -172,19 +172,25 @@ export default class SaleCard extends Component {
                }
                {
                 data.is_product === true &&
-                <td>{data.product_list[0]?.product?.name + '-' + data.product_list[0]?.product?.model
-                  + '-' + data.product_list[0]?.product?.variant + '-' + data.product_list[0]?.product?.color}</td>
+                <td>{data.procut_list[0]?.selectionOption?.label}</td>
                }
                <td>{data.payment_type}</td>
+               {
+                data.is_product !== true &&
                <td>{data.product_list[0].discount}</td>
+              }
+              {
+                data.is_product === true &&
+                <td>{data.procut_list[0]?.discount}</td>
+               }
                {
                 data.is_product !== true &&
                <td>{data.product_list[0]?.selling_value}</td>
               }
               {
                 data.is_product === true &&
-                <td>{data?.selling_value}</td>
-              }
+                <td>{data.procut_list[0]?.selling_value}</td>
+               }
                <td>{this.onGetDate(data.dos)}</td>
                {
                 data.is_product !== true &&

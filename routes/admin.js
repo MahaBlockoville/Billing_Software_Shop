@@ -456,10 +456,10 @@ router.get('/saleProductCount/:name/:model', async (req, res) => {
       'product.name': req.params.name, 'product.model': req.params.model
     })
 
-    await InWard.updateMany(
+/*    await InWard.updateMany(
       { 'product.name': req.params.name, 'product.model': req.params.model},
       { $set: {is_sale: false} }
-    );
+    );*/
 
 
     console.log('productCount', productCount)
@@ -473,7 +473,7 @@ router.get('/saleProductCount/:name/:model', async (req, res) => {
 // @desc: add addSaleProcut by admin
 router.post("/addSaleProcut", async (req, res) => {
   try {
-    let {product, quantity, name, phone, address, email,
+    let {procutList, name, phone, address, email,
       tenure, payment_type, dos, type, sales_person, gst_number,
       finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone, selling_value} = req.body;
     // validation
@@ -481,24 +481,36 @@ router.post("/addSaleProcut", async (req, res) => {
     const salesCount = await Sale.countDocuments({
       type: {$in: ['wgst', 'wogst']}
     })
-    const invoice_id = process.env.INVOICE_ID + '/00' + (parseInt(salesCount) + 1);    
+    const invoice_id = process.env.INVOICE_ID + '/00' + (parseInt(salesCount) + 1);       
     if(!req.body.sale_id) {
-    const inward_documents = await InWard.find({
-      is_sale: false, 
-      'product._id': mongoose.Types.ObjectId(product)
-    }).sort({ createdAt: 1 }).limit(parseInt(quantity));
-    inward_documents.map(async (data, i) => {
-      await InWard.findOneAndUpdate({_id: data._id}, {is_sale: true});
-    })
+      for (const procut of procutList) {
+        const inward_documents = await InWard.find({
+          is_sale: false,
+          'product._id': mongoose.Types.ObjectId(procut.product),
+        })
+        .sort({ createdAt: 1 })
+        .limit(parseInt(procut.quantity));
+      
+        // Loop through each inward document and update gst_percentage
+        for (const data of inward_documents) {
+          // Add the gst_percentage to the current product
+          procut.gst_percentage = data.gst_percentage;
+          procut.branch = data.branch;
+          procut.discount = '';
+          // Update the inward document to mark it as sold
+          await InWard.findOneAndUpdate({ _id: data._id }, { is_sale: true });
+        }
+      }
+    console.log("procut_list", procutList);
     // Adjust sorting if needed
     const newSaleItem = new Sale({
-      name, phone, address, email, gst_number, product_list: inward_documents,
+      name, phone, address, email, gst_number, procut_list: procutList,
       tenure, payment_type, dos, type, sales_person, invoice_id,
       finance_name, order_no, shipping_address, 
       shipping_name, shipping_email, shipping_phone, is_product: true, selling_value
     });
     const savedSaleItem = await newSaleItem.save();
-    res.json(savedSaleItem);
+    res.json(newSaleItem);
     }
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -872,12 +884,17 @@ router.delete("/deleteSale/:id", async (req, res) => {
   try {
     const sale_data = await Sale.findOne({_id: req.params.id});
     if(sale_data.is_product === true) {
-      sale_data.product_list.map(async (data, i) => {
-        await InWard.findOneAndUpdate({_id: data._id}, {is_sale: false});
-      })  
+      sale_data.procut_list.map(async (procut) => {
+        const inward_documents = await InWard.find({
+          is_sale: false, 
+          'product._id': mongoose.Types.ObjectId(procut.product)
+        }).sort({ createdAt: 1 }).limit(parseInt(procut.quantity));
+        inward_documents.map(async (data, i) => {
+          await InWard.findOneAndUpdate({_id: data._id}, {is_sale: false});
+        })
+      })
       const deleteSale = await Sale.findByIdAndDelete(req.params.id);
       res.json(deleteSale);
-
     }else {
       sale_data.product_list.map(async (data, i) => {
         await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: false});

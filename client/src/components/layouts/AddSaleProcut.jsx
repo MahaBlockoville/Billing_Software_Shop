@@ -48,10 +48,48 @@ class AddSaleProcut extends Component {
       product: '',
       quantity: 0,
       productCount: '',
+      procutList: [
+        {
+          selectionOption: {},
+          productCount: '',
+          product: '',
+          selling_value: '',
+          initial_selling_value: '',
+          quantity: 0,
+        }
+      ],
       // error
       error: "",
     };
   }
+
+  addList = (e) => {
+    e.preventDefault();
+    const updatedExtras = [
+      ...this.state.procutList,
+      {
+        selectionOption: {},
+        productCount: '',
+        product: '',
+        selling_value: '',
+        initial_selling_value: '',
+        quantity: 0,
+      },
+    ];
+    this.setState({
+      procutList: updatedExtras,
+    });
+  };
+
+  removeList = (e, i) => {
+    console.log(`Removing ${i}`);
+    e.preventDefault();
+    const temp = [...this.state.procutList];
+    temp.splice(i, 1);
+    this.setState({
+      procutList: temp,
+    });
+  };
 
   componentDidMount = async () => {
     const type = this.props.match.params.type;
@@ -239,6 +277,7 @@ class AddSaleProcut extends Component {
       shipping_email,
       shipping_phone,
       salesCount,
+      procutList
     } = this.state;
 
     // disable signup btn
@@ -272,6 +311,7 @@ class AddSaleProcut extends Component {
             shipping_name,
             shipping_email,
             shipping_phone,
+            procutList
           }
         );
         toast.notify("Added new item", {
@@ -301,68 +341,6 @@ class AddSaleProcut extends Component {
     e.preventDefault();
     this.props.history.push("/viewSales/" + this.state.type);
   };
-
-  onProductSelect = async (product_id) => {
-    const currentProduct = this.state.productList.filter(
-      (product) => product_id === product._id
-    );
-    console.log(
-      currentProduct,
-      "currentProduct",
-      this.state.productList,
-      product_id
-    );
-
-
-    const productCount = await axios.get(process.env.REACT_APP_API_URL + "/api/admin/saleProductCount/" + currentProduct[0].name + "/" + currentProduct[0].model);
-    console.log(productCount, 'productCount');
-
-
-    this.setState({
-      productCount: productCount.data,
-      product: product_id,
-      name: currentProduct[0].name,
-      model: currentProduct[0].model,
-      variant: currentProduct[0].variant,
-      color: currentProduct[0].color,
-      purchase_value: currentProduct[0].purchase_value,
-      initial_purchase_value: currentProduct[0].purchase_value,
-      initial_selling_value: currentProduct[0].selling_value,
-      selling_value: currentProduct[0].selling_value,
-      category: currentProduct[0].category.name,
-      selectionOption: {
-        value: product_id,
-        label:
-          currentProduct[0].name +
-          " - " +
-          currentProduct[0].model +
-          " - " +
-          currentProduct[0].variant +
-          " - " +
-          currentProduct[0].color,
-      },
-    });
-  };
-
-
-  onQuantityChange = (e) => {
-    console.log(`onQuantityChange`, e.target.value);
-    if(e.target.value === '') {
-      this.setState({
-        purchase_value: this.state.initial_purchase_value,
-        selling_value: this.state.initial_selling_value,
-      });
-    } else {
-      
-      this.setState({ 
-        [e.target.name]: e.target.value,
-        purchase_value: this.state.initial_purchase_value * e.target.value,
-        selling_value: this.state.initial_selling_value * e.target.value,
-      });
-    }
-  }
-
-
 
   render() {
     return (
@@ -418,19 +396,46 @@ class AddSaleProcut extends Component {
                           >
                             <h3 className="">Procut Sales</h3>
                             <hr />
+                            <div className="locations">
+                            {this.state.procutList &&
+                              Array.isArray(this.state.procutList) &&
+                              this.state.procutList.map((data, i) => (
+                            <div className="my-2 mt-md-4" key={i}>
                             <div className="row">
                               <div className="col">
                                 <label className="product">Product</label>
                                 <Select
-                                  value={this.state.selectionOption}
+                                  value={data.selectionOption}
                                   options={this.state.productOptions}
-                                  onChange={(e) =>
-                                    this.onProductSelect(e.value)
+                                  onChange={async (e) =>  {
+                                    const updatedExtras = [...this.state.procutList];
+                                    const currentProduct = this.state.productList.filter(
+                                      (product) => e.value === product._id
+                                    );                                                     
+                                    const productCount = await axios.get(process.env.REACT_APP_API_URL + "/api/admin/saleProductCount/" + currentProduct[0].name + "/" + currentProduct[0].model);
+                                    updatedExtras[i]['product'] = currentProduct[0]._id;
+                                    updatedExtras[i]['productCount'] = productCount.data;
+                                    updatedExtras[i]['initial_selling_value'] = currentProduct[0].selling_value;
+                                    updatedExtras[i]['selectionOption'] = {
+                                      value: currentProduct[0]._id,
+                                      label:
+                                        currentProduct[0].name +
+                                        " - " +
+                                        currentProduct[0].model +
+                                        " - " +
+                                        currentProduct[0].variant +
+                                        " - " +
+                                        currentProduct[0].color,
+                                    };
+                                    this.setState({
+                                      procutList: updatedExtras,
+                                    });
+                                    }
                                   }
                                 />
-                                <label className="product">Total Product Count : {this.state.productCount}</label>
+                                <label className="product">Total Product Count : {data.productCount}</label>
                                 <br/>
-                                <label className="product">Remaining Product Count : {parseInt(this.state.productCount) - parseInt(this.state.quantity)}</label>
+                                <label className="product">Remaining Product Count : {parseInt(data.productCount) - parseInt(data.quantity)}</label>
                               </div>
                               <div className="col">
                                   {/* email */}
@@ -442,7 +447,25 @@ class AddSaleProcut extends Component {
                                     name="quantity"
                                     className="form-control mb-3 "
                                     placeholder="Quantity"
-                                    onBlur={this.onQuantityChange}
+                                    value={data.quantity}
+                                    onChange={async (e) =>  {
+                                      if(e.target.value === '') {
+                                        const updatedExtras = [...this.state.procutList];
+                                        updatedExtras[i]['quantity'] = e.target.value;
+                                        updatedExtras[i]['selling_value'] = data.initial_selling_value;
+                                        this.setState({
+                                          procutList: updatedExtras,
+                                        });
+                                      } else {
+                                        const updatedExtras = [...this.state.procutList];
+                                        updatedExtras[i]['quantity'] = e.target.value;
+                                        updatedExtras[i]['selling_value'] = data.initial_selling_value * e.target.value;
+                                        this.setState({
+                                          procutList: updatedExtras,
+                                        });
+                                      }                            
+                                      }  
+                                    }
                                     required
                                   />
                                 </div>
@@ -456,10 +479,29 @@ class AddSaleProcut extends Component {
                                     name="selling_value"
                                     className="form-control mb-3 "
                                     placeholder="Selling Value"
-                                    value={this.state.selling_value}
+                                    value={data.selling_value}
                                     required
                                   />
                                 </div>
+                            {i > 0 && (
+                                      <div className="col" style={{marginTop: '25px'}}>
+                                        <input
+                                          onClick={(e) => this.removeList(e, i)}
+                                          type="button"
+                                          value="Remove"
+                                          className="btn btn-danger"
+                                        />
+                                      </div>
+                                    )}
+                                  </div>
+                                  </div>
+                                ))}
+                              <input
+                                onClick={(e) => this.addList(e)}
+                                type="button"
+                                value="Add"
+                                className="btn btn-primary mt-4"
+                              />
                             </div>
                             <div className="row">
                             <div className="col">
