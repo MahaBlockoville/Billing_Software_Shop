@@ -139,19 +139,29 @@ class ReportTemplate extends Component {
         </td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}></td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>1</td>
-        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{data.selling_value - (data.selling_value * (data.gst_percentage / 100))}</td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
+          {
+            parseFloat(data.selling_value - (data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100)))).toFixed(2)
+          }
+        </td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{data.gst_percentage}</td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
           <div>
-          {parseFloat(data.selling_value - (data.selling_value * (data.gst_percentage / 100))).toFixed(2)}
+          {
+            parseFloat(data.selling_value - (data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100)))).toFixed(2)
+          }
           </div>
           <br/>
           <div>
-          {parseFloat(((data.selling_value * (data.gst_percentage / 100))) / 2).toFixed(2)}
+          {
+            parseFloat((data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100))) / 2).toFixed(2)
+          }
           </div>
           <br/>
           <div>
-          {parseFloat(((data.selling_value * (data.gst_percentage / 100))) / 2).toFixed(2)}
+          {
+            parseFloat((data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100))) / 2).toFixed(2)
+          }
           </div>
         </td>
       </tr>
@@ -197,19 +207,27 @@ class ReportTemplate extends Component {
         </td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}></td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>1</td>
-        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{data.selling_value - (data.selling_value * (data.gst_percentage / 100))}</td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{
+            parseFloat(data.selling_value - (data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100)))).toFixed(2)
+          }</td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{data.gst_percentage}</td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
           <div>
-          {parseFloat(data.selling_value - (data.selling_value * (data.gst_percentage / 100))).toFixed(2)}
+          {
+            parseFloat(data.selling_value - (data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100)))).toFixed(2)
+          }
           </div>
           <br/>
           <div>
-          {parseFloat(((data.selling_value * (data.gst_percentage / 100))) / 2).toFixed(2)}
+          {
+            parseFloat((data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100))) / 2).toFixed(2)
+          }
           </div>
           <br/>
           <div>
-          {parseFloat(((data.selling_value * (data.gst_percentage / 100))) / 2).toFixed(2)}
+          {
+            parseFloat((data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100))) / 2).toFixed(2)
+          }
           </div>
         </td>
       </tr>
