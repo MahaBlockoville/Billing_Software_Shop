@@ -335,7 +335,8 @@ router.post("/addInWard", async (req, res) => {
       const existing = await InWard.findOne({ imei_number: data });
       console.log(existing, 'existing');
       if (existing) {
-        const message = existing.product.category.name  === 'Accessories' ? 
+        const message = existing.product.category.name  === 'Accessories' || existing.product.category.name === 'ACCESSORIES'
+        || existing.product.category.name === 'TEMPERGLASS' ? 
         "The serial_number is already in use by another stock." : 
         "The imei_number is already in use by another stock.";
         return res.status(400).json({

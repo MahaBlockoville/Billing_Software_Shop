@@ -174,12 +174,12 @@ export default class SearchSale extends Component {
                     style={{ cursor: "pointer", fontSize: "20px" }}
                   ></i>
                 </button>
-                <button className="btn btn-secondary" onClick={this.onClickAddProcut} style={{marginTop: '12px'}}>
+                {/* <button className="btn btn-secondary" onClick={this.onClickAddProcut} style={{marginTop: '12px'}}>
                   <i
                     className="fas fa-user-plus"
                     style={{ cursor: "pointer", fontSize: "20px" }}
                   ></i> Procut
-                </button>
+                </button> */}
               </div>
             </div>
           </div>

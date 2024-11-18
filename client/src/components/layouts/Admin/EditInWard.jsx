@@ -297,7 +297,7 @@ export default class EditInWard extends Component {
                                   readOnly={true}
                                 />
                               </div>
-                              {this.state.category !== "Accessories" ? (
+                              {(this.state.category !== "ACCESSORIES" && this.state.category !== "TEMPERGLASS") ? (
                               <div className="col">
                                 {/* email */}
                                 <label htmlFor="imei_number">IMEI Number</label>
@@ -322,6 +322,7 @@ export default class EditInWard extends Component {
                                   className="form-control mb-3 "
                                   placeholder="Serial Number"
                                   onChange={this.onChange}
+                                  readOnly="true"
                                 />
                               </div>
                               )

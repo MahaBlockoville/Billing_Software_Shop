@@ -257,7 +257,10 @@ class ReportTemplate extends Component {
     <td colspan="8" style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'bold', border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>Declarations</td>
   </tr>
   <tr style={{border: '3px solid black'}}>
-    <td colspan="4" rowspan="2" style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal', verticalAlign: 'middle', border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct</td>
+    <td colspan="4" rowspan="2" style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal', verticalAlign: 'middle', border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
+      We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.
+      If any Technical issues you are facing, please contact Authorized service center
+    </td>
     <td colspan="4" style={{ border: '3px solid black', alignItems: 'flex-start', fontSize: '17px', fontWeight: 'bold'}}>
       Sales Man: 
       <div style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}}>
