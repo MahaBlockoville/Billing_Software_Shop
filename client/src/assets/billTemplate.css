@@ -4,6 +4,27 @@
     size: A4;
     margin: 20px;
   }
+  .bill-template {
+    display: flex;
+    justify-content: center; /* Center the bill box horizontally */
+    margin: 20px auto; /* Add vertical margin */
+  }
+  
+  .table {
+    width: 90%; /* Adjust the width to center the table */
+    margin: auto; /* Center the table within the parent container */
+    border-collapse: collapse; /* Remove gaps between table borders */
+  }
+  
+  .table td {
+    text-align: left;
+    padding: 10px; /* Add padding for better readability */
+  }
+  
+  .header-cell {
+    width: 50%; /* Ensure equal width for Buyer and Shipping Details */
+    vertical-align: top;
+  }
   
   body {
     margin: 10px;
