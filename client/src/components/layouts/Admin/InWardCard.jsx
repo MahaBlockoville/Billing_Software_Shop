@@ -10,6 +10,10 @@ import Barcode from 'react-barcode';
 //import { MDBDataTable, MDBBtn } from 'mdbreact';
 import * as XLSX from 'xlsx';
 import { withRouter } from 'react-router-dom';
+import { jsPDF } from "jspdf";
+import ReactDOM from 'react-dom';
+
+
  class InWardCard extends React.Component {
   constructor() {
     super();
@@ -202,7 +206,100 @@ import { withRouter } from 'react-router-dom';
     this.props.history.push(`/addStockTransfer/${idsParam}`);
   };
 
+  handleGenerateBarcodes = () => {
+    const selectedItems = this.props.inwardList.filter((item) =>
+      this.state.inwardIds.includes(item._id)
+    );
+  
+    const canvasPromises = selectedItems.map((item) =>
+      this.generateBarcodeCanvas(item.imei_number)
+    );
+  
+    Promise.all(canvasPromises).then((canvasList) => {
+      this.downloadBarcodesAsPDF(canvasList);
+    });
+  };
+  
+  generateBarcodeCanvas = (value) => {
+    return new Promise((resolve) => {
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+      const barcodeComponent = (
+        <Barcode
+          value={value}
+          renderer="canvas"
+          width={2} // Adjust width per unit
+          height={94} // Adjust height to match 25mm
+            displayValue={true}
+          onRender={() => resolve(canvas)}
+        />
+      );
+  
+      // Temporarily render the barcode to the DOM
+      const wrapper = document.createElement('div');
+      wrapper.style.display = 'none';
+      document.body.appendChild(wrapper);
+      ReactDOM.render(barcodeComponent, wrapper, () => {
+        const barcodeCanvas = wrapper.querySelector('canvas');
+        resolve(barcodeCanvas);
+        document.body.removeChild(wrapper); // Clean up
+      });
+    });
+  };
+  
+  downloadBarcodesAsPDF = (canvasList) => {
+    const pdf = new jsPDF({
+      unit: 'mm', // Use millimeters for positioning
+      format: 'a4', // Ensure A4 page size
+    });
+  
+    // Barcode dimensions (50mm x 25mm)
+    const barcodeWidth = 50;
+    const barcodeHeight = 25;
+  
+    // Positions for barcodes on a page
+    const margin = 10; // Margin from the edges
+    const spaceBetweenBarcodes = 10; // Space between left and right barcodes
+    const rowHeight = barcodeHeight + 15; // Reduced row height (closer spacing)
+  
+    let xLeft = margin; // X-coordinate for left barcode
+    let xRight = margin + barcodeWidth + spaceBetweenBarcodes; // X-coordinate for right barcode
+    let y = margin; // Starting Y-coordinate
+    const textSize = 10; // Reduced text size for "Visaka Mobiles"
 
+    canvasList.forEach((canvas, index) => {
+      const imgData = canvas.toDataURL('image/png');
+      pdf.setFontSize(textSize);
+
+      // Add "Visaka Mobiles" closer to the barcode
+      const titleOffset = 0.5; // Reduced spacing: 2mm above the barcode
+      if (index % 2 === 0) {
+        // Left barcode
+        pdf.text('Visaka Mobiles', xLeft + barcodeWidth / 2, y - titleOffset, {
+          align: 'center',
+        }); // Text centered above left barcode
+        pdf.addImage(imgData, 'PNG', xLeft, y, barcodeWidth, barcodeHeight);
+      } else {
+        // Right barcode
+        pdf.text('Visaka Mobiles', xRight + barcodeWidth / 2, y - titleOffset, {
+          align: 'center',
+        }); // Text centered above right barcode
+        pdf.addImage(imgData, 'PNG', xRight, y, barcodeWidth, barcodeHeight);
+  
+        // Move to the next row after adding the right barcode
+        y += rowHeight;
+      }
+  
+      // After every 10 items (5 rows), start a new page
+      if ((index + 1) % 10 === 0 && index + 1 < canvasList.length) {
+        pdf.addPage();
+        y = margin; // Reset Y-coordinate for new page
+      }
+    });
+  
+    pdf.save('barcodes_with_titles.pdf');
+  };  
+  
   render() {
     const { inwardList } = this.props;
     const currentdate = "stock " + this.props.type  + ' ' +  new Date().toISOString().split('T')[0];
@@ -237,6 +334,10 @@ import { withRouter } from 'react-router-dom';
         <button className={"btn btn-primary"} onClick={this.navigateToAddStockTransfer}>Multiple Stock Transfer</button>
         &nbsp;&nbsp;&nbsp;&nbsp;
         <button className={"btn btn-primary"} onClick={this.handleDelete}>Multiple Delete</button>
+        &nbsp;&nbsp;&nbsp;&nbsp;
+        <button className={"btn btn-primary"} onClick={this.handleGenerateBarcodes} disabled={this.state.inwardIds.length === 0}>
+          Download Selected Barcodes
+        </button>
 
         {
             inwardList.length > 0 &&
@@ -301,7 +402,7 @@ import { withRouter } from 'react-router-dom';
                 <td>{data.product.name} - {data.product.model} - {data.product.variant} - {data.product.color}</td>
                 <td>{data.imei_number} <br/>
                 <div style={{display: 'none'}} ref={this.downloadRef} className="HpQrcode">
-                <Barcode id="barCodeEl"  value={data.imei_number}renderer={'canvas'} width={1} height={50} size={50} displayValue={false} style={{ margin: '20px' }}/>
+                <Barcode id="barCodeEl"  value={data.imei_number}renderer={'canvas'} width={1} height={50} size={50} displayValue={true} style={{ margin: '20px' }}/>
                 </div>
                 <br/><a style={{color: 'red'}} onClick={(e) => {
                           this.downloadQR(e, data.imei_number)
