@@ -1,4 +1,4 @@
-import React, { Component } from "react";
+import React, { Component, useState } from "react";
 import { Consumer } from "../../context";
 import { Redirect } from "react-router-dom";
 import axios from "axios";
@@ -492,6 +492,10 @@ class AddSales extends Component {
                                 {/* dos */}
                                 <label htmlFor="doj">Date Of Sale</label>
                                 <input
+                                  readOnly={user.role === "branch" ? true : false}
+                                  value={user.role === "branch" ? 
+                                    new Date().toISOString().split("T")[0] // Format date as YYYY-MM-DD
+                                     : ""}
                                   type="date"
                                   name="dos"
                                   className="form-control mb-3 "
