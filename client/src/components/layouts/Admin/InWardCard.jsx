@@ -260,7 +260,7 @@ import ReactDOM from 'react-dom';
     // Positions for barcodes on a page
     const margin = 10; // Margin from the edges
     const spaceBetweenBarcodes = 30; // Space between left and right barcodes
-    const rowHeight = barcodeHeight + 30; // Reduced row height (closer spacing)
+    const rowHeight = barcodeHeight + 20; // Reduced row height (closer spacing)
   
     let xLeft = margin; // X-coordinate for left barcode
     let xRight = margin + barcodeWidth + spaceBetweenBarcodes; // X-coordinate for right barcode
@@ -291,7 +291,7 @@ import ReactDOM from 'react-dom';
       }
   
       // After every 10 items (5 rows), start a new page
-      if ((index + 1) % 8 === 0 && index + 1 < canvasList.length) {
+      if ((index + 1) % 12 === 0 && index + 1 < canvasList.length) {
         pdf.addPage();
         y = margin; // Reset Y-coordinate for new page
       }
