@@ -19,7 +19,7 @@ export default class ViewInWards extends Component {
       type: '',
       loading: true,
       page: 1,
-      limit: 10,
+      limit: 15,
       totalPages: 0,
       totalItems: 0
     };

@@ -260,7 +260,7 @@ import ReactDOM from 'react-dom';
     // Positions for barcodes on a page
     const margin = 10; // Margin from the edges
     const spaceBetweenBarcodes = 30; // Space between left and right barcodes
-    const rowHeight = barcodeHeight + 20; // Reduced row height (closer spacing)
+    const rowHeight = barcodeHeight + 8; // Reduced row height (closer spacing)
   
     let xLeft = margin; // X-coordinate for left barcode
     let xRight = margin + barcodeWidth + spaceBetweenBarcodes; // X-coordinate for right barcode
