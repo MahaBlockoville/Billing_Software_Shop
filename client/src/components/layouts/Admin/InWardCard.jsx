@@ -226,11 +226,14 @@ import ReactDOM from 'react-dom';
       const context = canvas.getContext('2d');
       const barcodeComponent = (
         <Barcode
-          value={value}
+          value={"Visaka Mobiles -" + value}
           renderer="canvas"
-          width={2} // Adjust width per unit
-          height={94} // Adjust height to match 25mm
-            displayValue={true}
+          textMargin={0}
+          width={1} // Adjust width per unit
+          height={24} // Adjust height to match 25mm
+          displayValue={true} // Enable barcode value display
+          fontSize={16} // Set a smaller font size for barcode value
+          margin={14} // Adjust margin if needed
           onRender={() => resolve(canvas)}
         />
       );
@@ -245,60 +248,45 @@ import ReactDOM from 'react-dom';
         document.body.removeChild(wrapper); // Clean up
       });
     });
-  };
+  };  
   
   downloadBarcodesAsPDF = (canvasList) => {
     const pdf = new jsPDF({
-      unit: 'mm', // Use millimeters for positioning
-      format: 'a4', // Ensure A4 page size
+      unit: 'mm', // Use millimeters for precise positioning
+      format: [105, 160], // Custom page size: 105mm x 160mm
     });
-  
-    // Barcode dimensions (50mm x 25mm)
-    const barcodeWidth = 80;
-    const barcodeHeight = 40;
-  
-    // Positions for barcodes on a page
-    const margin = 6; // Margin from the edges
-    const spaceBetweenBarcodes = 30; // Space between left and right barcodes
-    const rowHeight = barcodeHeight + 8; // Reduced row height (closer spacing)
-  
-    let xLeft = margin; // X-coordinate for left barcode
-    let xRight = margin + barcodeWidth + spaceBetweenBarcodes; // X-coordinate for right barcode
-    let y = margin; // Starting Y-coordinate
-    const textSize = 10; // Reduced text size for "Visaka Mobiles"
-
+    const barcodeWidth = 50; // Width of each barcode
+    const barcodeHeight = 25; // Height of each barcode
+    const gap = 4; // Gap between barcodes
+    const margin = 0.4; // Margin from edges
+    const textOffset = 0.2; // Reduced space between text and barcode
+    // Adjust the starting Y position to reduce the top margin
+    let y = margin; // Decrease this value to reduce the top margin further
+    const xLeft = margin; // X-position of the left barcode in a row
+    const xRight = xLeft + barcodeWidth + 4; // X-position of the right barcode in a row
+    const rowHeight = barcodeHeight + textOffset + 2; // Height of each row (barcode + text + gap)
+    pdf.setFontSize(4); // Font size for "Visaka Mobiles" and IMEI numbers
     canvasList.forEach((canvas, index) => {
       const imgData = canvas.toDataURL('image/png');
-      pdf.setFontSize(textSize);
-
-      // Add "Visaka Mobiles" closer to the barcode
-      const titleOffset = 0.5; // Reduced spacing: 2mm above the barcode
+      // Add barcodes to the current row
       if (index % 2 === 0) {
-        // Left barcode
-        pdf.text('Visaka Mobiles', xLeft + barcodeWidth / 2, y - titleOffset, {
-          align: 'center',
-        }); // Text centered above left barcode
-        pdf.addImage(imgData, 'PNG', xLeft, y, barcodeWidth, barcodeHeight);
+        // Left barcode in the row
+        //pdf.text('Visaka Mobiles', xLeft + barcodeWidth / 2, y - 0.05, { align: 'center' }); // Title above barcode (slightly moved up)
+        pdf.addImage(imgData, 'PNG', xLeft, y + textOffset, barcodeWidth, barcodeHeight); // Barcode
       } else {
-        // Right barcode
-        pdf.text('Visaka Mobiles', xRight + barcodeWidth / 2, y - titleOffset, {
-          align: 'center',
-        }); // Text centered above right barcode
-        pdf.addImage(imgData, 'PNG', xRight, y, barcodeWidth, barcodeHeight);
-  
-        // Move to the next row after adding the right barcode
+        // Right barcode in the row
+        //pdf.text('Visaka Mobiles', xRight + barcodeWidth / 2, y - 0.05, { align: 'center' }); // Title above barcode (slightly moved up)
+        pdf.addImage(imgData, 'PNG', xRight, y + textOffset, barcodeWidth, barcodeHeight); // Barcode
         y += rowHeight;
       }
-  
-      // After every 10 items (5 rows), start a new page
+      // After every 12 barcodes, create a new page
       if ((index + 1) % 12 === 0 && index + 1 < canvasList.length) {
         pdf.addPage();
-        y = margin; // Reset Y-coordinate for new page
+        y = margin; // Reset Y-coordinate for the new page, keeping the reduced margin
       }
     });
-  
     pdf.save('barcodes_with_titles.pdf');
-  };  
+  };
   
   render() {
     const { inwardList } = this.props;
