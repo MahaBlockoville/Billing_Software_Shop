@@ -41,9 +41,13 @@ export default class ViewInWards extends Component {
 
   handlePageChange = (newPage) => {
     if (newPage > 0 && newPage <= this.state.totalPages) {
-      this.setState({ page: newPage }, this.fetchInWardList);
+      this.setState({ page: newPage }, () => {
+        this.props.history.push(`?page=${newPage}`);
+        this.fetchInWardList();
+      });
     }
-  }
+  };
+  
   
   renderPagination() {
     const { page, totalPages } = this.state;

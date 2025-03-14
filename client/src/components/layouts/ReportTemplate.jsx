@@ -61,7 +61,7 @@ class ReportTemplate extends Component {
     <td colspan="3" style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
       <div style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'bold'}}>
         <div>Payment Mode:</div>
-        <span id="Payment Mode">{this.props.payment_type}</span>
+        <span id="Payment Mode">{this.props.payment_type == "Other" ? this.props.payment_type + ' ' + this.props.finance_name : this.props.payment_type }</span>
       </div>
     </td>
     </tr>
