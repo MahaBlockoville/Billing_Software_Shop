@@ -315,75 +315,97 @@ router.post("/addInWard", async (req, res) => {
   try {
     console.log("Please enter", req.body.imei_number);
 
-    let {  imei_number, purchase_value, selling_value, 
-      gst_percentage, branch, product, doi, type, quantity, reference_invoice_number } = req.body;
-    // validation
-    if (
-      !purchase_value||
-      !selling_value ||
-      !branch ||
-      !product ||
-      !doi) {
+    let { imei_number, purchase_value, selling_value, gst_percentage, branch, product, doi, type, quantity, reference_invoice_number, inward_id } = req.body;
+
+    // Validation
+    if (!purchase_value || !selling_value || !branch || !product || !doi) {
       return res.status(400).json({ msg: "Please enter all the fields" });
     }
 
-    const product_value = await Product.findOne({_id: product});
+    const product_value = await Product.findOne({ _id: product });
 
-    if(!req.body.inward_id) {
-    console.log("Please enter", imei_number);
-    imei_number.length > 0 && imei_number.map(async (data) => {
-      const existing = await InWard.findOne({ imei_number: data });
-      console.log(existing, 'existing');
-      if (existing) {
-        const message = existing.product.category.name  === 'Accessories' || existing.product.category.name === 'ACCESSORIES'
-        || existing.product.category.name === 'TEMPERGLASS' ? 
-        "The serial_number is already in use by another stock." : 
-        "The imei_number is already in use by another stock.";
-        return res.status(400).json({
-          msg: message,
-        });
-      }
-      const newInward = new InWard({
-        imei_number: data, purchase_value, selling_value, 
-        gst_percentage, branch, product: product_value, doi, type, is_sale: false, reference_invoice_number
-      });
-      const savedInWard = await newInward.save();
-    })
-    res.json({message: 'saved successfully'});
-    /**/
+    if (!inward_id) {
+      console.log("Please enter", imei_number);
 
-    }else {
-      const existing = await InWard.findOne({ 
-        imei_number: imei_number,
-        _id: {$ne: req.body.inward_id}
-      });
-      console.log(existing, 'existing');
-      if (existing) {
-        const message = existing.product.category.name  === 'Accessories' ? 
-        "The serial_number is already in use by another stock." : 
-        "The imei_number is already in use by another stock.";
-        return res.status(400).json({
-          msg: message,
-        });
+      // Ensure imei_number is an array
+      if (!Array.isArray(imei_number) || imei_number.length === 0) {
+        return res.status(400).json({ msg: "IMEI numbers are required" });
       }
-      InWard.findOneAndUpdate(
-        { _id: req.body.inward_id },
-        {
-          imei_number, purchase_value, selling_value, 
-          gst_percentage, branch, product: product_value, doi, is_sale: false, reference_invoice_number
-        },
-        { new: true },
-        function (err, result) {
-          if (err) {
-            res.status(400).json("Error: ", err);
-          } else {
-            res.json(result);
-          }
+
+      // Use Promise.all() to handle async operations inside the loop
+      const errors = [];
+      for (const data of imei_number) {
+        const existing = await InWard.findOne({ imei_number: data });
+        if (existing) {
+          const message =
+            ["Accessories", "ACCESSORIES", "TEMPERGLASS"].includes(existing.product.category.name)
+              ? "The serial_number is already in use by another stock."
+              : "The imei_number is already in use by another stock.";
+          errors.push({ imei: data, msg: message });
         }
+      }
+
+      if (errors.length > 0) {
+        return res.status(400).json({ errors });
+      }
+
+      // Save all valid IMEIs
+      const inwardDocs = imei_number.map((data) => ({
+        imei_number: data,
+        purchase_value,
+        selling_value,
+        gst_percentage,
+        branch,
+        product: product_value,
+        doi,
+        type,
+        is_sale: false,
+        reference_invoice_number,
+      }));
+
+      await InWard.insertMany(inwardDocs);
+      return res.json({ message: "Saved successfully" });
+    } else {
+      // Updating existing inward record
+      const existing = await InWard.findOne({
+        imei_number: imei_number,
+        _id: { $ne: inward_id },
+      });
+
+      if (existing) {
+        const message =
+          existing.product.category.name === "Accessories"
+            ? "The serial_number is already in use by another stock."
+            : "The imei_number is already in use by another stock.";
+
+        return res.status(400).json({ msg: message });
+      }
+
+      const updatedInward = await InWard.findOneAndUpdate(
+        { _id: inward_id },
+        {
+          imei_number,
+          purchase_value,
+          selling_value,
+          gst_percentage,
+          branch,
+          product: product_value,
+          doi,
+          is_sale: false,
+          reference_invoice_number,
+        },
+        { new: true }
       );
+
+      if (!updatedInward) {
+        return res.status(404).json({ msg: "Record not found" });
+      }
+
+      return res.json(updatedInward);
     }
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    return res.status(500).json({ error: err.message });
   }
 });
 
