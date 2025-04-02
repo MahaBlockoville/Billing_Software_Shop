@@ -346,7 +346,7 @@ router.post("/addInWard", async (req, res) => {
       }
 
       if (errors.length > 0) {
-        return res.status(400).json({ errors });
+        return res.status(400).json({ msg: 'This stock is already exist' });
       }
 
       // Save all valid IMEIs
