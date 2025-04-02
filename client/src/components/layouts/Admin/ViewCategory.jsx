@@ -9,6 +9,7 @@ import { Link } from "react-router-dom/cjs/react-router-dom.min";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
 import { createHashHistory } from 'history'
+import api from "../../../api";
 export const history = createHashHistory()
 
 //import "../../../assets/add-category/addCategory.css";
@@ -25,7 +26,7 @@ export default class ViewCategory extends Component {
   }
 
   componentDidMount = async () => {
-    const categoryList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
+    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/category/getCategoryList");
     console.log("List: ", categoryList.data);
     this.setState({
       categoryList: categoryList.data,
@@ -46,11 +47,11 @@ export default class ViewCategory extends Component {
   onClickDelete = async (e, category_id) => {
     e.preventDefault();
     try {
-      const deletedCategory = await axios.delete(process.env.REACT_APP_API_URL +"/api/admin/deleteCategory/"+ category_id);
+      const deletedCategory = await axios.delete(process.env.REACT_APP_API_URL +"/api/category/deleteCategory/"+ category_id);
       toast.notify("Deleted new category", {
         position: "top-right",
       });
-      const categoryList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
+      const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/category/getCategoryList");
       this.setState({ categoryList: categoryList.data });
       console.log("deleted category successfully: ", deletedCategory.data);
       this.props.history.push(`/viewCategory`);

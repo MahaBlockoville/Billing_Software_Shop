@@ -44,14 +44,14 @@ export default class EditEmpProfile extends Component {
     const userId = this.props.match.params.id;
 
     const userData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getUserData/${userId}`);
-    const userSalData = await axios.get(process.env.REACT_APP_API_URL +
-      `/api/admin/getUserSalDetails/${userId}`
-    );
+    // const userSalData = await axios.get(process.env.REACT_APP_API_URL +
+    //   `/api/admin/getUserSalDetails/${userId}`
+    // );
     const teamAndRoleList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getTeamsAndRoles");
     const branchList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getBranchList");
-    const empLoanHistory = await axios.get(process.env.REACT_APP_API_URL +
-      `/api/admin/getEmpLoanHistory/${userId}`
-    );
+    // const empLoanHistory = await axios.get(process.env.REACT_APP_API_URL +
+    //   `/api/employee/getEmpLoanHistory/${userId}`
+    // );
 
     this.setState({
       // form
@@ -74,15 +74,15 @@ export default class EditEmpProfile extends Component {
       roleList: teamAndRoleList.data[0].roleNames,
 
       // sal details
-      basicPay: userSalData.data.basicPay,
-      totalLeaves: userSalData.data.totalLeaves,
-      travelAllowance: userSalData.data.travelAllowance,
-      medicalAllowance: userSalData.data.medicalAllowance,
-      bonus: userSalData.data.bonus,
-      salary: userSalData.data.salary,
+      // basicPay: userSalData.data.basicPay,
+      // totalLeaves: userSalData.data.totalLeaves,
+      // travelAllowance: userSalData.data.travelAllowance,
+      // medicalAllowance: userSalData.data.medicalAllowance,
+      // bonus: userSalData.data.bonus,
+      // salary: userSalData.data.salary,
 
       // loan details
-      empLoanHistory: empLoanHistory.data,
+      //empLoanHistory: empLoanHistory.data,
     });
   };
 
@@ -127,6 +127,7 @@ export default class EditEmpProfile extends Component {
       toast.notify("Updated profile", {
         position: "top-right",
       });
+      this.props.history.push(`/viewEmployees`);
 
       console.log(res.data);
     } catch (e) {

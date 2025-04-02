@@ -7,6 +7,7 @@ import "../../assets/add-emp/addEmp.css";
 import AdminSidePanel from "./Admin/AdminSidePanel";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
+import api from "../../api";
 
 class AddEmployee extends Component {
   constructor() {
@@ -75,7 +76,7 @@ class AddEmployee extends Component {
     } = this.state;
 
     try {
-      const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/addEmployee", {
+      const newUser = await api.post(process.env.REACT_APP_API_URL +"/api/employee/addEmployee", {
         email,
         name,
         address,

@@ -17,6 +17,8 @@ const Category = require("../models/category.model");
 const Supplier = require("../models/supplier.model");
 const Product = require("../models/product.model");
 const Expense = require("../models/expense.model");
+const SaleHistory = require("../models/saleHistory.model");
+const mongoose = require('mongoose');
 
 // @desc: register a user
 router.post("/register", async (req, res) => {
@@ -71,6 +73,27 @@ router.post("/register", async (req, res) => {
     });
 
     const savedUser = await newUser.save();
+    if (req.body.role === "branch") {
+      console.log("savedUser", savedUser);
+
+      if (!req.body.branchId) {
+        return res.status(400).json({ msg: "Branch ID is required for branch managers." });
+      }
+      const branch = await Branch.findById(req.body.branchId);
+      console.log("branch", branch);
+      const user = await Admin.findById(req.body.adminId);
+      if (!branch) {
+        return res.status(404).json({ msg: "Branch not found." });
+      }
+      branch.admin = user._id;
+      await branch.save();
+      console.log("after branch", branch);
+  
+      user.branches = [branch._id];
+      await user.save();
+      console.log("savedUser last", user);
+    }
+
     res.json(savedUser);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -194,105 +217,36 @@ router.get("/", auth, async (req, res) => {
   });
 });
 
-// @desc: add employee by admin
-router.post("/addEmployee", async (req, res) => {
-  try {
-    let { email, name, address, phoneNo, role, team, branch, doj, gender } = req.body;
-
-    // validation
-    if (
-      !email ||
-      !name ||
-      !address ||
-      !phoneNo ||
-      !branch ||
-      !doj ||
-      gender === "Select Value"
-    ) {
-      return res.status(400).json({ msg: "Please enter all the fields" });
-    }
-
-    // generating password
-    const password = "password";
-
-    const existingUser = await User.findOne({ email: email });
-    if (existingUser) {
-      return res.status(400).json({
-        msg: "The email address is already in use by another account.",
-      });
-    }
-
-    const salt = await bcrypt.genSalt();
-    const passwordHash = await bcrypt.hash(password, salt);
-
-    const newUser = new User({
-      email,
-      password: passwordHash,
-      name,
-      gender,
-      team,
-      phoneNo,
-      address,
-      role,
-      doj,
-      branch,
-      notification: [],
-      alert: [],
-    });
-
-    const savedUser = await newUser.save();
-
-    // create entry in salary model
-    const newSalaryDetails = new Salary({
-      empId: savedUser._id,
-      empName: name,
-      basicPay: 0,
-      totalLeaves: 0,
-      travelAllowance: 0,
-      medicalAllowance: 0,
-      bonus: 0,
-      salary: 0,
-    });
-
-    await newSalaryDetails.save();
-
-    // create entry in SALARYRECEIPT MODEL
-    const newSalaryReceipt = new SalaryReceipt({
-      empId: savedUser._id,
-      empName: name,
-      currentSalary: 0,
-      monthlyReceipts: [],
-    });
-
-    await newSalaryReceipt.save();
-
-    res.json(savedUser);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-router.get('/inwardCount', async (req, res) => {
+router.get('/inwardCount/:type', async (req, res) => {
   try {
     const inward_list_data = await InWard.aggregate([
       {
         $match: {
-            is_sale: false,
+          is_sale: false,
+          type: req.params.type
         }
       },
       {
         $group: {
-          _id: '$product.model',
-          inward: { $first: '$$ROOT' },
-          count: { $sum: 1 }
-        },
+          _id: {
+            model: '$product.model',
+            name: '$product.name' // Assuming name is part of the product object
+          },
+          count: { $sum: 1 },
+          imei_number_list: { $push: '$imei_number' }
+        }
       },
       {
-        $replaceRoot: {
-          newRoot: { $mergeObjects: [{ count: '$count' }, '$inward'] }
+        $project: {
+          _id: 0,
+          name: '$_id.name', // Use the dynamic name from the grouped document
+          model: '$_id.model',
+          count: 1,
+          imei_number_list: 1
         }
       }
-    ])
+    ]);
+    console.log('================================', inward_list_data)
     res.json(inward_list_data);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -336,8 +290,8 @@ router.post("/addInWard", async (req, res) => {
         gst_percentage, branch, product: product_value, doi, type, is_sale: false, reference_invoice_number
       });
       const savedInWard = await newInward.save();
-      res.json(savedInWard);
     })
+    res.json({message: 'saved successfully'});
     /**/
 
     }else {
@@ -380,7 +334,7 @@ router.post("/addInWard", async (req, res) => {
 router.post("/addSale", async (req, res) => {
   try {
     let {name, phone, address, email, productList,
-      tenure, payment_type, dos, type, sales_person,
+      tenure, payment_type, dos, type, sales_person, gst_number,
       finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone} = req.body;
     // validation
     if (
@@ -400,7 +354,7 @@ router.post("/addSale", async (req, res) => {
     })
     if(!req.body.sale_id) {
     const newSaleItem = new Sale({
-      name, phone, address, email, product_list: productList,
+      name, phone, address, email, gst_number, product_list: productList,
       tenure, payment_type, dos, type, sales_person, invoice_id,
       finance_name, order_no, shipping_address, 
       shipping_name, shipping_email, shipping_phone
@@ -408,10 +362,18 @@ router.post("/addSale", async (req, res) => {
     const savedSaleItem = await newSaleItem.save();
     res.json(savedSaleItem);
     }else {
+      const newSaleHistoryItem = new SaleHistory({
+        sale_id: req.body.sale_id,
+        name, phone, address, email, gst_number, product_list: productList,
+        tenure, payment_type, dos, type, sales_person, invoice_id,
+        finance_name, order_no, shipping_address, 
+        shipping_name, shipping_email, shipping_phone
+      });
+      await newSaleHistoryItem.save();
       Sale.findOneAndUpdate(
         { _id: req.body.sale_id },
         {
-          name, phone, address, email, selling_value, product_list: productList,
+          name, phone, address, email, gst_number, product_list: productList,
           tenure, payment_type, dos,sales_person, finance_name, order_no, 
           shipping_address, shipping_name, shipping_email, shipping_phone
         },
@@ -424,6 +386,74 @@ router.post("/addSale", async (req, res) => {
           }
         }
       );
+    }
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+
+router.get('/saleProductCount/:name/:model', async (req, res) => {
+  try {
+    const productCount = await InWard.countDocuments({
+      'product.name': req.params.name, 'product.model': req.params.model
+    })
+
+/*    await InWard.updateMany(
+      { 'product.name': req.params.name, 'product.model': req.params.model},
+      { $set: {is_sale: false} }
+    );*/
+
+
+    console.log('productCount', productCount)
+    res.json(productCount);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+})
+
+
+// @desc: add addSaleProcut by admin
+router.post("/addSaleProcut", async (req, res) => {
+  try {
+    let {procutList, name, phone, address, email,
+      tenure, payment_type, dos, type, sales_person, gst_number,
+      finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone, selling_value} = req.body;
+    // validation
+    
+    const salesCount = await Sale.countDocuments({
+      type: {$in: ['wgst', 'wogst']}
+    })
+    const invoice_id = process.env.INVOICE_ID + '/00' + (parseInt(salesCount) + 1);       
+    if(!req.body.sale_id) {
+      for (const procut of procutList) {
+        const inward_documents = await InWard.find({
+          is_sale: false,
+          'product._id': mongoose.Types.ObjectId(procut.product),
+        })
+        .sort({ createdAt: 1 })
+        .limit(parseInt(procut.quantity));
+      
+        // Loop through each inward document and update gst_percentage
+        for (const data of inward_documents) {
+          // Add the gst_percentage to the current product
+          procut.gst_percentage = data.gst_percentage;
+          procut.branch = data.branch;
+          procut.discount = '';
+          // Update the inward document to mark it as sold
+          await InWard.findOneAndUpdate({ _id: data._id }, { is_sale: true });
+        }
+      }
+    console.log("procut_list", procutList);
+    // Adjust sorting if needed
+    const newSaleItem = new Sale({
+      name, phone, address, email, gst_number, procut_list: procutList,
+      tenure, payment_type, dos, type, sales_person, invoice_id,
+      finance_name, order_no, shipping_address, 
+      shipping_name, shipping_email, shipping_phone, is_product: true, selling_value
+    });
+    const savedSaleItem = await newSaleItem.save();
+    res.json(newSaleItem);
     }
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -602,12 +632,6 @@ router.put("/takeAction", async (req, res) => {
   }
 });
 
-// @desc: get list of all emp
-router.get("/getEmpList", async (req, res) => {
-  const empList = await User.find({});
-  res.send(empList);
-});
-
 // @desc: addExpense by admin
 router.post("/addExpense", async (req, res) => {
   try {
@@ -728,60 +752,6 @@ router.delete("/deleteBranch/:id", async (req, res) => {
   }
 });
 
-
-// @desc: add category by admin
-router.post("/addCategory", async (req, res) => {
-  try {
-    let { name } = req.body;
-    // validation
-    if (
-      !name ) {
-      return res.status(400).json({ msg: "Please enter all the fields" });
-    }
-    if(!req.body.category_id) {
-      const newCategory = new Category({
-        name
-      });
-      const savedCategory = await newCategory.save();
-      res.json(savedCategory);
-    }else {
-      Category.findOneAndUpdate(
-        { _id: req.body.category_id },
-        {
-          name
-        },
-        { new: true },
-        function (err, result) {
-          if (err) {
-            res.status(400).json("Error: ", err);
-          } else {
-            res.json(result);
-          }
-        }
-      );
-    }
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// @desc: get a particular category data
-router.get("/getCategoryData/:id", async (req, res) => {
-  try {
-    const category = await Category.findById(req.params.id);
-    res.json(category);
-  } catch (err) {
-    res.status(500).json(err);
-  }
-});
-
-
-// @desc: get list of all category
-router.get("/getCategoryList", async (req, res) => {
-  const categoryList = await Category.find({});
-  res.send(categoryList);
-});
-
 // @desc: delete a user stock
 router.delete("/deleteStock/:id", async (req, res) => {
   try {
@@ -796,11 +766,26 @@ router.delete("/deleteStock/:id", async (req, res) => {
 router.delete("/deleteSale/:id", async (req, res) => {
   try {
     const sale_data = await Sale.findOne({_id: req.params.id});
-    sale_data.productList.map(async (data, i) => {
-      await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: false});
-    })  
-    const deleteSale = await Sale.findByIdAndDelete(req.params.id);
-    res.json(deleteSale);
+    if(sale_data.is_product === true) {
+      sale_data.procut_list.map(async (procut) => {
+        const inward_documents = await InWard.find({
+          is_sale: false, 
+          'product._id': mongoose.Types.ObjectId(procut.product)
+        }).sort({ createdAt: 1 }).limit(parseInt(procut.quantity));
+        inward_documents.map(async (data, i) => {
+          await InWard.findOneAndUpdate({_id: data._id}, {is_sale: false});
+        })
+      })
+      const deleteSale = await Sale.findByIdAndDelete(req.params.id);
+      res.json(deleteSale);
+    }else {
+      sale_data.product_list.map(async (data, i) => {
+        await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: false});
+      })  
+      const deleteSale = await Sale.findByIdAndDelete(req.params.id);
+      res.json(deleteSale);
+    }
+
   } catch (err) {
     res.status(500).json({ err: err.message });
   }
@@ -825,15 +810,6 @@ router.get("/returnSale/:id/:type", async (req, res) => {
     res.json(sale);
   } catch (err) {
     res.status(500).json(err);
-  }
-});
-// @desc: delete a user category
-router.delete("/deleteCategory/:id", async (req, res) => {
-  try {
-    const deletedCategory = await Category.findByIdAndDelete(req.params.id);
-    res.json(deletedCategory);
-  } catch (err) {
-    res.status(500).json({ err: err.message });
   }
 });
 
@@ -989,6 +965,76 @@ router.delete("/deleteProduct/:id", async (req, res) => {
   }
 });
 
+
+// @desc: get list of all inward
+router.get("/getInWardListWithPagination", async (req, res) => {
+  const query = {}
+  if(req.query.type) {
+    query.type = req.query.type
+  }
+  if(req.query.branch) {
+    query.branch = req.query.branch
+  }
+  
+  if(req.query.stock) {
+    query.type = {$in: req.query.stock.split(",")};
+  }
+  query.is_sale = false;
+
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  console.log(query);
+  const inwardList = await InWard.find(query)      
+      .sort({_id: -1})
+      .skip(skip)
+      .limit(limit);
+  const totalItems = await InWard.countDocuments(query);
+  res.send({
+    totalItems,
+    totalPages: Math.ceil(totalItems / limit),
+    currentPage: page,
+    data: inwardList
+  });
+});
+
+// @desc: get list of all sales
+router.get("/getSalesListWithPagination", async (req, res) => {
+  const query = {}
+  if(req.query.type) {
+    if(req.query.type === 'wgst') {
+      query.type = 'wgst'
+    }
+    if(req.query.type === 'wogst') {
+      query.type = 'wogst'
+    }
+    if(req.query.type === 'return') {
+      query.type = {$in: ['wgstReturn', 'wogstReturn']}
+    }
+  }
+  if(req.query.branch) {
+    query.branch = req.query.branch;
+  }
+  console.log(query);
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  const salesList = await Sale.find(query)
+    .sort({_id: -1}) 
+    .skip(skip)
+    .limit(limit);
+  const totalItems = await Sale.countDocuments(query);
+  res.send({
+  totalItems,
+  totalPages: Math.ceil(totalItems / limit),
+  currentPage: page,
+  data: salesList
+  });
+});
+
+
 // @desc: get list of all inward
 router.get("/getInWardList", async (req, res) => {
   const query = {}
@@ -1004,7 +1050,8 @@ router.get("/getInWardList", async (req, res) => {
   }
   query.is_sale = false;
   console.log(query);
-  const inwardList = await InWard.find(query).sort({_id: -1});
+  const inwardList = await InWard.find(query)      
+      .sort({_id: -1});
   res.send(inwardList);
 });
 
@@ -1026,7 +1073,9 @@ router.get("/getSalesList", async (req, res) => {
     query.branch = req.query.branch;
   }
   console.log(query);
-  const salesList = await Sale.find(query).sort({_id: -1});
+
+  const salesList = await Sale.find(query)
+    .sort({_id: -1});
   res.send(salesList);
 });
 
@@ -1108,6 +1157,24 @@ router.get("/getDayBook", async (req, res) => {
       query.doi = { $lte: moment().format('Y-MM-DD') };
       query.type = {$in: ['firstPurchase', 'secondPurchase']}
     }
+    if (req.query.from_date != undefined && req.query.from_date != "" && req.query.to_date != undefined && req.query.to_date != "") {
+      expense_query.doe = {
+        $gte: moment(req.query.from_date).format('YYYY-MM-DD'),
+        $lte: moment(req.query.to_date).format('YYYY-MM-DD')
+      };
+
+      sales_query.dos = { 
+        $gte: moment(req.query.from_date).format('Y-MM-DD'),
+        $lte: moment(req.query.to_date).format('YYYY-MM-DD')
+      };
+      sales_query.type = {$in: ['wgstReturn', 'wogstReturn']}
+
+      query.doi = { 
+        $gte: moment(req.query.from_date).format('Y-MM-DD'),
+        $lte: moment(req.query.to_date).format('YYYY-MM-DD')
+      };
+      query.type = {$in: ['firstPurchase', 'secondPurchase']}
+    }
     if(req.query.branch) {
       expense_query.doe = req.query.branch;
 
@@ -1117,13 +1184,13 @@ router.get("/getDayBook", async (req, res) => {
     }
     console.log(query);
     const inwardList = await InWard.find(query);
-    console.log(inwardList);
+    //console.log(inwardList);
 
     const salesList = await Sale.find(sales_query);
-    console.log(salesList);
+    //console.log(salesList);
 
     const expenseList = await Expense.find(expense_query);
-    console.log(expenseList);
+    //console.log(expenseList);
 
     dayBookData = inwardList.concat(salesList);
     res.send({
@@ -1223,6 +1290,18 @@ router.get("/getSaleData/:id", async (req, res) => {
   }
 });
 
+
+// @desc: get a particular sales data
+router.get("/getSaleHistoryData/:id", async (req, res) => {
+  try {
+    const sale = await SaleHistory.find({sale_id: req.params.id});
+    res.json(sale);
+  } catch (err) {
+    res.status(500).json(err);
+  }
+});
+
+
 // @desc: get a particular sales data
 router.get("/getBranchData/:name", async (req, res) => {
   try {
@@ -1233,36 +1312,6 @@ router.get("/getBranchData/:name", async (req, res) => {
   }
 });
 
-
-// @desc: search component
-router.post("/search", async (req, res) => {
-  let name = req.body.name;
-  let role = req.body.role;
-  let branch = req.body.branch;
-  let email = req.body.email;
-  let doj = req.body.doj;
-
-
-  // if fields are empty, match everything
-  if (name === "") name = new RegExp(/.+/s);
-  if (role === "") role = new RegExp(/.+/s);
-  if (branch === "") branch = new RegExp(/.+/s);
-  if (email === "") email = new RegExp(/.+/s);
-  if (doj === "") doj = new RegExp(/.+/s);
-
-
-  User.find({
-    name: new RegExp(name, "i"),
-    role: new RegExp(role, "i"),
-    branch: new RegExp(branch, "i"),
-    email: new RegExp(email, "i"),
-    doj: new RegExp(doj, "i"),
-  })
-    .then((emp) => {
-      res.json(emp);
-    })
-    .catch((err) => res.status(400).json("Error: " + err));
-});
 
 // @desc: search branch component
 router.post("/searchBranch", async (req, res) => {
@@ -1314,6 +1363,8 @@ router.post("/searchInward", async (req, res) => {
   let branch = req.body.branch; 
   let category = req.body.category;
   let type = req.body.type;
+  let from_date = req.body.from_date;
+  let to_date = req.body.to_date;
 
   if (doi === "") doi = new RegExp(/.+/s);
   if(branch === "" )branch = new RegExp(/.+/s);
@@ -1346,6 +1397,15 @@ router.post("/searchInward", async (req, res) => {
     filter.$and.push({type: {$in: req.body.stock}});
   }
   filter.$and.push({is_sale: false});
+
+
+  if (req.body.from_date != undefined && req.body.from_date != "" && req.body.to_date != undefined && req.body.to_date != "") {
+    filter.doi = { 
+      $gte: moment(req.body.from_date).format('Y-MM-DD'),
+      $lte: moment(req.body.to_date).format('YYYY-MM-DD')
+    };
+  }
+
   console.log(filter);
   InWard.find(filter).sort({_id: -1})
     .then((emp) => {
@@ -1377,6 +1437,8 @@ router.post("/searchSale", async (req, res) => {
   if(name !== "") {
     filter.$or =  [ 
       { 'product_list': { $elemMatch: { "selectionOption.label": new RegExp(name, "i") } } },
+      { name: new RegExp(name, "i") },
+      { phone: new RegExp(name, "i") }
     ];
   }
   if(category && category !== 'All' && category !== 'Select'){
@@ -1647,16 +1709,6 @@ router.get("/getLoanList", async (req, res) => {
   }
 });
 
-// @desc: get single emp's loan history
-router.get("/getEmpLoanHistory/:id", async (req, res) => {
-  try {
-    const empLoanHistory = await Loan.find({ empId: req.params.id });
-    res.json(empLoanHistory);
-  } catch (e) {
-    res.status(500).json(e);
-  }
-});
-
 // @desc: mark particular loan as paid
 router.put("/loanPaid", async (req, res) => {
   try {
@@ -1687,5 +1739,31 @@ router.put("/loanPaid", async (req, res) => {
     res.status(500).json(e);
   }
 });
+
+router.put('/bulk_inwards_stock_transfer', async (req, res) => {
+  const { ids, branch } = req.body;
+
+  try {
+    await InWard.updateMany(
+      { _id: { $in: ids } },
+      { $set: { branch: branch } }
+    );
+    res.status(200).send({ message: 'Inwards updated successfully' });
+  } catch (error) {
+    res.status(500).send({ message: 'Error updating inwards', error });
+  }
+});
+
+router.delete('/bulk_inwards_delete', async (req, res) => {
+  const { ids } = req.body;
+  
+  try {
+    await InWard.deleteMany({ _id: { $in: ids } });
+    res.status(200).send({ message: 'Inwards deleted successfully' });
+  } catch (error) {
+    res.status(500).send({ message: 'Error deleting inwards', error });
+  }
+});
+
 // ********************** LOAN APIS START *******************************
 module.exports = router;

@@ -1,6 +1,7 @@
 import axios from "axios";
 import React, { Component } from "react";
 import { Line } from "react-chartjs-2";
+import api from "../../../../api";
 
 export default class LineChart extends Component {
   constructor() {
@@ -24,7 +25,7 @@ export default class LineChart extends Component {
   }
 
   componentDidMount = async () => {
-    axios.get(process.env.REACT_APP_API_URL +"/api/admin/getEmpList").then((empList) => {
+    api.get(process.env.REACT_APP_API_URL +"/api/employee/getEmpList").then((empList) => {
       this.setState({ empList: empList.data }, () => {
         this.onPopulateLineChart();
       });

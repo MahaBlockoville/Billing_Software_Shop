@@ -140,7 +140,7 @@ export default class SidePanel extends Component {
             </a>
             <div className="collapse" id="submenu2" aria-expanded="false">
               <ul className="flex-column pl-2 nav list-group">
-                <Link to="/viewInWards/firstPurchase" style={{ textDecoration: "none" }}>
+                <Link to="/viewInWards/firstPurchase?page=1" style={{ textDecoration: "none" }}>
                 <li className="list-group-item text-dark border-0 my-1 myList nav-item">
                 <i class="fas fa-cart-arrow-down mr-4"
                 style={{ fontSize: "13px" }}></i>
@@ -151,21 +151,21 @@ export default class SidePanel extends Component {
                   )}
                 </li>
               </Link>
-                <Link to="/viewInWards/secondPurchase" style={{ textDecoration: "none" }} >
+                <Link to="/viewInWards/secondPurchase?page=1" style={{ textDecoration: "none" }} >
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                 <i class="fas fa-cart-plus mr-2"
                 style={{ fontSize: "11px" }}></i>
                 {currLocation === "viewInWards/secondPurchase" ? <b>Second Purchase</b> : "Second Purchase"}
                 </li>
               </Link>
-              <Link to="/viewInWards/purchaseReturn" style={{ textDecoration: "none" }} >
+              <Link to="/viewInWards/purchaseReturn?page=1" style={{ textDecoration: "none" }} >
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                 <i class="fas fa-undo mr-2"
                 style={{ fontSize: "11px" }} ></i>
                   {currLocation === "viewInWards/purchaseReturn" ? <b>Purchase Return</b> : "Purchase Return"}
                 </li>
               </Link>
-              <Link to="/viewInWards/secondReturn" style={{ textDecoration: "none" }} >
+              <Link to="/viewInWards/secondReturn?page=1" style={{ textDecoration: "none" }} >
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                 <i class="fa fa-undo mr-4"
                 style={{ fontSize: "13px" }} aria-hidden="true"></i>

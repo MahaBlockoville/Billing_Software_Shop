@@ -2,6 +2,7 @@ import axios from "axios";
 import React, { Component } from "react";
 import "../../../assets/search-emp/searchEmp.css";
 import { createHashHistory } from 'history'
+import api from "../../../api";
 export const history = createHashHistory()
 
 export default class SearchSale extends Component {
@@ -29,7 +30,7 @@ export default class SearchSale extends Component {
     const branchList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getBranchList");
     const updatedData = [...this.state.branchList, ...branchList.data];
     const salesList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSalesList?type="+ this.props.type);
-    const categoryList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
+    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
 
     this.setState({
       branchList: updatedData,
@@ -51,6 +52,11 @@ export default class SearchSale extends Component {
   onClickAdd = (e) => {
     e.preventDefault();
     history.push('/addSales/' + this.props.type);
+  }
+
+  onClickAddProcut = (e) => {
+    e.preventDefault();
+    history.push('/addSaleProcut/' + this.props.type);
   }
 
   onSubmit = async (e) => {
@@ -156,19 +162,24 @@ export default class SearchSale extends Component {
                 justifyContent: "center",
               }}
             >
-              <div className="form-group m-0 p-0">
-                <button className="btn btn-primary">
+              <div className="form-group row">
+                <button className="btn btn-danger" style={{marginTop: '12px'}}>
                   <i
-                    className="fas fa-search p-2"
+                    className="fas fa-search"
                     style={{ cursor: "pointer", fontSize: "20px" }}
                   ></i>
                 </button>
-                <br/>
                 <button className="btn btn-primary" onClick={this.onClickAdd} style={{marginTop: '12px'}}>
                   <i
-                    className="fas fa-user-plus p-2"
+                    className="fas fa-user-plus"
                     style={{ cursor: "pointer", fontSize: "20px" }}
                   ></i>
+                </button>
+                <button className="btn btn-secondary" onClick={this.onClickAddProcut} style={{marginTop: '12px'}}>
+                  <i
+                    className="fas fa-user-plus"
+                    style={{ cursor: "pointer", fontSize: "20px" }}
+                  ></i> Procut
                 </button>
               </div>
             </div>

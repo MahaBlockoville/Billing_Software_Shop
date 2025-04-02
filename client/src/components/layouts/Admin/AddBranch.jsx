@@ -13,11 +13,12 @@ class AddBranch extends Component {
     super();
 
     this.state = {
+      email: '',
       name: "",
       address: "",
       phoneNo: "",
       gst_number: "",
-      dop: "",
+      dop: new Date().toISOString().split("T")[0], // Default today's date
       disabled: false,
       password: "",
       passwordCheck: "",
@@ -47,6 +48,7 @@ class AddBranch extends Component {
     });
 
     const {
+      email,
       name,
       address,
       phoneNo,
@@ -56,22 +58,30 @@ class AddBranch extends Component {
     } = this.state;
 
     try {
-
-      const email = name + '@gmail.com';
-      await axios.post(process.env.REACT_APP_API_URL +"/api/admin/register", {
-        email,
-        password,
-        passwordCheck,
-        name,
-        role: 'branch'
+      const token = localStorage.getItem("auth-token");
+      const adminRes = await axios.get(process.env.REACT_APP_API_URL +"/api/admin", {
+        headers: { "x-auth-token": token },
       });
+      console.log("admin profile: ", adminRes.data.user);
 
       const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/addBranch", {
+        email,
         name,
         address,
         phoneNo,
         dop,
         gst_number
+      });
+      console.log("created acc successfully: ", newUser.data);
+
+      await axios.post(process.env.REACT_APP_API_URL +"/api/admin/register", {
+        email,
+        password,
+        passwordCheck,
+        name,
+        role: 'branch',
+        branchId: newUser.data._id,
+        adminId: adminRes.data.user._id
       });
 
       toast.notify("Added new branch", {
@@ -182,6 +192,20 @@ class AddBranch extends Component {
                               </div>
                               </div>
 
+                              <div className="row">
+                              <div className="col-sm-6 mx-auto">
+                                {/* name */}
+                                <label htmlFor="name">Branch Email</label>
+                                <input
+                                  type="email"
+                                  name="email"
+                                  className="form-control"
+                                  placeholder="Branch Email"
+                                  onChange={this.onChange}
+                                  required
+                                />
+                              </div>
+                              </div>
                               
                               {/* password */}
                               <div className="row">
@@ -254,6 +278,7 @@ class AddBranch extends Component {
                                   name="dop"
                                   className="form-control mb-3 "
                                   placeholder="dop"
+                                  value={this.state.dop} // Default value set to today
                                   onChange={this.onChange}
                                   required
                                 />

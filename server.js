@@ -26,7 +26,8 @@ const url = process.env.ATLAS_URI;
 const connectionParams={
     useNewUrlParser: true,
     useCreateIndex: true,
-    useUnifiedTopology: true 
+    useUnifiedTopology: true,
+    useFindAndModify: false
 }
 mongoose.connect(url,connectionParams)
   .then( () => {
@@ -40,8 +41,13 @@ mongoose.connect(url,connectionParams)
 const usersRouter = require("./routes/users");
 const adminRouter = require("./routes/admin");
 const emailRouter = require("./routes/email");
+const categoryRouter = require("./routes/category");
+const employeeRouter = require("./routes/employee");
+
 
 app.use("/api/users", usersRouter);
+app.use("/api/category", categoryRouter);
+app.use("/api/employee", employeeRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/email", emailRouter.router);
 

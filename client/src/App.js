@@ -51,6 +51,8 @@ import AddExpense from "./components/layouts/Admin/AddExpense";
 import UserProfile from "./components/layouts/UserProfile";
 import AddStockTransfer from "./components/layouts/Admin/AddStockTransfer";
 import ViewStockTransfer from "./components/layouts/Admin/ViewStockTransfer";
+import ViewSaleHistory from "./components/layouts/Admin/View Requests/ViewSaleHistory";
+import AddSaleProcut from "./components/layouts/AddSaleProcut";
 
 export default class App extends Component {
   render() {
@@ -87,6 +89,7 @@ export default class App extends Component {
               <Route exact path="/add" component={AddEmployee} />
               <Route exact path="/viewRequests" component={ViewRequests} />
               <Route exact path="/addSales/:type" component={AddSales} />
+              <Route exact path="/addSaleProcut/:type" component={AddSaleProcut} />
               <Route exact path="/viewSales/:type" component={ViewSales} />
               <Route exact path="/salesBill/:id" component={GenerateSalesReport} />
               <Route exact path="/dayBook" component={DayBook} />
@@ -138,6 +141,11 @@ export default class App extends Component {
                 exact
                 path="/editSales/:id"
                 component={EditSales}
+              />
+              <Route
+                exact
+                path="/viewSalesHistory/:id"
+                component={ViewSaleHistory}
               />
               
               <Route component={PageNotFound} />

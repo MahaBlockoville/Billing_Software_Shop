@@ -220,14 +220,14 @@ class Signup extends Component {
 
                               <div className="col">
                               <label htmlFor="team">Role</label>
-                              <select className="form-control" value={this.state.role} onChange={(e) =>
+                              <select className="form-control mb-3" value={this.state.role} onChange={(e) =>
                                           this.onRoleSelect(e.target.value)
                                         }>
                                 <option>Select</option>
-                                <option value={'branch'}>Branch</option>
+                                <option value={'admin'}>Admin</option>
+                                {/* <option value={'branch'}>Branch</option> */}
                                 </select>
                               </div>
-
                               <div className="row">
                                 {/* submit */}
                                 <input

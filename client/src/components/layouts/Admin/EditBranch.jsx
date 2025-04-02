@@ -13,6 +13,7 @@ class EditBranch extends Component {
     super();
 
     this.state = {
+      email: '',
       name: "",
       prev_name: "",
       address: "",
@@ -57,6 +58,7 @@ class EditBranch extends Component {
     });
 
     const {
+      email,
       name,
       prev_name,
       address,
@@ -68,24 +70,6 @@ class EditBranch extends Component {
       password,
       passwordCheck
     } = this.state;
-    const email = name + '@gmail.com';
-    if(branch_user_id) {
-      await axios.post(process.env.REACT_APP_API_URL +"/api/admin/branchUserUpdate", {
-        email,
-        password,
-        passwordCheck,
-        branch_user_id,
-        name,
-      });
-    } else {
-      await axios.post(process.env.REACT_APP_API_URL +"/api/admin/register", {
-        email,
-        password,
-        passwordCheck,
-        name,
-        role: 'branch'
-      });
-    }
     try {
       const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/addBranch", {
         name,
@@ -97,6 +81,24 @@ class EditBranch extends Component {
         gst_number
       });
 
+      if(branch_user_id) {
+        await axios.post(process.env.REACT_APP_API_URL +"/api/admin/branchUserUpdate", {
+          email,
+          password,
+          passwordCheck,
+          branch_user_id,
+          name,
+        });
+      } else {
+        await axios.post(process.env.REACT_APP_API_URL +"/api/admin/register", {
+          email,
+          password,
+          passwordCheck,
+          name,
+          role: 'branch',
+          branchId: branch_id
+        });
+      }
       toast.notify("Updated new branch", {
         position: "top-right",
       });
@@ -187,6 +189,21 @@ class EditBranch extends Component {
                                   value={this.state.name}
                                   className="form-control"
                                   placeholder="Branch Name"
+                                  onChange={this.onChange}
+                                  required
+                                />
+                              </div>
+                              </div>
+                              <div className="row">
+                              <div className="col-sm-6 mx-auto">
+                                {/* name */}
+                                <label htmlFor="name">Branch Email</label>
+                                <input
+                                  type="email"
+                                  name="email"
+                                  value={this.state.email}
+                                  className="form-control"
+                                  placeholder="Branch Email"
                                   onChange={this.onChange}
                                   required
                                 />

@@ -55,18 +55,18 @@ export default class Profile extends Component {
     });
 
     // getting user sal data to get total leaves used
-    const userSalData = await axios.get(process.env.REACT_APP_API_URL +
-      `/api/admin/getUserSalDetails/${userId}`
-    );
+    // const userSalData = await axios.get(process.env.REACT_APP_API_URL +
+    //   `/api/admin/getUserSalDetails/${userId}`
+    // );
 
-    // getting emp loan history
-    const empLoanHistory = await axios.get(process.env.REACT_APP_API_URL +
-      `/api/admin/getEmpLoanHistory/${userId}`
-    );
+    // // getting emp loan history
+    // const empLoanHistory = await axios.get(process.env.REACT_APP_API_URL +
+    //   `/api/employee/getEmpLoanHistory/${userId}`
+    // );
 
     console.log("profile: ", res.data.user);
-    console.log("emp sal details: ", userSalData.data);
-    console.log("emp loan details: ", empLoanHistory.data);
+    //console.log("emp sal details: ", userSalData.data);
+    //console.log("emp loan details: ", empLoanHistory.data);
 
     this.setState({
       // profile
@@ -83,7 +83,7 @@ export default class Profile extends Component {
       doj: res.data.user.doj,
 
       // loan details
-      empLoanHistory: empLoanHistory.data,
+      //empLoanHistory: empLoanHistory.data,
     });
   }
 

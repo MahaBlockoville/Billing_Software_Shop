@@ -7,6 +7,7 @@ import "../../../assets/add-emp/addEmp.css";
 import AdminSidePanel from "../Admin/AdminSidePanel";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
+import api from "../../../api";
 //import Select from "react-select";
 
 class EditSales extends Component {
@@ -124,8 +125,8 @@ class EditSales extends Component {
           data.imei_number,
       });
     });
-    const empList = await axios.get(
-      process.env.REACT_APP_API_URL + "/api/admin/getEmpList"
+    const empList = await api.get(
+      process.env.REACT_APP_API_URL + "/api/employee/getEmpList"
     );
     const product_list = salesData.data.product_list.map(v => ({...v, is_gift: false}))
 
@@ -357,6 +358,17 @@ class EditSales extends Component {
                             <div className="row">
                               {/* team */}
                               <div className="col">
+                              <label>GST Number</label>
+                              <input
+                                type="text"
+                                name="gst_number"
+                                value={this.state.gst_number}
+                                className="form-control mb-3 "
+                                placeholder="Type value"
+                                onChange={this.onChange}
+                              />
+                            </div>
+                              <div className="col">
                                 <label htmlFor="team">Sales Person</label>
                                 <select
                                   className="form-control"
@@ -462,23 +474,6 @@ class EditSales extends Component {
                                     </div>
                                     {this.state.type === "wgst" && (
                                       <div className="row">
-                                        <div className="col-md-3">
-                                          <label>GST Number</label>
-                                          <input
-                                            type="text"
-                                            name="gst_number"
-                                            value={data.gst_number}
-                                            className="form-control mb-3 "
-                                            placeholder="Type value"
-                                            onChange={(e) =>
-                                              this.handleList(
-                                                i,
-                                                "gst_number",
-                                                e.target.value
-                                              )
-                                            }
-                                          />
-                                        </div>
                                         <div className="col-md-3">
                                           <label>GST Percentage</label>
                                           <input

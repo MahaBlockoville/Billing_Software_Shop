@@ -17,6 +17,7 @@ const userSchema = new Schema({
   doj: { type: String },
   notification: { type: Array },
   alert: { type: Array },
+  adminid: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }, // Added reference to Admin
 });
 
 const User = mongoose.model("User", userSchema);

@@ -20,8 +20,10 @@ class GenerateSalesReport extends Component {
     const saleId = this.props.match.params.id;
     this.setState({sale_id: saleId});
     const salesData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getSaleData/${saleId}`);
-    const branchData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getBranchDataByName/${salesData.data.product_list[0].branch}`);
+    const branchName = salesData.data.branch ? salesData.data.branch : salesData.data.is_product === true ? salesData.data.procut_list[0].branch : salesData.data.product_list[0].branch;
+    const branchData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getBranchDataByName/${branchName}`);
     const salesCount = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getSaleCount`);
+    console.log(branchData, 'Sales');
     this.setState({
       branchName: process.env.REACT_APP_BILL_NAME,
       branchGst: branchData.data.gst_number,
@@ -29,12 +31,22 @@ class GenerateSalesReport extends Component {
       branchPhone: branchData.data.phoneNo,
       salesCount: salesCount.data
     });
+
     let total = 0;
-    salesData.data.product_list && salesData.data.product_list.forEach((emp) => {
-      if(emp.selling_value) {
-        total += parseInt(emp.selling_value);
-      }
-    });
+    if(salesData.data.is_product === true) {
+      salesData.data.procut_list && salesData.data.procut_list.forEach((emp) => {
+        if(emp.selling_value) {
+          total += parseInt(emp.selling_value);
+        }
+      });
+    }else {
+      salesData.data.product_list && salesData.data.product_list.forEach((emp) => {
+        if(emp.selling_value) {
+          total += parseInt(emp.selling_value);
+        }
+      });
+    }
+
     this.setState({ total });
     console.log(salesData.data, 'salesData')
     this.setState({

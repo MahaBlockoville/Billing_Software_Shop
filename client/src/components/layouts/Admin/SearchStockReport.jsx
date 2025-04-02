@@ -2,6 +2,7 @@ import axios from "axios";
 import React, { Component } from "react";
 import "../../../assets/search-emp/searchEmp.css";
 import { createHashHistory } from 'history'
+import api from "../../../api";
 export const history = createHashHistory()
 
 export default class SearchStockReport extends Component {
@@ -30,7 +31,7 @@ export default class SearchStockReport extends Component {
 
     const branchList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getBranchList");
     const updatedData = [...this.state.branchList, ...branchList.data];
-    const categoryList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
+    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
     this.setState({
       branchList: updatedData,
       categoryList: [...categoryList.data, ...this.state.categoryList]

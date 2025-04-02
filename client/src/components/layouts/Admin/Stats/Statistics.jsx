@@ -9,6 +9,7 @@ import Card from "./Card";
 import { Consumer } from "../../../../context";
 import { Redirect } from "react-router-dom";
 import { Spring } from "react-spring/renderprops";
+import api from "../../../../api";
 export default class Statistics extends Component {
   constructor() {
     super();
@@ -23,7 +24,7 @@ export default class Statistics extends Component {
   }
 
   componentDidMount = async () => {
-    const empList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getEmpList");
+    const empList = await api.get(process.env.REACT_APP_API_URL +"/api/employee/getEmpList");
     const salesList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSalesList");
     const stock=  ['firstPurchase', 'secondPurchase'];
     const inwardList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getInWardList?stock=" + stock);

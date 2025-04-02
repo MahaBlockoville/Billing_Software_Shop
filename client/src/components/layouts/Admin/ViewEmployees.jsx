@@ -8,6 +8,7 @@ import AdminSidePanel from "./AdminSidePanel";
 import noEmp from "../../../assets/images/noEmp.png";
 import { Spring } from "react-spring/renderprops";
 import { createHashHistory } from 'history'
+import api from "../../../api";
 export const history = createHashHistory()
 
 export default class ViewEmployees extends Component {
@@ -21,7 +22,7 @@ export default class ViewEmployees extends Component {
   }
 
   componentDidMount = async () => {
-    const empList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getEmpList");
+    const empList = await api.get(process.env.REACT_APP_API_URL +"/api/employee/getEmpList");
     console.log("List: ", empList.data);
     this.setState({
       empList: empList.data,

@@ -7,6 +7,7 @@ import "../../../assets/add-branch/addBranch.css";
 import AdminSidePanel from "./AdminSidePanel";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
+import api from "../../../api";
 
 class AddProduct extends Component {
   constructor() {
@@ -31,7 +32,7 @@ class AddProduct extends Component {
   }
 
   componentDidMount = async () => {
-    const categoryList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
+    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
     const supplierList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSupplierList");
     this.setState({
       categoryList: categoryList.data,

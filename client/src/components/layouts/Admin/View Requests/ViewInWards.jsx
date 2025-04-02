@@ -14,21 +14,69 @@ export default class ViewInWards extends Component {
     super();
 
     this.state = {
+      allInwardList: [],
       inwardList: [],
       type: '',
       loading: true,
+      page: 1,
+      limit: 15,
+      totalPages: 0,
+      totalItems: 0
     };
   }
+
+  fetchInWardList = async () => {
+    const type = this.props.match.params.type;
+    const { page, limit } = this.state;
+    const response = await axios.get(process.env.REACT_APP_API_URL + `/api/admin/getInWardListWithPagination`, {
+      params: { page, limit, type }
+    });
+    this.setState({
+      loading: false,
+      inwardList: response.data.data,
+      totalItems: response.data.totalItems,
+      totalPages: response.data.totalPages,
+    });
+  }
+
+  handlePageChange = (newPage) => {
+    if (newPage > 0 && newPage <= this.state.totalPages) {
+      this.setState({ page: newPage }, () => {
+        this.props.history.push(`?page=${newPage}`);
+        this.fetchInWardList();
+      });
+    }
+  };
+  
+  
+  renderPagination() {
+    const { page, totalPages } = this.state;
+    return (
+      <div>
+        <button
+        className="btn btn-primary"
+          onClick={() => this.handlePageChange(page - 1)}
+          disabled={page === 1}
+        >
+          Prev
+        </button>
+        <span> Page {page} of {totalPages} </span>
+        <button
+                className="btn btn-primary"
+          onClick={() => this.handlePageChange(page + 1)}
+          disabled={page === totalPages}
+        >
+          Next
+        </button>
+      </div>
+    );
+  }
+
 
   componentDidMount = async () => {
     const type = this.props.match.params.type;
     this.setState({type: type});
-    const inwardList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getInWardList?type="+ type);
-    console.log("List: ", inwardList.data);
-    this.setState({
-      inwardList: inwardList.data,
-      loading: false,
-    });
+    this.fetchInWardList();
   };
 
   componentDidUpdate = async (prevProps, prevState) => {
@@ -41,12 +89,7 @@ export default class ViewInWards extends Component {
       const type = this.props.match.params.type;
       this.setState({type: type});
       count = count + 1;
-      const inwardList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getInWardList?type="+ type);
-      console.log("List: ", inwardList.data);
-      this.setState({
-        inwardList: inwardList.data,
-        loading: false,
-      });
+      this.fetchInWardList();
     }
   }
   // to filter data according to search criteria
@@ -57,13 +100,8 @@ export default class ViewInWards extends Component {
   handleCallback = async (callback) => {
     if(callback.status === "deleted") {
       const type = this.props.match.params.type;
-    this.setState({type: type});
-    const inwardList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getInWardList?type="+ type);
-    console.log("List: ", inwardList.data);
-    this.setState({
-      inwardList: inwardList.data,
-      loading: false,
-    });
+      this.setState({type: type});
+      this.fetchInWardList();
     }
   };
 
@@ -110,7 +148,10 @@ export default class ViewInWards extends Component {
                               display: "flex",
                             }}
                           >
-                            <InWardCard inwardList={this.state.inwardList} type={this.state.type} parentCallback={this.handleCallback} />
+                            <InWardCard inwardList={this.state.inwardList} allInwardList={this.state.allInwardList} type={this.state.type} parentCallback={this.handleCallback} />
+                            <div className="right">
+                          {this.renderPagination()}
+                          </div>
                           </div>
                         </div>
                       ) : (

@@ -61,7 +61,7 @@ class ReportTemplate extends Component {
     <td colspan="3" style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
       <div style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'bold'}}>
         <div>Payment Mode:</div>
-        <span id="Payment Mode">{this.props.payment_type}</span>
+        <span id="Payment Mode">{this.props.payment_type === "Other" ? this.props.payment_type + ' ' + this.props.finance_name : this.props.payment_type }</span>
       </div>
     </td>
     </tr>
@@ -74,7 +74,8 @@ class ReportTemplate extends Component {
         <div id="Buyer Details" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}}>
           <div>{this.props.name} </div>
           <div> {this.props.address} </div>
-          <div>{this.props.phone}</div> 
+          <div>Ph: {this.props.phone}</div> 
+          <div>GSTIN: {this.props?.gst_number}</div> 
           </div>
       </div>
     </td>
@@ -101,7 +102,7 @@ class ReportTemplate extends Component {
     <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>AMOUNT</td>
   </tr>
   {
-    this.props.product_list && this.props.product_list.map((data, index) => {
+    this.props.is_product !== true && this.props.product_list && this.props.product_list.map((data, index) => {
       return  <> 
       <tr className="bold" key={index} style={
         {
@@ -121,7 +122,10 @@ class ReportTemplate extends Component {
         <td className="item_cell" style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
           <div>
           {
-          data.selectionOption && data.selectionOption.label 
+          data.selectionOption && data.selectionOption.label   
+          }
+          {
+            data.gst_number ? ' -  GST NUMBER: '  + data.gst_number : ""
           }
           </div>
           <br/>
@@ -135,34 +139,110 @@ class ReportTemplate extends Component {
         </td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}></td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>1</td>
-        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{data.selling_value - (data.selling_value * (data.gst_percentage / 100))}</td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
+          {
+            parseFloat(data.selling_value - (data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100)))).toFixed(2)
+          }
+        </td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{data.gst_percentage}</td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
           <div>
-          {parseFloat(data.selling_value - (data.selling_value * (data.gst_percentage / 100))).toFixed(2)}
+          {
+            parseFloat(data.selling_value - (data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100)))).toFixed(2)
+          }
           </div>
           <br/>
           <div>
-          {parseFloat(((data.selling_value * (data.gst_percentage / 100))) / 2).toFixed(2)}
+          {
+            parseFloat((data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100))) / 2).toFixed(2)
+          }
           </div>
           <br/>
           <div>
-          {parseFloat(((data.selling_value * (data.gst_percentage / 100))) / 2).toFixed(2)}
+          {
+            parseFloat((data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100))) / 2).toFixed(2)
+          }
           </div>
         </td>
       </tr>
     </>
     })
   }
+
+{
+    this.props.is_product === true  && this.props.procut_list && this.props.procut_list.map((data, index) => {
+      return  <> 
+      <tr className="bold" style={
+        {
+        //backgroundImage: `url(${local})`, 
+        backgroundRepeat: "no-repeat", 
+        backgroundPosition: 'center', 
+        //border: '3px solid black',
+        WebkitPrintColorAdjust: 'exact', 
+        printColorAdjust: 'exact',
+        //filter: 'opacity(30%)',
+        //fontWeight: 'bold',
+        fontSize: '18px',
+        height: '100px',
+        backgroundSize: '400px'}
+        }>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}> {index+1} </td>
+        <td className="item_cell" style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
+          <div>
+          {
+          data.selectionOption && data.selectionOption.label   
+          }
+          {
+            data.gst_number ? ' -  GST NUMBER: '  + data.gst_number : ""
+          }
+          </div>
+          <br/>
+          <div>
+              CGST {data.gst_percentage / 2} %
+          </div>
+          <br/>
+          <div>
+          SGST {data.gst_percentage / 2} %
+          </div>
+        </td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}></td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>1</td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{
+            parseFloat(data.selling_value - (data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100)))).toFixed(2)
+          }</td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>{data.gst_percentage}</td>
+        <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
+          <div>
+          {
+            parseFloat(data.selling_value - (data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100)))).toFixed(2)
+          }
+          </div>
+          <br/>
+          <div>
+          {
+            parseFloat((data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100))) / 2).toFixed(2)
+          }
+          </div>
+          <br/>
+          <div>
+          {
+            parseFloat((data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100))) / 2).toFixed(2)
+          }
+          </div>
+        </td>
+      </tr>
+      </>
+    })
+  }
   <tr style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'bold', border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
-    <td colspan="3">Total Amount</td>
-    <td></td>
-    <td></td>
-    <td></td>
-    <td>{this.props.total + '.00'}</td>
+    <td style={{ border: '3px solid black',alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}} colspan="3">Total Amount</td>
+    <td style={{ border: '3px solid black',alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}}></td>
+    <td style={{ border: '3px solid black',alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}}></td>
+    <td style={{ border: '3px solid black',alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}}></td>
+    <td style={{ border: '3px solid black',alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}}>{this.props.total + '.00'}</td>
   </tr>
   <tr style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'bold', border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
-    <td colspan="8"> Amount In Words: <div style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}}>
+    <td colspan="8" style={{ border: '3px solid black',alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}}> Amount In Words: <div >
       {
         this.props.total && toWords.convert(this.props.total)
       }
@@ -178,7 +258,7 @@ class ReportTemplate extends Component {
   </tr>
   <tr style={{border: '3px solid black'}}>
     <td colspan="4" rowspan="2" style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal', verticalAlign: 'middle', border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct</td>
-    <td colspan="4" style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'bold'}}>
+    <td colspan="4" style={{ border: '3px solid black', alignItems: 'flex-start', fontSize: '17px', fontWeight: 'bold'}}>
       Sales Man: 
       <div style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}}>
       {this.props.sales_person}

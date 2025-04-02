@@ -10,6 +10,7 @@ const adminSchema = new Schema({
   leaveRequests: { type: Array },
   bonusRequests: { type: Array },
   loanRequests: { type: Array },
+  branches: [{ type: mongoose.Schema.Types.ObjectId, ref: "Branch" }], // Added reference to Branch
 });
 
 const Admin = mongoose.model("Admin", adminSchema);

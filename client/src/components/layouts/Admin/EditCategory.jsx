@@ -7,6 +7,7 @@ import "../../../assets/add-branch/addBranch.css";
 import AdminSidePanel from "../Admin/AdminSidePanel";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
+import api from "../../../api";
 
 class EditCategory extends Component {
   constructor() {
@@ -24,7 +25,7 @@ class EditCategory extends Component {
   componentDidMount = async () => {
     const categoryId = this.props.match.params.id;
     this.setState({category_id: categoryId});
-    const inWardData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getCategoryData/${categoryId}`);
+    const inWardData = await axios.get(process.env.REACT_APP_API_URL +`/api/category/getCategoryData/${categoryId}`);
     this.setState({
       ...inWardData.data
     });
@@ -44,7 +45,7 @@ class EditCategory extends Component {
     } = this.state;
 
     try {
-      const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/addCategory", {
+      const newUser = await api.post(process.env.REACT_APP_API_URL +"/api/category/addCategory", {
         name,
         category_id
       });

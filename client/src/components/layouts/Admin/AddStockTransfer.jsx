@@ -11,9 +11,9 @@ import "toasted-notes/src/styles.css";
 class AddStockTransfer extends Component {
   constructor() {
     super();
-
     this.state = {
       inward_id: "",
+      inwardIds: [],
       branchList: [],
       branch: "",
       type: "",
@@ -26,56 +26,76 @@ class AddStockTransfer extends Component {
 
   componentDidMount = async () => {
     const inWardId = this.props.match.params.id;
+    const inwardIds = inWardId.split(',');
+    if(inwardIds.length >0) {
+      this.setState({ inwardIds: inwardIds});
+    }
+
     const branchList = await axios.get(
       process.env.REACT_APP_API_URL + "/api/admin/getBranchList"
-    );
-    const inWardData = await axios.get(
-      process.env.REACT_APP_API_URL + `/api/admin/getInWardData/${inWardId}`
     );
     this.setState({
       inward_id: inWardId,
       branchList: branchList.data,
-      from_branch: inWardData.data.branch,
-      type: inWardData.data.type,
     });
   };
 
-  onBranchSelect = (branch) => this.setState({ branch });
+  onBranchSelect = (name, branch) => this.setState({[name]: branch });
+
+
+  handleStockTransfer = async () => {
+    try {
+      const response = await axios.put(process.env.REACT_APP_API_URL + '/api/admin/bulk_inwards_stock_transfer', {
+        ids: this.state.inwardIds,
+        branch: this.state.branch
+      });
+      console.log(response.data.message);
+      this.props.history.push(`/viewInWards/firstPurchase`);
+      toast.notify(response.data.message, {
+        position: "top-right",
+      }); // Optional: handle the response as needed
+    } catch (error) {
+      console.error('Error updating bulk_inwards_stock_transfer', error);
+    }
+
+  }
 
   onSubmit = async (dispatch, e) => {
     e.preventDefault();
-
     // disable signup btn
     this.setState({
       disabled: true,
     });
+    if(this.state.inwardIds.length > 0) { 
+      this.handleStockTransfer()
+    } else {
+      const {
+        inward_id,
+        branch,
+      } = this.state;
 
-    const {
-      inward_id,
-      branch,
-    } = this.state;
-
-    try {
-      const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/updateStockTransfer", {
-        inward_id, branch
-      });
-
-      toast.notify("Added new stock transfer", {
-        position: "top-right",
-      });
-
-      console.log("created acc successfully: ", newUser.data);
-      this.props.history.push(`/viewInWards/${newUser.data.type}`);
-
-    } catch (err) {
-      // enable signup btn
-      this.setState({
-        disabled: false,
-      });
-
-      console.log("ERROR: ", err.response.data.msg);
-      alert(err.response.data.msg);
-      this.setState({ error: err.response.data.msg });
+      try {
+        const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/updateStockTransfer", {
+          inward_id, branch
+        });
+  
+        toast.notify("Added new stock transfer", {
+          position: "top-right",
+        });
+  
+        console.log("created acc successfully: ", newUser.data);
+        this.props.history.push(`/viewInWards/firstPurchase`);
+  
+      } catch (err) {
+        // enable signup btn
+        this.setState({
+          disabled: false,
+        });
+  
+        console.log("ERROR: ", err.response.data.msg);
+        alert(err.response.data.msg);
+        this.setState({ error: err.response.data.msg });
+      }
     }
   };
 
@@ -83,7 +103,7 @@ class AddStockTransfer extends Component {
 
   onCancel = (e) => {
     e.preventDefault();
-    this.props.history.push(`/viewInWards/` + this.state.type);
+    this.props.history.push(`/viewInWards/firstPurchase`);
   }
 
   render() {
@@ -145,18 +165,37 @@ class AddStockTransfer extends Component {
                             <div className="row">
                               {/* team */}
                               <div className="col">
-                                {/* phone no */}
-                                <label htmlFor="branch">Stock Branch(From)</label>
-                                <input
-                                  type="text"
-                                  name="branch"
-                                  value={this.state.from_branch}
-                                  className="form-control mb-3 "
-                                  placeholder="Branch"
-                                  readOnly={true}
-                                  required
-                                />
-                              </div>
+                                  <label htmlFor="team">Transfer Branch(From)</label>
+                                  <div className="dropdown">
+                                    <button
+                                      className="btn btn-light dropdown-toggle"
+                                      type="button"
+                                      id="dropdownMenuButton"
+                                      data-toggle="dropdown"
+                                      aria-haspopup="true"
+                                      aria-expanded="false"
+                                    >
+                                      {this.state.from_branch}
+                                    </button>
+                                    <div
+                                      className="dropdown-menu"
+                                      aria-labelledby="dropdownMenuButton"
+                                    >
+                                      {this.state.branchList.map((data) => (
+                                        <li
+                                          style={{ cursor: "pointer" }}
+                                          key={data._id}
+                                          className="dropdown-item"
+                                          onClick={() =>
+                                            this.onBranchSelect('from_branch',data.name)
+                                          }
+                                        >
+                                          {data.name}
+                                        </li>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
                                 <div className="col">
                                   <label htmlFor="team">Transfer Branch(To)</label>
                                   <div className="dropdown">
@@ -180,7 +219,7 @@ class AddStockTransfer extends Component {
                                           key={data._id}
                                           className="dropdown-item"
                                           onClick={() =>
-                                            this.onBranchSelect(data.name)
+                                            this.onBranchSelect('branch',data.name)
                                           }
                                         >
                                           {data.name}
