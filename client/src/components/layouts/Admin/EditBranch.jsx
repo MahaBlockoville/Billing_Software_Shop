@@ -7,6 +7,7 @@ import "../../../assets/add-branch/addBranch.css";
 import AdminSidePanel from "../Admin/AdminSidePanel";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
+import api from "../../../api";
 
 class EditBranch extends Component {
   constructor() {
@@ -40,8 +41,8 @@ class EditBranch extends Component {
     });
     const branchId = this.props.match.params.id;
     this.setState({branch_id: branchId});
-    const branchData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getBranchData/${branchId}`);
-    const branchUser = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getBranchUser/${branchData.data.name}`);
+    const branchData = await axios.get(process.env.REACT_APP_API_URL +`/api/branch/getBranchData/${branchId}`);
+    const branchUser = await axios.get(process.env.REACT_APP_API_URL +`/api/branch/getBranchUser/${branchData.data.name}`);
     this.setState({
       ...branchData.data,
       prev_name: branchData.data.name,
@@ -71,7 +72,7 @@ class EditBranch extends Component {
       passwordCheck
     } = this.state;
     try {
-      const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/addBranch", {
+      const newUser = await api.post(process.env.REACT_APP_API_URL +"/api/branch/addBranch", {
         name,
         prev_name,
         address,
@@ -112,7 +113,7 @@ class EditBranch extends Component {
       });
 
       console.log("ERROR: ", err.response.data.msg);
-      alert(err.response.data.msg);
+      alert("Something went wrong!");
       this.setState({ error: err.response.data.msg });
     }
   };

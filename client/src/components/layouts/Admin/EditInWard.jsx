@@ -8,6 +8,7 @@ import Select from "react-select";
 import { Consumer } from "../../../context";
 import "../../../assets/add-emp/addEmp.css";
 import AdminSidePanel from "../Admin/AdminSidePanel";
+import api from "../../../api";
 
 export default class EditInWard extends Component {
   constructor() {
@@ -51,13 +52,13 @@ export default class EditInWard extends Component {
       });
     }
     const inWardData = await axios.get(
-      process.env.REACT_APP_API_URL + `/api/admin/getInWardData/${inWardId}`
+      process.env.REACT_APP_API_URL + `/api/inward/getInWardData/${inWardId}`
     );
-    const branchList = await axios.get(
-      process.env.REACT_APP_API_URL + "/api/admin/getBranchList"
+    const branchList = await api.get(
+      process.env.REACT_APP_API_URL + "/api/branch/getBranchList"
     );
-    const productList = await axios.get(
-      process.env.REACT_APP_API_URL + "/api/admin/getProductList"
+    const productList = await api.get(
+      process.env.REACT_APP_API_URL + "/api/product/getProductList"
     );
     const options = [];
     productList.data.map(async (data) => {
@@ -163,8 +164,8 @@ export default class EditInWard extends Component {
         disabled: true,
       });
       try {
-        const newUser = await axios.post(
-          process.env.REACT_APP_API_URL + "/api/admin/addInWard",
+        const newUser = await api.post(
+          process.env.REACT_APP_API_URL + "/api/inward/addInWard",
           {
             imei_number,
             purchase_value,

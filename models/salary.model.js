@@ -11,6 +11,10 @@ const salarySchema = new Schema({
   medicalAllowance: { type: String },
   bonus: { type: String },
   salary: { type: String },
+  created_at: {
+    type: Date,
+    default: Date.now,
+  },
 });
 
 const Salary = mongoose.model("Salary", salarySchema);

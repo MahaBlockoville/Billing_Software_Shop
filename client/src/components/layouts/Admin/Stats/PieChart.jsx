@@ -1,6 +1,6 @@
-import axios from "axios";
 import React, { Component } from "react";
 import { Pie } from "react-chartjs-2";
+import api from "../../../../api";
 
 export default class PieChart extends Component {
   constructor() {
@@ -24,7 +24,7 @@ export default class PieChart extends Component {
 
   componentDidMount = async () => {
     const stock=  ['firstPurchase', 'secondPurchase'];
-    axios.get(process.env.REACT_APP_API_URL +"/api/admin/getInWardList?stock=" + stock).then((inwardList) => {
+    api.get(process.env.REACT_APP_API_URL +"/api/inward/getInWardList?stock=" + stock).then((inwardList) => {
       this.setState({ inwardList: inwardList.data }, () => {
         this.onFilterGender();
       });

@@ -7,6 +7,7 @@ import "../../../assets/add-branch/addBranch.css";
 import AdminSidePanel from "../Admin/AdminSidePanel";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
+import api from "../../../api";
 
 class AddBranch extends Component {
   constructor() {
@@ -64,7 +65,7 @@ class AddBranch extends Component {
       });
       console.log("admin profile: ", adminRes.data.user);
 
-      const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/addBranch", {
+      const newUser = await api.post(process.env.REACT_APP_API_URL +"/api/branch/addBranch", {
         email,
         name,
         address,

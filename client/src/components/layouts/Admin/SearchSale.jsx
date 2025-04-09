@@ -1,4 +1,3 @@
-import axios from "axios";
 import React, { Component } from "react";
 import "../../../assets/search-emp/searchEmp.css";
 import { createHashHistory } from 'history'
@@ -27,10 +26,10 @@ export default class SearchSale extends Component {
   }
 
   componentDidMount = async () => {
-    const branchList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getBranchList");
+    const branchList = await api.get(process.env.REACT_APP_API_URL +"/api/branch/getBranchList");
     const updatedData = [...this.state.branchList, ...branchList.data];
-    const salesList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSalesList?type="+ this.props.type);
-    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
+    const salesList = await api.get(process.env.REACT_APP_API_URL +"/api/sale/getSalesList?type="+ this.props.type);
+    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/category/getCategoryList");
 
     this.setState({
       branchList: updatedData,
@@ -65,7 +64,7 @@ export default class SearchSale extends Component {
     let { name, dos, category, branch } = this.state;
 
     try {
-      const res = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/searchSale", {
+      const res = await api.post(process.env.REACT_APP_API_URL +"/api/sale/searchSale", {
         name,
         dos,
         branch, 

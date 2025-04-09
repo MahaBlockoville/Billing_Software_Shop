@@ -1,4 +1,3 @@
-import axios from "axios";
 import React, { Component } from "react";
 import { Redirect } from "react-router-dom";
 import { Consumer } from "../../../context";
@@ -7,6 +6,7 @@ import { Spring } from "react-spring/renderprops";
 import noEmp from "../../../assets/images/noEmp.png";
 import SearchStockReport from "./SearchStockReport";
 import { MDBDataTable } from "mdbreact";
+import api from "../../../api";
 
 export default class StockReport extends Component {
   constructor() {
@@ -21,7 +21,7 @@ export default class StockReport extends Component {
 
   componentDidMount = async () => {
     const stock=  ['firstPurchase', 'secondPurchase'];
-    const inwardList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getInWardList?stock=" + stock);
+    const inwardList = await api.get(process.env.REACT_APP_API_URL +"/api/inward/getInWardList?stock=" + stock);
     console.log("List: ", inwardList.data);
     inwardList.data.map(async (item) => { 
         item.name = item.product.name;

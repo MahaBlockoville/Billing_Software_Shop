@@ -1,4 +1,3 @@
-import axios from "axios";
 import React, { Component } from "react";
 import "../../../assets/search-emp/searchEmp.css";
 import { createHashHistory } from 'history'
@@ -31,9 +30,9 @@ export default class SearchInWard extends Component {
 
   componentDidMount = async () => {
 
-    const branchList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getBranchList");
+    const branchList = await api.get(process.env.REACT_APP_API_URL +"/api/branch/getBranchList");
     const updatedData = [...this.state.branchList, ...branchList.data];
-    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
+    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/category/getCategoryList");
     this.setState({
       branchList: updatedData,
       categoryList: [...categoryList.data, ...this.state.categoryList]
@@ -62,7 +61,7 @@ export default class SearchInWard extends Component {
     let { name, doi, category, branch, from_date, to_date } = this.state;
 
     try {
-      const res = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/searchInward", {
+      const res = await api.post(process.env.REACT_APP_API_URL +"/api/inward/searchInward", {
         name,
         doi,
         from_date,

@@ -9,6 +9,7 @@ import { Link } from "react-router-dom/cjs/react-router-dom.min";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
 import { createHashHistory } from 'history'
+import api from "../../../api";
 export const history = createHashHistory()
 
 //import "../../../assets/add-category/addCategory.css";
@@ -29,7 +30,7 @@ export default class ViewStockTransfer extends Component {
   };
 
   getData = async () => {
-    const stockList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getStockTransfer");
+    const stockList = await api.get(process.env.REACT_APP_API_URL +"/api/admin/getStockTransfer");
     console.log("List: ", stockList.data);
     this.setState({
         stockList: stockList.data,

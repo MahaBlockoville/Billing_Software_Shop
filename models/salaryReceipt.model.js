@@ -7,6 +7,10 @@ const SalaryReceiptSchema = new Schema({
   empName: { type: String },
   currentSalary: { type: String },
   monthlyReceipts: { type: Array },
+  created_at: {
+    type: Date,
+    default: Date.now,
+  },
 });
 
 const SalaryReceipt = mongoose.model("SalaryReceipt", SalaryReceiptSchema);

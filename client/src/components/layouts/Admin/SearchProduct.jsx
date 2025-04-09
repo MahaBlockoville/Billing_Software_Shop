@@ -1,7 +1,7 @@
-import axios from "axios";
 import React, { Component } from "react";
 import "../../../assets/search-emp/searchEmp.css";
 import { createHashHistory } from 'history'
+import api from "../../../api";
 export const history = createHashHistory()
 
 export default class SearchProduct extends Component {
@@ -25,7 +25,7 @@ export default class SearchProduct extends Component {
     let { name } = this.state;
 
     try {
-      const res = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/searchProduct", {
+      const res = await api.post(process.env.REACT_APP_API_URL +"/api/product/searchProduct", {
         name,
       });
 

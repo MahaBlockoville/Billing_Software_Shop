@@ -1,0 +1,411 @@
+const router = require("express").Router();
+let auth = require("../middleware/auth");
+const Product = require("../models/product.model");
+const InWard = require("../models/inward.model");
+const roleMiddleware = require("../middleware/role");
+const Sale = require("../models/sale.model");
+const moment  = require('moment');
+const SaleHistory = require("../models/saleHistory.model");
+
+// @desc: add addSale by admin
+router.post("/addSale", auth, async (req, res) => {
+    try {
+      let {name, phone, address, email, productList,
+        tenure, payment_type, dos, type, sales_person, gst_number,
+        finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone} = req.body;
+      // validation
+      if (
+        !name ||
+        !phone ||
+        !address||
+        !payment_type ||
+        !dos) {
+        return res.status(400).json({ msg: "Please enter all the fields" });
+      }
+      const salesCount = await Sale.countDocuments({
+        type: {$in: ['wgst', 'wogst']}
+      })
+      const invoice_id = process.env.INVOICE_ID + '/00' + (parseInt(salesCount) + 1);
+      productList.map(async (data, i) => {
+        await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: true});
+      })
+      if(!req.body.sale_id) {
+      const newSaleItem = new Sale({
+        name, phone, address, email, gst_number, product_list: productList,
+        tenure, payment_type, dos, type, sales_person, invoice_id,
+        finance_name, order_no, shipping_address, 
+        shipping_name, shipping_email, shipping_phone, userid: req.user
+      });
+      const savedSaleItem = await newSaleItem.save();
+      res.json(savedSaleItem);
+      }else {
+        const newSaleHistoryItem = new SaleHistory({
+          sale_id: req.body.sale_id,
+          name, phone, address, email, gst_number, product_list: productList,
+          tenure, payment_type, dos, type, sales_person, invoice_id,
+          finance_name, order_no, shipping_address, 
+          shipping_name, shipping_email, shipping_phone, userid: req.userid
+        });
+        await newSaleHistoryItem.save();
+        Sale.findOneAndUpdate(
+          { _id: req.body.sale_id },
+          {
+            name, phone, address, email, gst_number, product_list: productList,
+            tenure, payment_type, dos,sales_person, finance_name, order_no, 
+            shipping_address, shipping_name, shipping_email, shipping_phone
+          },
+          { new: true },
+          function (err, result) {
+            if (err) {
+              res.status(400).json("Error: ", err);
+            } else {
+              res.json(result);
+            }
+          }
+        );
+      }
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+  
+  
+  router.get('/saleProductCount/:name/:model', auth, roleMiddleware, async (req, res) => {
+    try {
+        let filter = {
+            'product.name': req.params.name, 'product.model': req.params.model
+        }
+        if (req.userQuery.length > 0) {
+            filter.userid =  { $in: req.userQuery };
+        }else {
+            filter.userid = req.userQuery;
+        }
+
+      const productCount = await InWard.countDocuments(filter)
+  
+  /*    await InWard.updateMany(
+        { 'product.name': req.params.name, 'product.model': req.params.model},
+        { $set: {is_sale: false} }
+      );*/
+  
+  
+      console.log('productCount', productCount)
+      res.json(productCount);
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  })
+  
+  
+  // @desc: add addSaleProcut by admin
+  router.post("/addSaleProcut", auth, roleMiddleware, async (req, res) => {
+    try {
+      let {procutList, name, phone, address, email,
+        tenure, payment_type, dos, type, sales_person, gst_number,
+        finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone, selling_value} = req.body;
+      // validation
+      
+      let filter = {
+        type: {$in: ['wgst', 'wogst']}
+      }
+      if (req.userQuery.length > 0) {
+        filter.userid =  { $in: req.userQuery };
+        }else {
+            filter.userid = req.userQuery;
+        }
+      const salesCount = await Sale.countDocuments(filter)
+      const invoice_id = process.env.INVOICE_ID + '/00' + (parseInt(salesCount) + 1);       
+      if(!req.body.sale_id) {
+        for (const procut of procutList) {
+          const inward_documents = await InWard.find({
+            is_sale: false,
+            'product._id': mongoose.Types.ObjectId(procut.product),
+          })
+          .sort({ createdAt: 1 })
+          .limit(parseInt(procut.quantity));
+        
+          // Loop through each inward document and update gst_percentage
+          for (const data of inward_documents) {
+            // Add the gst_percentage to the current product
+            procut.gst_percentage = data.gst_percentage;
+            procut.branch = data.branch;
+            procut.discount = '';
+            // Update the inward document to mark it as sold
+            await InWard.findOneAndUpdate({ _id: data._id }, { is_sale: true });
+          }
+        }
+      console.log("procut_list", procutList);
+      // Adjust sorting if needed
+      const newSaleItem = new Sale({
+        name, phone, address, email, gst_number, procut_list: procutList,
+        tenure, payment_type, dos, type, sales_person, invoice_id,
+        finance_name, order_no, shipping_address, 
+        shipping_name, shipping_email, shipping_phone, is_product: true, selling_value, userid: req.user
+      });
+      const savedSaleItem = await newSaleItem.save();
+      res.json(newSaleItem);
+      }
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+  
+  // @desc: get list of all emp
+  router.get("/getSaleCount", auth, roleMiddleware, async (req, res) => {
+    let query = {};
+    if (req.userQuery.length > 0) {
+        query.userid =  { $in: req.userQuery };
+    }else {
+        query.userid = req.userQuery;
+    }
+    console.log('moment', moment().format('Y-MM-DD'));
+    query.type = {$in: ['wgst', 'wogst']}
+    query.dos = moment().format('Y-MM-DD');
+    const empList = await Sale.find(query).countDocuments();
+    console.log(empList, 'countDocuments');
+    res.json(empList);
+  });
+
+  
+// @desc: delete a user stock
+router.delete("/deleteSale/:id", async (req, res) => {
+  try {
+    const sale_data = await Sale.findOne({_id: req.params.id});
+    if(sale_data.is_product === true) {
+      sale_data.procut_list.map(async (procut) => {
+        const inward_documents = await InWard.find({
+          is_sale: false, 
+          'product._id': mongoose.Types.ObjectId(procut.product)
+        }).sort({ createdAt: 1 }).limit(parseInt(procut.quantity));
+        inward_documents.map(async (data, i) => {
+          await InWard.findOneAndUpdate({_id: data._id}, {is_sale: false});
+        })
+      })
+      const deleteSale = await Sale.findByIdAndDelete(req.params.id);
+      res.json(deleteSale);
+    }else {
+      sale_data.product_list.map(async (data, i) => {
+        await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: false});
+      })  
+      const deleteSale = await Sale.findByIdAndDelete(req.params.id);
+      res.json(deleteSale);
+    }
+
+  } catch (err) {
+    res.status(500).json({ err: err.message });
+  }
+});
+
+// @desc: get a particular inward data
+router.get("/returnSale/:id/:type", async (req, res) => {
+  console.log(req.params, 'req.params');
+  try {
+    if(req.params.type === 'wgst') {
+      var type = 'wgstReturn'
+    }
+    if(req.params.type === 'wogst') {
+      var type = 'wogstReturn'
+    }
+    const sale = await Sale.findOneAndUpdate(
+      { _id: req.params.id },
+      { type: type  },
+    );
+    await InWard.findOneAndUpdate({_id: sale.inward._id}, {is_sale: false});
+    console.log(sale);
+    res.json(sale);
+  } catch (err) {
+    res.status(500).json(err);
+  }
+});
+
+// @desc: get list of all sales
+router.get("/getSalesListWithPagination", auth, roleMiddleware, async (req, res) => {
+  const query = {}
+  if (req.userQuery.length > 0) {
+    query.userid =  { $in: req.userQuery };
+    }else {
+    query.userid = req.userQuery;
+    }
+  if(req.query.type) {
+    if(req.query.type === 'wgst') {
+      query.type = 'wgst'
+    }
+    if(req.query.type === 'wogst') {
+      query.type = 'wogst'
+    }
+    if(req.query.type === 'return') {
+      query.type = {$in: ['wgstReturn', 'wogstReturn']}
+    }
+  }
+  if(req.query.branch) {
+    query.branch = req.query.branch;
+  }
+  console.log(query);
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  const salesList = await Sale.find(query)
+    .sort({_id: -1}) 
+    .skip(skip)
+    .limit(limit);
+  const totalItems = await Sale.countDocuments(query);
+  res.send({
+  totalItems,
+  totalPages: Math.ceil(totalItems / limit),
+  currentPage: page,
+  data: salesList
+  });
+});
+
+
+
+// @desc: get list of all sales
+router.get("/getSalesList", auth, roleMiddleware, async (req, res) => {
+  const query = {}
+  if (req.userQuery.length > 0) {
+    query.userid =  { $in: req.userQuery };
+    }else {
+    query.userid = req.userQuery;
+    }
+  if(req.query.type) {
+    if(req.query.type === 'wgst') {
+      query.type = 'wgst'
+    }
+    if(req.query.type === 'wogst') {
+      query.type = 'wogst'
+    }
+    if(req.query.type === 'return') {
+      query.type = {$in: ['wgstReturn', 'wogstReturn']}
+    }
+  }
+  if(req.query.branch) {
+    query.branch = req.query.branch;
+  }
+  console.log(query);
+
+  const salesList = await Sale.find(query)
+    .sort({_id: -1});
+  res.send(salesList);
+});
+
+// @desc: get list of all sales
+router.get("/updateSalesList", auth, roleMiddleware, async (req, res) => {
+    const query = {}
+  if (req.userQuery.length > 0) {
+    query.userid =  { $in: req.userQuery };
+    }else {
+    query.userid = req.userQuery;
+    }
+  const salesList = await Sale.find(query).sort({_id: -1});
+  salesList.forEach( async (s) => {
+    if(s.product_list.length === 0 && s.inward) {
+      console.log(s);
+      s.product_list = [{
+        selectionOption: {
+          value: s.inward.imei_number,
+          label:
+          s.inward.product.name +
+            " - " +
+            s.inward.product.model +
+            " - " +
+            s.inward.product.variant +
+            " - " +
+            s.inward.product?.color +
+            "-" +
+            s.inward.imei_number,
+        },
+        inward_id: s.inward._id,
+        category: s.inward.product?.category.name,
+        imei_number: s.inward.imei_number,
+        branch: s.inward.branch,
+        selling_value: s.inward.selling_value,
+        gst_percentage: s.inward.gst_percentage,
+        gst_number: s.gst_number,
+      }]
+      console.log(s);
+    }
+    s.save();
+  })
+  res.send(salesList);
+});
+
+
+// @desc: get a particular sales data
+router.get("/getSaleData/:id", async (req, res) => {
+  try {
+    const sale = await Sale.findById(req.params.id);
+    res.json(sale);
+  } catch (err) {
+    res.status(500).json(err);
+  }
+});
+
+
+// @desc: get a particular sales data
+router.get("/getSaleHistoryData/:id", async (req, res) => {
+    try {
+        const sale = await SaleHistory.find({ sale_id: req.params.id });
+      
+        // Check if sale is null or undefined (it shouldn't be unless there's an error)
+        if (!sale) {
+          return res.json([]);
+        }
+      
+        res.json(sale); // If found or empty array, just return it
+      } catch (err) {
+        console.error('Error fetching sale history:', err);
+        res.status(500).json({ error: 'Server error' });
+      }      
+});
+
+
+// @desc: search sale component
+router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
+  let name = req.body.name;
+  let dos = req.body.dos;
+  let category = req.body.category;
+  let type = req.body.type;
+  let branch = req.body.branch;
+
+  if (dos === "") dos = new RegExp(/.+/s);
+  if(branch === "" )branch = new RegExp(/.+/s);
+  let filter = {
+    $and: [
+      { dos: new RegExp(dos, "i") }
+    ]
+  };
+
+  if (req.userQuery.length > 0) {
+    filter.$and.push({userid :{ $in: req.userQuery }});
+    }else {
+    filter.$and.push({userid:req.userQuery});
+    }
+  
+  if(branch && branch !== 'All' && branch !== 'Select'){
+    filter.$and.push({branch: branch});
+  }
+
+  if(name !== "") {
+    filter.$or =  [ 
+      { 'product_list': { $elemMatch: { "selectionOption.label": new RegExp(name, "i") } } },
+      { name: new RegExp(name, "i") },
+      { phone: new RegExp(name, "i") }
+    ];
+  }
+  if(category && category !== 'All' && category !== 'Select'){
+    filter.$and.push({ 'product_list': { $elemMatch: { "category": category } } });
+  }
+  if(type){
+    filter.$and.push({type: type});
+  }
+  console.log(filter);
+  Sale.find(filter).sort({_id: -1})
+    .then((emp) => {
+      res.json(emp);
+    })
+    .catch((err) => res.status(400).json("Error: " + err));
+});
+
+
+module.exports = router;

@@ -12,6 +12,7 @@ import * as XLSX from 'xlsx';
 import { withRouter } from 'react-router-dom';
 import { jsPDF } from "jspdf";
 import ReactDOM from 'react-dom';
+import api from "../../../api";
 
 
  class InWardCard extends React.Component {
@@ -28,7 +29,7 @@ import ReactDOM from 'react-dom';
   }
 
   componentDidMount = async () => {
-    const inwardCount = await axios.get(process.env.REACT_APP_API_URL + "/api/admin/inwardCount/" + this.props.type);
+    const inwardCount = await api.get(process.env.REACT_APP_API_URL + "/api/inward/inwardCount/" + this.props.type);
     console.log(inwardCount.data, 'inwardCount');
     this.setState({
       countData: inwardCount.data
@@ -79,7 +80,7 @@ import ReactDOM from 'react-dom';
   onClickReturn = async (e, inward_id, type) => {
     e.preventDefault();
     try {
-      await axios.get(process.env.REACT_APP_API_URL +"/api/admin/returnStock/"+ inward_id+ '/' + type);
+      await axios.get(process.env.REACT_APP_API_URL +"/api/inward/returnStock/"+ inward_id+ '/' + type);
       toast.notify("Changed to return status", {
         position: "top-right",
       });
@@ -131,6 +132,7 @@ import ReactDOM from 'react-dom';
       imei_number_list: item.imei_number_list,
     }));
     console.log('countData', data)
+    if(data.length > 0) {
     let result = [];
     data.forEach(item => {
       let header = `${item.name} ${item.model} / count - ${item.count}`;
@@ -173,6 +175,9 @@ import ReactDOM from 'react-dom';
     }
     // Download Excel file
     XLSX.writeFile(workbook, 'data.xlsx');
+    }else {
+      alert('Not enouch data');
+    }
   };
 
   handleCheckboxChange = (e, id) => {
@@ -189,7 +194,7 @@ import ReactDOM from 'react-dom';
 
   handleDelete = async () => {
     try {
-    const response = await axios.delete(process.env.REACT_APP_API_URL + '/api/admin/bulk_inwards_delete', { data: { ids: this.state.inwardIds } });
+    const response = await axios.delete(process.env.REACT_APP_API_URL + '/api/inward/bulk_inwards_delete', { data: { ids: this.state.inwardIds } });
     console.log(response.data.message); // Optional: handle the response as needed
     toast.notify(response.data.message, {
       position: "top-right",
@@ -317,9 +322,9 @@ import ReactDOM from 'react-dom';
         &nbsp;&nbsp;&nbsp;&nbsp;
         <button className={"btn btn-primary"} onClick={this.handleDownload}>Download Stock Report</button>
         &nbsp;&nbsp;&nbsp;&nbsp;
-        <button className={"btn btn-primary"} onClick={this.navigateToAddStockTransfer}>Multiple Stock Transfer</button>
+        <button className={"btn btn-primary"} onClick={this.navigateToAddStockTransfer} disabled={this.state.inwardIds.length === 0}>Multiple Stock Transfer</button>
         &nbsp;&nbsp;&nbsp;&nbsp;
-        <button className={"btn btn-primary"} onClick={this.handleDelete}>Multiple Delete</button>
+        <button className={"btn btn-primary"} onClick={this.handleDelete} disabled={this.state.inwardIds.length === 0}>Multiple Delete</button>
         &nbsp;&nbsp;&nbsp;&nbsp;
         <button className={"btn btn-primary"} onClick={this.handleGenerateBarcodes} disabled={this.state.inwardIds.length === 0}>
           Download Selected Barcodes

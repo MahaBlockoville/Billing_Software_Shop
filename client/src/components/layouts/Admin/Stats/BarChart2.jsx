@@ -1,6 +1,6 @@
-import axios from "axios";
 import React, { Component } from "react";
 import { Bar } from "react-chartjs-2";
+import api from "../../../../api";
 
 export default class BarChart2 extends Component {
   constructor() {
@@ -27,7 +27,7 @@ export default class BarChart2 extends Component {
   }
 
   componentDidMount = async () => {
-    axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSalesList").then((saleList) => {
+    api.get(process.env.REACT_APP_API_URL +"/api/sale/getSalesList").then((saleList) => {
       this.setState({ saleList: saleList.data }, () => {
         this.onPopulateBarChart();
       });

@@ -120,9 +120,9 @@ class AddSaleProcut extends Component {
       const stock = ["firstPurchase", "secondPurchase"];
       let inwardList = [];
       if (adminRes.data.user && adminRes.data.user.role === "branch") {
-        inwardList = await axios.get(
+        inwardList = await api.get(
           process.env.REACT_APP_API_URL +
-            "/api/admin/getInWardList?stock=" +
+            "/api/inward/getInWardList?stock=" +
             stock +
             "&branch=" +
             adminRes.data.user.name
@@ -151,9 +151,9 @@ class AddSaleProcut extends Component {
           options: options,
         });
       } else {
-        inwardList = await axios.get(
+        inwardList = await api.get(
           process.env.REACT_APP_API_URL +
-            "/api/admin/getInWardList?stock=" +
+            "/api/inward/getInWardList?stock=" +
             stock
         );
         const options = [];
@@ -180,12 +180,12 @@ class AddSaleProcut extends Component {
       }
     }
 
-    const branchList = await axios.get(
-      process.env.REACT_APP_API_URL + "/api/admin/getBranchList"
+    const branchList = await api.get(
+      process.env.REACT_APP_API_URL + "/api/branch/getBranchList"
     );
     const imeiNumberList = this.state.imeiNumberList;
-    const salesCount = await axios.get(
-      process.env.REACT_APP_API_URL + `/api/admin/getSaleCount`
+    const salesCount = await api.get(
+      process.env.REACT_APP_API_URL + `/api/sale/getSaleCount`
     );
 
     const empList = await api.get(
@@ -193,8 +193,8 @@ class AddSaleProcut extends Component {
     );
 
 
-    const productList = await axios.get(
-        process.env.REACT_APP_API_URL + "/api/admin/getProductList"
+    const productList = await api.get(
+        process.env.REACT_APP_API_URL + "/api/product/getProductList"
       );
       const productOptions = [];
       productList.data.map(async (data) => {
@@ -287,8 +287,8 @@ class AddSaleProcut extends Component {
     });
     try {
       if(payment_type !== 'Select...') {
-        const newUser = await axios.post(
-          process.env.REACT_APP_API_URL + "/api/admin/addSaleProcut",
+        const newUser = await api.post(
+          process.env.REACT_APP_API_URL + "/api/sale/addSaleProcut",
           {
             product, 
             quantity,
@@ -413,7 +413,7 @@ class AddSaleProcut extends Component {
                                     const currentProduct = this.state.productList.filter(
                                       (product) => e.value === product._id
                                     );                                                     
-                                    const productCount = await axios.get(process.env.REACT_APP_API_URL + "/api/admin/saleProductCount/" + currentProduct[0].name + "/" + currentProduct[0].model);
+                                    const productCount = await api.get(process.env.REACT_APP_API_URL + "/api/sale/saleProductCount/" + currentProduct[0].name + "/" + currentProduct[0].model);
                                     updatedExtras[i]['product'] = currentProduct[0]._id;
                                     updatedExtras[i]['productCount'] = productCount.data;
                                     updatedExtras[i]['initial_selling_value'] = currentProduct[0].selling_value;

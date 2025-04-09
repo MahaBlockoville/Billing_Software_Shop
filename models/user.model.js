@@ -18,6 +18,10 @@ const userSchema = new Schema({
   notification: { type: Array },
   alert: { type: Array },
   adminid: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }, // Added reference to Admin
+  created_at: {
+    type: Date,
+    default: Date.now,
+  },
 });
 
 const User = mongoose.model("User", userSchema);

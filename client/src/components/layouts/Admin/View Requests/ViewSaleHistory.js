@@ -44,7 +44,7 @@ class ViewSaleHistory extends Component {
     const saleId = this.props.match.params.id;
     this.setState({ sale_id: saleId });
     const salesData = await axios.get(
-      process.env.REACT_APP_API_URL + `/api/admin/getSaleHistoryData/${saleId}`
+      process.env.REACT_APP_API_URL + `/api/sale/getSaleHistoryData/${saleId}`
     );
     console.log("getSaleHistoryData", salesData.data);
     this.setState({

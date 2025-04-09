@@ -43,8 +43,17 @@ const adminRouter = require("./routes/admin");
 const emailRouter = require("./routes/email");
 const categoryRouter = require("./routes/category");
 const employeeRouter = require("./routes/employee");
+const supplierRouter = require("./routes/supplier");
+const branchRouter = require("./routes/branch");
+const productRouter = require("./routes/product");
+const inwardRouter = require("./routes/inward");
+const saleRouter = require("./routes/sale");
 
-
+app.use("/api/sale", saleRouter);
+app.use("/api/inward", inwardRouter);
+app.use("/api/product", productRouter);
+app.use("/api/branch", branchRouter);
+app.use("/api/supplier", supplierRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/category", categoryRouter);
 app.use("/api/employee", employeeRouter);

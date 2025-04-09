@@ -1,12 +1,12 @@
 import React, { Component } from "react";
 import { Consumer } from "../../../context";
 import { Redirect } from "react-router-dom";
-import axios from "axios";
 import { Spring } from "react-spring/renderprops";
 import "../../../assets/add-branch/addBranch.css";
 import AdminSidePanel from "./AdminSidePanel";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
+import api from "../../../api";
 
 class AddExpense extends Component {
   constructor() {
@@ -42,7 +42,7 @@ class AddExpense extends Component {
     } = this.state;
 
     try {
-      const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/addExpense", {
+      const newUser = await api.post(process.env.REACT_APP_API_URL +"/api/admin/addExpense", {
         brand,
         content,
         expense,

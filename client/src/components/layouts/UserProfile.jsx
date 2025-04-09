@@ -38,7 +38,7 @@ class UserProfile extends Component {
         admin: adminRes.data.user,
       });
       
-        const branchUser = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getBranchUser/${adminRes.data.user.name}`);
+        const branchUser = await axios.get(process.env.REACT_APP_API_URL +`/api/branch/getBranchUser/${adminRes.data.user.name}`);
         this.setState({
           name: branchUser.data ? branchUser.data.name : '',
           branch_user_id: branchUser.data ? branchUser.data._id : '',

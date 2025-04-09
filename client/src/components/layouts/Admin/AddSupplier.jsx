@@ -7,6 +7,7 @@ import "../../../assets/add-branch/addBranch.css";
 import AdminSidePanel from "./AdminSidePanel";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
+import api from "../../../api";
 
 class AddSupplier extends Component {
   constructor() {
@@ -41,7 +42,7 @@ class AddSupplier extends Component {
     } = this.state;
 
     try {
-      const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/addSupplier", {
+      const newUser = await api.post(process.env.REACT_APP_API_URL +"/api/supplier/addSupplier", {
         company_name, contact_person, contact_number, gst_number, address
       });
 

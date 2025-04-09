@@ -11,6 +11,7 @@ import "toasted-notes/src/styles.css";
 import { createHashHistory } from 'history'
 import SearchProduct from "./SearchProduct";
 import ReactHTMLTableToExcel from 'react-html-table-to-excel-3';
+import api from "../../../api";
 export const history = createHashHistory()
 
 //import "../../../assets/add-product/addProduct.css";
@@ -29,7 +30,7 @@ export default class ViewProduct extends Component {
   }
 
   componentDidMount = async () => {
-    const productList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getProductList");
+    const productList = await api.get(process.env.REACT_APP_API_URL +"/api/product/getProductList");
     console.log("List: ", productList.data);
     const groupedData = this.groupByCategory(productList.data);
     const result = Object.values(groupedData);
@@ -70,11 +71,11 @@ export default class ViewProduct extends Component {
   onClickDelete = async (e, product_id) => {
     e.preventDefault();
     try {
-      const deletedProduct = await axios.delete(process.env.REACT_APP_API_URL +"/api/admin/deleteProduct/"+ product_id);
+      const deletedProduct = await axios.delete(process.env.REACT_APP_API_URL +"/api/product/deleteProduct/"+ product_id);
       toast.notify("Deleted new product", {
         position: "top-right",
       });
-      const productList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getProductList");
+      const productList = await api.get(process.env.REACT_APP_API_URL +"/api/product/getProductList");
       this.setState({ productList: productList.data });
       console.log("deleted product successfully: ", deletedProduct.data);
       this.props.history.push(`/viewProduct`);

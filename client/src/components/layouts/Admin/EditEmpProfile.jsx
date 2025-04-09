@@ -5,6 +5,7 @@ import { Spring } from "react-spring/renderprops";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
 import { Consumer } from "../../../context";
+import api from "../../../api";
 export default class EditEmpProfile extends Component {
   constructor() {
     super();
@@ -48,7 +49,7 @@ export default class EditEmpProfile extends Component {
     //   `/api/admin/getUserSalDetails/${userId}`
     // );
     const teamAndRoleList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getTeamsAndRoles");
-    const branchList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getBranchList");
+    const branchList = await api.get(process.env.REACT_APP_API_URL +"/api/branch/getBranchList");
     // const empLoanHistory = await axios.get(process.env.REACT_APP_API_URL +
     //   `/api/employee/getEmpLoanHistory/${userId}`
     // );

@@ -37,7 +37,7 @@ class AddEmployee extends Component {
 
   componentDidMount = async () => {
     const teamAndRoleList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getTeamsAndRoles");
-    const branchList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getBranchList");
+    const branchList = await api.get(process.env.REACT_APP_API_URL +"/api/branch/getBranchList");
     this.setState({
       branchList: branchList.data,
       teamList: teamAndRoleList.data[0].teamNames,

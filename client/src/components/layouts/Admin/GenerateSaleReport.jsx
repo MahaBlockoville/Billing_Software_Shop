@@ -3,6 +3,7 @@ import React, { Component } from "react";
 //import jsPDF from 'jspdf';
 import ReportTemplate from "../ReportTemplate";
 import axios from "axios";
+import api from "../../../api";
 
 class GenerateSalesReport extends Component {
   constructor() {
@@ -19,16 +20,16 @@ class GenerateSalesReport extends Component {
   componentDidMount = async () => {
     const saleId = this.props.match.params.id;
     this.setState({sale_id: saleId});
-    const salesData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getSaleData/${saleId}`);
+    const salesData = await axios.get(process.env.REACT_APP_API_URL +`/api/sale/getSaleData/${saleId}`);
     const branchName = salesData.data.branch ? salesData.data.branch : salesData.data.is_product === true ? salesData.data.procut_list[0].branch : salesData.data.product_list[0].branch;
-    const branchData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getBranchDataByName/${branchName}`);
-    const salesCount = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getSaleCount`);
+    const branchData = await api.get(process.env.REACT_APP_API_URL +`/api/branch/getBranchDataByName/${branchName}`);
+    const salesCount = await api.get(process.env.REACT_APP_API_URL +`/api/sale/getSaleCount`);
     console.log(branchData, 'Sales');
     this.setState({
       branchName: process.env.REACT_APP_BILL_NAME,
-      branchGst: branchData.data.gst_number,
-      branchAddress: branchData.data.address,
-      branchPhone: branchData.data.phoneNo,
+      branchGst: branchData.data?.gst_number,
+      branchAddress: branchData.data?.address,
+      branchPhone: branchData.data?.phoneNo,
       salesCount: salesCount.data
     });
 

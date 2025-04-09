@@ -33,12 +33,12 @@ class EditProduct extends Component {
   componentDidMount = async () => {
     const productId = this.props.match.params.id;
     this.setState({product_id: productId});
-    const productData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getProductData/${productId}`);
+    const productData = await axios.get(process.env.REACT_APP_API_URL +`/api/product/getProductData/${productId}`);
     this.setState({
       ...productData.data
     });
-    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
-    const supplierList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSupplierList");
+    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/category/getCategoryList");
+    const supplierList = await api.get(process.env.REACT_APP_API_URL +"/api/supplier/getSupplierList");
     this.setState({
       supplier: productData.data?.supplier?.company_name,
       category: productData.data.category ? productData.data.category.name : '',
@@ -61,7 +61,7 @@ class EditProduct extends Component {
     } = this.state;
 
     try {
-      const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/addProduct", {
+      const newUser = await api.post(process.env.REACT_APP_API_URL +"/api/product/addProduct", {
         name, model, color, variant, category, supplier, product_id, hsn, selling_value, purchase_value
       });
 

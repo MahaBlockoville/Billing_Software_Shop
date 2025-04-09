@@ -1,4 +1,3 @@
-import axios from "axios";
 import React, { Component } from "react";
 import { Redirect } from "react-router-dom";
 import { Consumer } from "../../../../context";
@@ -7,6 +6,7 @@ import { Spring } from "react-spring/renderprops";
 import noEmp from "../../../../assets/images/noEmp.png";
 import SearchInWard from "../SearchInWard";
 import InWardCard from "../InWardCard";
+import api from "../../../../api";
 let count = 0;
 
 export default class ViewInWards extends Component {
@@ -28,7 +28,7 @@ export default class ViewInWards extends Component {
   fetchInWardList = async () => {
     const type = this.props.match.params.type;
     const { page, limit } = this.state;
-    const response = await axios.get(process.env.REACT_APP_API_URL + `/api/admin/getInWardListWithPagination`, {
+    const response = await api.get(process.env.REACT_APP_API_URL + `/api/inward/getInWardListWithPagination`, {
       params: { page, limit, type }
     });
     this.setState({

@@ -3,15 +3,15 @@ const Admin = require("../models/admin.model");
 const roleMiddleware = async (req, res, next) => {
   try {
     const loggedInUser = await Admin.findById(req.user).populate("branches");
-
+    //console.log("loggedInUser",req.user, loggedInUser);
     if (!loggedInUser) {
       return res.status(404).json({ msg: "User not found" });
     }
 
-    let user_query = {}; // Object to store query filter
+    let user_query; // Object to store query filter
 
     if (loggedInUser.role === "branch") {
-      user_query.adminid = req.user;
+      user_query = req.user;
     } else if (loggedInUser.role === "admin") {
       // Find branch managers under this admin
       const branchManagerIds = await Admin.find({
@@ -19,7 +19,7 @@ const roleMiddleware = async (req, res, next) => {
         branches: { $in: loggedInUser.branches },
       }).distinct("_id");
 
-      user_query.adminid = { $in: [req.user, ...branchManagerIds] };
+      user_query = [req.user, ...branchManagerIds];
     } else {
       return res.status(403).json({ msg: "Unauthorized role" });
     }

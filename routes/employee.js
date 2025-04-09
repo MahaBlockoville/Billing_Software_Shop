@@ -7,24 +7,14 @@ const bcrypt = require("bcryptjs");
 
 // @desc: get list of all emp
 router.get("/getEmpList", auth, roleMiddleware ,async (req, res) => {
-    console.log("req.userQuery", req.userQuery);
-  const loggedInUser = await Admin.findById(req.user).populate("branches");
-  if (!loggedInUser) {
-    return res.status(404).json({ msg: "User not found" });
-  }
+  console.log("req.userQuery", req.userQuery);
   let empList;
-  if (loggedInUser.role === "branch") {
-    empList = await User.find({ adminid: req.user });
-  } else if (loggedInUser.role === "admin") {
-    const branchManagerIds = await Admin.find({
-      role: "branch",
-      branches: { $in: loggedInUser.branches },
-    }).distinct("_id");
+  if (req.userQuery.length > 0) {
     empList = await User.find({
-      adminid: { $in: [req.user, ...branchManagerIds] },
+      adminid: { $in: req.userQuery },
     });
-  } else {
-    return res.status(403).json({ msg: "Unauthorized role" });
+  } else{
+    empList = await User.find({ adminid: req.userQuery });
   }
   res.send(empList);
 });
@@ -95,7 +85,7 @@ router.post("/addEmployee", auth, async (req, res) => {
 });
 
 // @desc: search component
-router.post("/search", async (req, res) => {
+router.post("/search", auth, roleMiddleware, async (req, res) => {
   let name = req.body.name;
   let role = req.body.role;
   let branch = req.body.branch;
@@ -117,22 +107,12 @@ router.post("/search", async (req, res) => {
     doj: new RegExp(doj, "i"),
   };
 
-  const loggedInUser = await Admin.findById(req.user).populate("branches");
-  if (!loggedInUser) {
-    return res.status(404).json({ msg: "User not found" });
-  }
-  if (loggedInUser.role === "branch") {
-    user_query.adminid = req.user;
-  } else if (loggedInUser.role === "admin") {
-    const branchManagerIds = await Admin.find({
-      role: "branch",
-      branches: { $in: loggedInUser.branches },
-    }).distinct("_id");
-    user_query.adminid = { $in: [req.user, ...branchManagerIds] };
+  if (req.userQuery.length > 0) {   
+    user_query.adminid = { $in: req.userQuery };
   } else {
-    return res.status(403).json({ msg: "Unauthorized role" });
+    user_query.adminid = req.userQuery;
   }
-
+  
   User.find(user_query)
     .then((emp) => {
       res.json(emp);

@@ -1,4 +1,3 @@
-import axios from "axios";
 import React, { Component } from "react";
 import AdminSidePanel from "./AdminSidePanel";
 import "../../../assets/payroll/payroll.css";
@@ -8,6 +7,7 @@ import { Spring } from "react-spring/renderprops";
 import noEmp from "../../../assets/images/noEmp.png";
 import { createHashHistory } from 'history'
 import moment from "moment";
+import api from "../../../api";
 export const history = createHashHistory()
 
 export default class Payroll extends Component {
@@ -45,43 +45,14 @@ export default class Payroll extends Component {
   }
 
   componentDidMount = async () => {
-
-    const token = localStorage.getItem("auth-token");
-    const tokenRes = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/tokenIsValid", null, {
-      headers: { "x-auth-token": token },
-    });
-    if (tokenRes.data) {
-      //logged in
-      const adminRes = await axios.get(process.env.REACT_APP_API_URL +"/api/admin", {
-        headers: { "x-auth-token": token },
-      });
-      console.log("admin profile: ", adminRes.data.user);
-
+      const itemList = await api.get(
+        process.env.REACT_APP_API_URL + "/api/admin/getDayBook"
+      );
+      console.log("List: ", itemList);
       this.setState({
-        admin: adminRes.data.user,
+        itemList: itemList.data,
+        loading: false,
       });
-      if(adminRes.data.user && adminRes.data.user.role === 'branch') {
-        const itemList = await axios.get(
-          process.env.REACT_APP_API_URL + "/api/admin/getDayBook?branch=" + adminRes.data.user.name
-        );
-        console.log("List: ", itemList);
-        this.setState({
-          itemList: itemList.data,
-          branch: adminRes.data.user.name,
-          loading: false,
-        });
-      }else {
-        const itemList = await axios.get(
-          process.env.REACT_APP_API_URL + "/api/admin/getDayBook"
-        );
-        console.log("List: ", itemList);
-        this.setState({
-          itemList: itemList.data,
-          loading: false,
-        });
-      }
-    }
-
   };
 
   onChange = (e) => this.setState({ [e.target.name]: e.target.value });
@@ -98,7 +69,7 @@ export default class Payroll extends Component {
     let { from_date, to_date, branch } = this.state;
     branch = branch ? branch : '';
     try {
-      const itemList = await axios.get(
+      const itemList = await api.get(
         process.env.REACT_APP_API_URL +
           "/api/admin/getDayBook?from_date=" +
           from_date +
@@ -109,13 +80,19 @@ export default class Payroll extends Component {
       console.log("List: ", itemList);
       let total_exp = 0;
       let total_sale = 0;
-      itemList.data.dayBookData.map(async (data) => {
-        if(data.type === 'firstPurchase' || data.type === 'secondPurchase') {
-          total_exp = parseFloat(total_exp) + parseFloat(data.selling_value);
-        }else {
-          total_sale = parseFloat(total_sale) + parseFloat(data.selling_value);
+      itemList.data.forEach((item) => {
+        // Expense: based on inward status
+        if (item.status === "inward" && item.purchase_value) {
+          total_exp += parseFloat(item.purchase_value || 0);
         }
-      })
+        // Revenue: based on product_list sales
+        if (item.product_list && Array.isArray(item.product_list)) {
+          item.product_list.forEach((p) => {
+            total_sale += parseFloat(p.selling_value || 0);
+          });
+        }
+      });
+  
       itemList.data.expenseList.map(async (data) => {
         if(data.expense === 'expense') {
           total_exp = parseFloat(total_exp) + data.amount;
@@ -244,36 +221,56 @@ export default class Payroll extends Component {
                                     <th></th>
                                     <th></th>
                                   </thead>
-                                  {this.state.itemList.map((data, index) => (
-                                    data != null && data !== undefined && data.product !== undefined &&
-                                    <tbody>
-                                      <td></td>
-                                      <td>{data.doi ? 
-                                      moment(data?.doi).format(
-                                        'DD MMM'
-                                      ) : 
-                                      moment(data?.dos).format(
-                                        'DD MMM'
-                                      )}</td>
-                                      <td>
-                                      {
-                                        data.product_list[0] && data.product_list[0].selectionOption
-                                        ? data.product_list[0].selectionOption.label
-                                        : data.inward.product.name + " " + data.inward.product.model + "" + data.inward.product.color
-                                      }
-                                      </td>
-                                      <td>{data.branch}</td>
-                                      <td>
-                                      {data.product_list[0]
-                                        ? data.product_list[0].category
-                                        : data.inward.product.category.name}
-                                      </td>
-                                      <td>{data.product !== undefined ? parseFloat(data.selling_value).toFixed(2) : ''}</td>
-                                      <td>{data.inward !== undefined ? parseFloat(data.selling_value).toFixed(2) : ''}</td>
-                                      <td></td>
-                                      <td></td>
-                                    </tbody>
-                                  ))}
+                                  {this.state.itemList.map((data, index) => {
+                                    if (!data) return null;
+
+                                    const isSale = Array.isArray(data.product_list); // For sale entry
+
+                                    const date = data.doi
+                                      ? moment(data.doi).format("DD MMM")
+                                      : data.dos
+                                      ? moment(data.dos).format("DD MMM")
+                                      : "";
+
+                                    const brandDetails = isSale
+                                      ? data.product_list[0]?.selectionOption?.label
+                                      : `${data.product?.name || ""} ${data.product?.model || ""} ${data.product?.color || ""}`;
+
+                                    const branch = isSale
+                                      ? data.product_list[0]?.branch || ""
+                                      : data.branch || "";
+
+                                    const category = isSale
+                                      ? data.product_list[0]?.category || ""
+                                      : data.product?.category?.name || "";
+
+                                    const purchaseValue = !isSale && data.selling_value
+                                      ? parseFloat(data.selling_value).toFixed(2)
+                                      : "";
+
+                                    const sellingValue = isSale && data.product_list[0]?.selling_value
+                                      ? parseFloat(data.product_list[0].selling_value).toFixed(2)
+                                      : !isSale && data.selling_value
+                                      ? parseFloat(data.selling_value).toFixed(2)
+                                      : "";
+
+                                    return (
+                                      <tbody key={index}>
+                                        <tr>
+                                          <td></td>
+                                          <td>{date}</td>
+                                          <td>{brandDetails}</td>
+                                          <td>{branch}</td>
+                                          <td>{category}</td>
+                                          <td>{purchaseValue}</td>
+                                          <td>{sellingValue}</td>
+                                          <td></td>
+                                          <td></td>
+                                        </tr>
+                                      </tbody>
+                                    );
+                                  })}
+
                                   {this.state.expenseList.map((data, index) => (
                                     <tbody>
                                       <td></td>

@@ -19,6 +19,11 @@ const inWardSchema = new Schema({
   status: { type: String, default: 'inward' },
   type: { type: String, default: 'first' },
   is_sale: { type: Boolean, default: false},
+  userid: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }, // Added reference to Admin  
+  created_at: {
+    type: Date,
+    default: Date.now,
+  },
 });
 
 const InWard = mongoose.model("InWard", inWardSchema);

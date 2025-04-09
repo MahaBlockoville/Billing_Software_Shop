@@ -42,7 +42,7 @@ export default class SaleCard extends Component {
   onClickDelete = async (e, sale_id) => {
     e.preventDefault();
     try {
-      await axios.delete(process.env.REACT_APP_API_URL +"/api/admin/deleteSale/"+ sale_id);
+      await axios.delete(process.env.REACT_APP_API_URL +"/api/sale/deleteSale/"+ sale_id);
       toast.notify("Deleted sale", {
         position: "top-right",
       });
@@ -55,7 +55,7 @@ export default class SaleCard extends Component {
   onClickReturn = async (e, inward_id, type) => {
     e.preventDefault();
     try {
-      await axios.get(process.env.REACT_APP_API_URL +"/api/admin/returnSale/"+ inward_id+ '/' + type);
+      await axios.get(process.env.REACT_APP_API_URL +"/api/sake/returnSale/"+ inward_id+ '/' + type);
       toast.notify("Changed to return status", {
         position: "top-right",
       });

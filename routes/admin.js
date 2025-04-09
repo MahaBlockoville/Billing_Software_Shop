@@ -19,6 +19,7 @@ const Product = require("../models/product.model");
 const Expense = require("../models/expense.model");
 const SaleHistory = require("../models/saleHistory.model");
 const mongoose = require('mongoose');
+const roleMiddleware = require("../middleware/role");
 
 // @desc: register a user
 router.post("/register", async (req, res) => {
@@ -145,18 +146,6 @@ router.post("/branchUserUpdate", async (req, res) => {
   }
 });
 
-
-// @desc: get branch a user
-router.get("/getBranchUser/:name", async (req, res) => {
-  try {
-    console.log(req.params.name);
-    const existingUser = await Admin.findOne({ name: req.params.name });
-    res.json(existingUser);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
 // @desc: login a user
 router.post("/login", async (req, res) => {
   try {
@@ -216,261 +205,6 @@ router.get("/", auth, async (req, res) => {
     user,
   });
 });
-
-router.get('/inwardCount/:type', async (req, res) => {
-  try {
-    const inward_list_data = await InWard.aggregate([
-      {
-        $match: {
-          is_sale: false,
-          type: req.params.type
-        }
-      },
-      {
-        $group: {
-          _id: {
-            model: '$product.model',
-            name: '$product.name' // Assuming name is part of the product object
-          },
-          count: { $sum: 1 },
-          imei_number_list: { $push: '$imei_number' }
-        }
-      },
-      {
-        $project: {
-          _id: 0,
-          name: '$_id.name', // Use the dynamic name from the grouped document
-          model: '$_id.model',
-          count: 1,
-          imei_number_list: 1
-        }
-      }
-    ]);
-    console.log('================================', inward_list_data)
-    res.json(inward_list_data);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-})
-
-// @desc: add addInWard by admin
-router.post("/addInWard", async (req, res) => {
-  try {
-    console.log("Please enter", req.body.imei_number);
-
-    let {  imei_number, purchase_value, selling_value, 
-      gst_percentage, branch, product, doi, type, quantity, reference_invoice_number } = req.body;
-    // validation
-    if (
-      !purchase_value||
-      !selling_value ||
-      !branch ||
-      !product ||
-      !doi) {
-      return res.status(400).json({ msg: "Please enter all the fields" });
-    }
-
-    const product_value = await Product.findOne({_id: product});
-
-    if(!req.body.inward_id) {
-    console.log("Please enter", imei_number);
-    imei_number.length > 0 && imei_number.map(async (data) => {
-      const existing = await InWard.findOne({ imei_number: data });
-      console.log(existing, 'existing');
-      if (existing) {
-        const message = existing.product.category.name  === 'Accessories' ? 
-        "The serial_number is already in use by another stock." : 
-        "The imei_number is already in use by another stock.";
-        return res.status(400).json({
-          msg: message,
-        });
-      }
-      const newInward = new InWard({
-        imei_number: data, purchase_value, selling_value, 
-        gst_percentage, branch, product: product_value, doi, type, is_sale: false, reference_invoice_number
-      });
-      const savedInWard = await newInward.save();
-    })
-    res.json({message: 'saved successfully'});
-    /**/
-
-    }else {
-      const existing = await InWard.findOne({ 
-        imei_number: imei_number,
-        _id: {$ne: req.body.inward_id}
-      });
-      console.log(existing, 'existing');
-      if (existing) {
-        const message = existing.product.category.name  === 'Accessories' ? 
-        "The serial_number is already in use by another stock." : 
-        "The imei_number is already in use by another stock.";
-        return res.status(400).json({
-          msg: message,
-        });
-      }
-      InWard.findOneAndUpdate(
-        { _id: req.body.inward_id },
-        {
-          imei_number, purchase_value, selling_value, 
-          gst_percentage, branch, product: product_value, doi, is_sale: false, reference_invoice_number
-        },
-        { new: true },
-        function (err, result) {
-          if (err) {
-            res.status(400).json("Error: ", err);
-          } else {
-            res.json(result);
-          }
-        }
-      );
-    }
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-
-// @desc: add addSale by admin
-router.post("/addSale", async (req, res) => {
-  try {
-    let {name, phone, address, email, productList,
-      tenure, payment_type, dos, type, sales_person, gst_number,
-      finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone} = req.body;
-    // validation
-    if (
-      !name ||
-      !phone ||
-      !address||
-      !payment_type ||
-      !dos) {
-      return res.status(400).json({ msg: "Please enter all the fields" });
-    }
-    const salesCount = await Sale.countDocuments({
-      type: {$in: ['wgst', 'wogst']}
-    })
-    const invoice_id = process.env.INVOICE_ID + '/00' + (parseInt(salesCount) + 1);
-    productList.map(async (data, i) => {
-      await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: true});
-    })
-    if(!req.body.sale_id) {
-    const newSaleItem = new Sale({
-      name, phone, address, email, gst_number, product_list: productList,
-      tenure, payment_type, dos, type, sales_person, invoice_id,
-      finance_name, order_no, shipping_address, 
-      shipping_name, shipping_email, shipping_phone
-    });
-    const savedSaleItem = await newSaleItem.save();
-    res.json(savedSaleItem);
-    }else {
-      const newSaleHistoryItem = new SaleHistory({
-        sale_id: req.body.sale_id,
-        name, phone, address, email, gst_number, product_list: productList,
-        tenure, payment_type, dos, type, sales_person, invoice_id,
-        finance_name, order_no, shipping_address, 
-        shipping_name, shipping_email, shipping_phone
-      });
-      await newSaleHistoryItem.save();
-      Sale.findOneAndUpdate(
-        { _id: req.body.sale_id },
-        {
-          name, phone, address, email, gst_number, product_list: productList,
-          tenure, payment_type, dos,sales_person, finance_name, order_no, 
-          shipping_address, shipping_name, shipping_email, shipping_phone
-        },
-        { new: true },
-        function (err, result) {
-          if (err) {
-            res.status(400).json("Error: ", err);
-          } else {
-            res.json(result);
-          }
-        }
-      );
-    }
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-
-router.get('/saleProductCount/:name/:model', async (req, res) => {
-  try {
-    const productCount = await InWard.countDocuments({
-      'product.name': req.params.name, 'product.model': req.params.model
-    })
-
-/*    await InWard.updateMany(
-      { 'product.name': req.params.name, 'product.model': req.params.model},
-      { $set: {is_sale: false} }
-    );*/
-
-
-    console.log('productCount', productCount)
-    res.json(productCount);
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-})
-
-
-// @desc: add addSaleProcut by admin
-router.post("/addSaleProcut", async (req, res) => {
-  try {
-    let {procutList, name, phone, address, email,
-      tenure, payment_type, dos, type, sales_person, gst_number,
-      finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone, selling_value} = req.body;
-    // validation
-    
-    const salesCount = await Sale.countDocuments({
-      type: {$in: ['wgst', 'wogst']}
-    })
-    const invoice_id = process.env.INVOICE_ID + '/00' + (parseInt(salesCount) + 1);       
-    if(!req.body.sale_id) {
-      for (const procut of procutList) {
-        const inward_documents = await InWard.find({
-          is_sale: false,
-          'product._id': mongoose.Types.ObjectId(procut.product),
-        })
-        .sort({ createdAt: 1 })
-        .limit(parseInt(procut.quantity));
-      
-        // Loop through each inward document and update gst_percentage
-        for (const data of inward_documents) {
-          // Add the gst_percentage to the current product
-          procut.gst_percentage = data.gst_percentage;
-          procut.branch = data.branch;
-          procut.discount = '';
-          // Update the inward document to mark it as sold
-          await InWard.findOneAndUpdate({ _id: data._id }, { is_sale: true });
-        }
-      }
-    console.log("procut_list", procutList);
-    // Adjust sorting if needed
-    const newSaleItem = new Sale({
-      name, phone, address, email, gst_number, procut_list: procutList,
-      tenure, payment_type, dos, type, sales_person, invoice_id,
-      finance_name, order_no, shipping_address, 
-      shipping_name, shipping_email, shipping_phone, is_product: true, selling_value
-    });
-    const savedSaleItem = await newSaleItem.save();
-    res.json(newSaleItem);
-    }
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// @desc: get list of all emp
-router.get("/getSaleCount", async (req, res) => {
-  let query = {};
-  console.log('moment', moment().format('Y-MM-DD'));
-  query.type = {$in: ['wgst', 'wogst']}
-  query.dos = moment().format('Y-MM-DD');
-  const empList = await Sale.find(query).countDocuments();
-  console.log(empList, 'countDocuments');
-  res.json(empList);
-});
-
 
 // @desc: approve/reject requests
 router.put("/takeAction", async (req, res) => {
@@ -633,7 +367,7 @@ router.put("/takeAction", async (req, res) => {
 });
 
 // @desc: addExpense by admin
-router.post("/addExpense", async (req, res) => {
+router.post("/addExpense", auth, async (req, res) => {
   try {
     let { brand,
       content,
@@ -653,7 +387,8 @@ router.post("/addExpense", async (req, res) => {
         content,
         expense,
         doe,
-        amount
+        amount, 
+        userid: req.user
       });
       const savedExpense = await newExpense.save();
       res.json(savedExpense);
@@ -662,467 +397,26 @@ router.post("/addExpense", async (req, res) => {
   }
 });
 
-// @desc: add branch by admin
-router.post("/addBranch", async (req, res) => {
-  try {
-    let { name, address, phoneNo, dop, gst_number, prev_name } = req.body;
-    // validation
-    if (
-      !name ||
-      !address ||
-      !phoneNo ||
-      !dop) {
-      return res.status(400).json({ msg: "Please enter all the fields" });
-    }
-    if(req.body.branch_id) {
-      if(prev_name !== name) {
-        InWard.updateMany({branch: prev_name}, {branch: name}, function (err, result) {
-          console.log(result, err);
-        })
-        Sale.updateMany({branch: prev_name}, {branch: name}, function (err, result) {
-          console.log(result, err);
-        })
-      }
-      Branch.findOneAndUpdate(
-        { _id: req.body.branch_id },
-        {
-          name,
-          phoneNo,
-          address,
-          dop,
-          gst_number
-        },
-        { new: true },
-        function (err, result) {
-          if (err) {
-            res.status(400).json("Error: ", err);
-          } else {
-            res.json(result);
-          }
-        }
-      );
-    }else {
-      const newBranch = new Branch({
-        name,
-        phoneNo,
-        address,
-        dop,
-        gst_number
-      });
-      const savedBranch = await newBranch.save();
-      res.json(savedBranch);
-    }
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// @desc: get list of all emp
-router.get("/getBranchList", async (req, res) => {
-  const branchList = await Branch.find({});
-  res.send(branchList);
-});
-
-// @desc: get a particular branch data
-router.get("/getBranchData/:id", async (req, res) => {
-  try {
-    const branch = await Branch.findById(req.params.id);
-    res.json(branch);
-  } catch (err) {
-    res.status(500).json(err);
-  }
-});
-// @desc: get a particular branch data by name
-router.get("/getBranchDataByName/:name", async (req, res) => {
-  try {
-    const branch = await Branch.findOne({name: req.params.name});
-    res.json(branch);
-  } catch (err) {
-    res.status(500).json(err);
-  }
-});
-
-// @desc: delete a user branch
-router.delete("/deleteBranch/:id", async (req, res) => {
-  try {
-    const deleteBranch = await Branch.findByIdAndDelete(req.params.id);
-    res.json(deleteBranch);
-  } catch (err) {
-    res.status(500).json({ err: err.message });
-  }
-});
-
-// @desc: delete a user stock
-router.delete("/deleteStock/:id", async (req, res) => {
-  try {
-    const deleteStock = await InWard.findByIdAndDelete(req.params.id);
-    res.json(deleteStock);
-  } catch (err) {
-    res.status(500).json({ err: err.message });
-  }
-});
-
-// @desc: delete a user stock
-router.delete("/deleteSale/:id", async (req, res) => {
-  try {
-    const sale_data = await Sale.findOne({_id: req.params.id});
-    if(sale_data.is_product === true) {
-      sale_data.procut_list.map(async (procut) => {
-        const inward_documents = await InWard.find({
-          is_sale: false, 
-          'product._id': mongoose.Types.ObjectId(procut.product)
-        }).sort({ createdAt: 1 }).limit(parseInt(procut.quantity));
-        inward_documents.map(async (data, i) => {
-          await InWard.findOneAndUpdate({_id: data._id}, {is_sale: false});
-        })
-      })
-      const deleteSale = await Sale.findByIdAndDelete(req.params.id);
-      res.json(deleteSale);
-    }else {
-      sale_data.product_list.map(async (data, i) => {
-        await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: false});
-      })  
-      const deleteSale = await Sale.findByIdAndDelete(req.params.id);
-      res.json(deleteSale);
-    }
-
-  } catch (err) {
-    res.status(500).json({ err: err.message });
-  }
-});
-
-// @desc: get a particular inward data
-router.get("/returnSale/:id/:type", async (req, res) => {
-  console.log(req.params, 'req.params');
-  try {
-    if(req.params.type === 'wgst') {
-      var type = 'wgstReturn'
-    }
-    if(req.params.type === 'wogst') {
-      var type = 'wogstReturn'
-    }
-    const sale = await Sale.findOneAndUpdate(
-      { _id: req.params.id },
-      { type: type  },
-    );
-    await InWard.findOneAndUpdate({_id: sale.inward._id}, {is_sale: false});
-    console.log(sale);
-    res.json(sale);
-  } catch (err) {
-    res.status(500).json(err);
-  }
-});
-
-// @desc: add supplier by admin
-router.post("/addSupplier", async (req, res) => {
-  try {
-
-    let {  company_name, contact_person, contact_number, gst_number, address } = req.body;
-    // validation
-    if (
-      !company_name ||
-      !contact_person ||
-      !contact_number ||
-      !gst_number ||
-      !address) {
-      return res.status(400).json({ msg: "Please enter all the fields" });
-    }
-    if(!req.body.supplier_id) {
-      const newSupplier = new Supplier({
-         company_name, contact_person, contact_number, gst_number, address
-      });
-      const savedSupplier = await newSupplier.save();
-      res.json(savedSupplier);
-    }else {
-      Supplier.findOneAndUpdate(
-        { _id: req.body.supplier_id },
-        {
-           company_name, contact_person, contact_number, gst_number, address
-        },
-        { new: true },
-        function (err, result) {
-          if (err) {
-            res.status(400).json("Error: ", err);
-          } else {
-            res.json(result);
-          }
-        }
-      );
-    }
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// @desc: get a particular supplier data
-router.get("/getSupplierData/:id", async (req, res) => {
-  try {
-    const supplier = await Supplier.findById(req.params.id);
-    res.json(supplier);
-  } catch (err) {
-    res.status(500).json(err);
-  }
-});
-
-
-// @desc: get list of all supplier
-router.get("/getSupplierList", async (req, res) => {
-  const supplierList = await Supplier.find({});
-  res.send(supplierList);
-});
-
-
-// @desc: delete a supplier
-router.delete("/deleteSupplier/:id", async (req, res) => {
-  try {
-    const deletedSupplier = await Supplier.findByIdAndDelete(req.params.id);
-    res.json(deletedSupplier);
-  } catch (err) {
-    res.status(500).json({ err: err.message });
-  }
-});
-
-// @desc: add product by admin
-router.post("/addProduct", async (req, res) => {
-  try {
-
-    let { name, variant, model, color, supplier, category, hsn, selling_value, purchase_value } = req.body;
-    // validation
-    if (
-      !name ||
-      !variant ||
-      !model ||
-      !color ||
-      !selling_value ||
-      !purchase_value ||
-      !category) {
-      return res.status(400).json({ msg: "Please enter all the fields" });
-    }
-    let supplier_value = {};
-    if(supplier) {
-      supplier_value = await Supplier.findOne({company_name: supplier});
-    }
-    const category_value = await Category.findOne({name: category});
-    if(!req.body.product_id) {
-      const newProduct = new Product({
-        name, variant, model, color, supplier: supplier_value, category: category_value, hsn, selling_value, purchase_value
-      });
-      const savedProduct = await newProduct.save();
-      res.json(savedProduct);
-    }else {
-      Product.findOneAndUpdate(
-        { _id: req.body.product_id },
-        {
-          name, variant, model, color, supplier: supplier_value, category: category_value, hsn, selling_value, purchase_value
-        },
-        { new: true },
-        async (err, result) =>{
-          const inward_list_data = await InWard.find({'product._id': result._id, is_sale: false})
-          inward_list_data.map((data) => {
-            data.product = result;
-            data.purchase_value = result.purchase_value;
-            data.selling_value = result.selling_value;
-            data.save();
-          })
-          if (err) {
-            res.status(400).json("Error: ", err);
-          } else {
-            res.json(result);
-          }
-        }
-      );
-    }
-  } catch (err) {
-    res.status(500).json({ error: err.message });
-  }
-});
-
-// @desc: get a particular product data
-router.get("/getProductData/:id", async (req, res) => {
-  try {
-    const product = await Product.findById(req.params.id);
-    res.json(product);
-  } catch (err) {
-    res.status(500).json(err);
-  }
-});
-
-
-// @desc: get list of all product
-router.get("/getProductList", async (req, res) => {
-  const productList = await Product.find({}).sort({_id: -1});
-  res.send(productList);
-});
-
-
-// @desc: delete a product
-router.delete("/deleteProduct/:id", async (req, res) => {
-  try {
-    const deletedProduct = await Product.findByIdAndDelete(req.params.id);
-    res.json(deletedProduct);
-  } catch (err) {
-    res.status(500).json({ err: err.message });
-  }
-});
 
 
 // @desc: get list of all inward
-router.get("/getInWardListWithPagination", async (req, res) => {
-  const query = {}
-  if(req.query.type) {
-    query.type = req.query.type
-  }
-  if(req.query.branch) {
-    query.branch = req.query.branch
-  }
-  
-  if(req.query.stock) {
-    query.type = {$in: req.query.stock.split(",")};
-  }
-  query.is_sale = false;
-
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 10;
-  const skip = (page - 1) * limit;
-
-  console.log(query);
-  const inwardList = await InWard.find(query)      
-      .sort({_id: -1})
-      .skip(skip)
-      .limit(limit);
-  const totalItems = await InWard.countDocuments(query);
-  res.send({
-    totalItems,
-    totalPages: Math.ceil(totalItems / limit),
-    currentPage: page,
-    data: inwardList
-  });
-});
-
-// @desc: get list of all sales
-router.get("/getSalesListWithPagination", async (req, res) => {
-  const query = {}
-  if(req.query.type) {
-    if(req.query.type === 'wgst') {
-      query.type = 'wgst'
-    }
-    if(req.query.type === 'wogst') {
-      query.type = 'wogst'
-    }
-    if(req.query.type === 'return') {
-      query.type = {$in: ['wgstReturn', 'wogstReturn']}
-    }
-  }
-  if(req.query.branch) {
-    query.branch = req.query.branch;
-  }
-  console.log(query);
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 10;
-  const skip = (page - 1) * limit;
-
-  const salesList = await Sale.find(query)
-    .sort({_id: -1}) 
-    .skip(skip)
-    .limit(limit);
-  const totalItems = await Sale.countDocuments(query);
-  res.send({
-  totalItems,
-  totalPages: Math.ceil(totalItems / limit),
-  currentPage: page,
-  data: salesList
-  });
-});
-
-
-// @desc: get list of all inward
-router.get("/getInWardList", async (req, res) => {
-  const query = {}
-  if(req.query.type) {
-    query.type = req.query.type
-  }
-  if(req.query.branch) {
-    query.branch = req.query.branch
-  }
-  
-  if(req.query.stock) {
-    query.type = {$in: req.query.stock.split(",")};
-  }
-  query.is_sale = false;
-  console.log(query);
-  const inwardList = await InWard.find(query)      
-      .sort({_id: -1});
-  res.send(inwardList);
-});
-
-// @desc: get list of all sales
-router.get("/getSalesList", async (req, res) => {
-  const query = {}
-  if(req.query.type) {
-    if(req.query.type === 'wgst') {
-      query.type = 'wgst'
-    }
-    if(req.query.type === 'wogst') {
-      query.type = 'wogst'
-    }
-    if(req.query.type === 'return') {
-      query.type = {$in: ['wgstReturn', 'wogstReturn']}
-    }
-  }
-  if(req.query.branch) {
-    query.branch = req.query.branch;
-  }
-  console.log(query);
-
-  const salesList = await Sale.find(query)
-    .sort({_id: -1});
-  res.send(salesList);
-});
-
-// @desc: get list of all sales
-router.get("/updateSalesList", async (req, res) => {
-  const salesList = await Sale.find({}).sort({_id: -1});
-  salesList.forEach( async (s) => {
-    if(s.product_list.length === 0 && s.inward) {
-      console.log(s);
-      s.product_list = [{
-        selectionOption: {
-          value: s.inward.imei_number,
-          label:
-          s.inward.product.name +
-            " - " +
-            s.inward.product.model +
-            " - " +
-            s.inward.product.variant +
-            " - " +
-            s.inward.product?.color +
-            "-" +
-            s.inward.imei_number,
-        },
-        inward_id: s.inward._id,
-        category: s.inward.product?.category.name,
-        imei_number: s.inward.imei_number,
-        branch: s.inward.branch,
-        selling_value: s.inward.selling_value,
-        gst_percentage: s.inward.gst_percentage,
-        gst_number: s.gst_number,
-      }]
-      console.log(s);
-    }
-    s.save();
-  })
-  res.send(salesList);
-});
-
-
-// @desc: get list of all inward
-router.get("/getDayBook", async (req, res) => {
+router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
   let dayBookData;
   console.log(req.query.from_date, moment().format('MMMM'));
   if(req.query.from_date || req.query.to_date) {
     const query = {};
     const sales_query = {};
     const expense_query = {};
+
+    if (req.userQuery.length > 0) {
+      query.userid =  { $in: req.userQuery };
+      sales_query.userid =  { $in: req.userQuery };
+      expense_query.userid =  { $in: req.userQuery };
+    }else {
+      query.userid = req.userQuery;
+      sales_query.userid = req.userQuery;
+      expense_query.userid = req.userQuery;
+    }
     if (req.query.from_date != undefined && req.query.from_date != "") {
       expense_query.doe = { $gte: moment(req.query.from_date).format('Y-MM-DD') };
 
@@ -1205,6 +499,15 @@ router.get("/getDayBook", async (req, res) => {
     let query = {
       doi: moment().format('Y-MM-DD')
     }
+
+    if (req.userQuery.length > 0) {
+      query.userid =  { $in: req.userQuery };
+      sales_query.userid =  { $in: req.userQuery };
+    }else {
+      query.userid = req.userQuery;
+      sales_query.userid = req.userQuery;
+    }
+
     if(req.query.branch) {
       sales_query.dos = req.query.branch;
       query.doi = req.query.branch;
@@ -1250,56 +553,7 @@ router.get("/getUserData/:id", async (req, res) => {
   }
 });
 
-// @desc: get a particular inward data
-router.get("/getInWardData/:id", async (req, res) => {
-  try {
-    const inward = await InWard.findById(req.params.id);
-    res.json(inward);
-  } catch (err) {
-    res.status(500).json(err);
-  }
-});
 
-// @desc: get a particular inward data
-router.get("/returnStock/:id/:type", async (req, res) => {
-  console.log(req.params, 'req.params');
-  try {
-    if(req.params.type === 'firstPurchase') {
-      var type = 'purchaseReturn'
-    }
-    if(req.params.type === 'secondPurchase') {
-      var type = 'secondReturn'
-    }
-    const inward = await InWard.findOneAndUpdate(
-      { _id: req.params.id },
-      { type: type }
-    );
-    res.json(inward);
-  } catch (err) {
-    res.status(500).json(err);
-  }
-});
-
-// @desc: get a particular sales data
-router.get("/getSaleData/:id", async (req, res) => {
-  try {
-    const sale = await Sale.findById(req.params.id);
-    res.json(sale);
-  } catch (err) {
-    res.status(500).json(err);
-  }
-});
-
-
-// @desc: get a particular sales data
-router.get("/getSaleHistoryData/:id", async (req, res) => {
-  try {
-    const sale = await SaleHistory.find({sale_id: req.params.id});
-    res.json(sale);
-  } catch (err) {
-    res.status(500).json(err);
-  }
-});
 
 
 // @desc: get a particular sales data
@@ -1310,149 +564,6 @@ router.get("/getBranchData/:name", async (req, res) => {
   } catch (err) {
     res.status(500).json(err);
   }
-});
-
-
-// @desc: search branch component
-router.post("/searchBranch", async (req, res) => {
-  let name = req.body.name;
-  let dop = req.body.dop;
-  // if fields are empty, match everything
-  if (name === "") name = new RegExp(/.+/s);
-  if (dop === "") dop = new RegExp(/.+/s);
-  Branch.find({
-    name: new RegExp(name, "i"),
-    dop: new RegExp(dop, "i"),
-  })
-    .then((emp) => {
-      res.json(emp);
-    })
-    .catch((err) => res.status(400).json("Error: " + err));
-});
-
-// @desc: search searchProduct component
-router.post("/searchProduct", async (req, res) => {
-  let name = req.body.name;
-
-  let filter = {
-  };
-  
-  if(name !== "") {
-    filter.$or =  [ 
-      { 'name': new RegExp(name, "i") }, 
-      { 'category.name': new RegExp(name, "i") }, 
-      { 'supplier.company_name': new RegExp(name, "i") }, 
-      { 'supplier.contact_person': new RegExp(name, "i") }, 
-      { 'color': new RegExp(name, "i") }, 
-      { 'model': new RegExp(name, "i") }, 
-      { 'variant': new RegExp(name, "i") }, 
-    ];
-  }
-  console.log(filter);
-  Product.find(filter).sort({_id: -1})
-    .then((emp) => {
-      res.json(emp);
-    })
-    .catch((err) => res.status(400).json("Error: " + err));
-});
-
-// @desc: search searchInward component
-router.post("/searchInward", async (req, res) => {
-  let name = req.body.name;
-  let doi = req.body.doi;
-  let branch = req.body.branch; 
-  let category = req.body.category;
-  let type = req.body.type;
-  let from_date = req.body.from_date;
-  let to_date = req.body.to_date;
-
-  if (doi === "") doi = new RegExp(/.+/s);
-  if(branch === "" )branch = new RegExp(/.+/s);
-  let filter = {
-    $and: [
-      { doi: new RegExp(doi, "i") }
-    ]
-  };
-  
-  if(branch && branch !== 'All' && branch !== 'Select'){
-    filter.$and.push({branch: branch});
-  }
-
-  if(name !== "") {
-    filter.$or =  [ 
-      { 'product.name': new RegExp(name, "i") }, 
-      { imei_number: new RegExp(name, "i") },
-      { 'product.color': new RegExp(name, "i") }, 
-      { 'product.model': new RegExp(name, "i") }, 
-      { 'product.variant': new RegExp(name, "i") }, 
-    ];
-  }
-  if(category && category !== 'All' && category !== 'Select'){
-    filter.$and.push({'product.category.name': category});
-  }
-  if(type){
-    filter.$and.push({type: type});
-  }
-  if(req.body.stock) {
-    filter.$and.push({type: {$in: req.body.stock}});
-  }
-  filter.$and.push({is_sale: false});
-
-
-  if (req.body.from_date != undefined && req.body.from_date != "" && req.body.to_date != undefined && req.body.to_date != "") {
-    filter.doi = { 
-      $gte: moment(req.body.from_date).format('Y-MM-DD'),
-      $lte: moment(req.body.to_date).format('YYYY-MM-DD')
-    };
-  }
-
-  console.log(filter);
-  InWard.find(filter).sort({_id: -1})
-    .then((emp) => {
-      res.json(emp);
-    })
-    .catch((err) => res.status(400).json("Error: " + err));
-});
-
-// @desc: search sale component
-router.post("/searchSale", async (req, res) => {
-  let name = req.body.name;
-  let dos = req.body.dos;
-  let category = req.body.category;
-  let type = req.body.type;
-  let branch = req.body.branch;
-
-  if (dos === "") dos = new RegExp(/.+/s);
-  if(branch === "" )branch = new RegExp(/.+/s);
-  let filter = {
-    $and: [
-      { dos: new RegExp(dos, "i") }
-    ]
-  };
-  
-  if(branch && branch !== 'All' && branch !== 'Select'){
-    filter.$and.push({branch: branch});
-  }
-
-  if(name !== "") {
-    filter.$or =  [ 
-      { 'product_list': { $elemMatch: { "selectionOption.label": new RegExp(name, "i") } } },
-      { name: new RegExp(name, "i") },
-      { phone: new RegExp(name, "i") }
-    ];
-  }
-  if(category && category !== 'All' && category !== 'Select'){
-    filter.$and.push({ 'product_list': { $elemMatch: { "category": category } } });
-  }
-  if(type){
-    filter.$and.push({type: type});
-  }
-  console.log(filter);
-  Sale.find(filter).sort({_id: -1})
-    .then((emp) => {
-      res.json(emp);
-    })
-    .catch((err) => res.status(400).json("Error: " + err));
 });
 
 // ************************** SALARY PART: START ***********************************
@@ -1530,10 +641,16 @@ router.get("/getUserSalDetails/:id", async (req, res) => {
 
 
 // @desc: update stock transfer
-router.get("/getStockTransfer", async (req, res) => {
+router.get("/getStockTransfer", auth, roleMiddleware, async (req, res) => {
   try {
+    let user_query = { status: 'stockTransfer' };
+    if (req.userQuery.length > 0) {   
+      user_query.adminid = { $in: req.userQuery };
+    } else {
+      user_query.adminid = req.userQuery;
+    }
     const data = await InWard.find(
-      { status: 'stockTransfer' }
+      user_query
     ).sort({_id: -1});
     res.json(data);
   } catch (e) {
@@ -1737,31 +854,6 @@ router.put("/loanPaid", async (req, res) => {
     res.json(loan);
   } catch (e) {
     res.status(500).json(e);
-  }
-});
-
-router.put('/bulk_inwards_stock_transfer', async (req, res) => {
-  const { ids, branch } = req.body;
-
-  try {
-    await InWard.updateMany(
-      { _id: { $in: ids } },
-      { $set: { branch: branch } }
-    );
-    res.status(200).send({ message: 'Inwards updated successfully' });
-  } catch (error) {
-    res.status(500).send({ message: 'Error updating inwards', error });
-  }
-});
-
-router.delete('/bulk_inwards_delete', async (req, res) => {
-  const { ids } = req.body;
-  
-  try {
-    await InWard.deleteMany({ _id: { $in: ids } });
-    res.status(200).send({ message: 'Inwards deleted successfully' });
-  } catch (error) {
-    res.status(500).send({ message: 'Error deleting inwards', error });
   }
 });
 

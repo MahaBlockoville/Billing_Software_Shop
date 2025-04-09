@@ -63,8 +63,8 @@ class EditSales extends Component {
   }
 
   componentDidMount = async () => {
-    const branchList = await axios.get(
-      process.env.REACT_APP_API_URL + "/api/admin/getBranchList"
+    const branchList = await api.get(
+      process.env.REACT_APP_API_URL + "/api/branch/getBranchList"
     );
 
     const token = localStorage.getItem("auth-token");
@@ -92,17 +92,17 @@ class EditSales extends Component {
     }
 
     const stock = ["firstPurchase", "secondPurchase"];
-    const inwardList = await axios.get(
-      process.env.REACT_APP_API_URL + "/api/admin/getInWardList?stock=" + stock
+    const inwardList = await api.get(
+      process.env.REACT_APP_API_URL + "/api/inward/getInWardList?stock=" + stock
     );
     const saleId = this.props.match.params.id;
     this.setState({ sale_id: saleId });
     const salesData = await axios.get(
-      process.env.REACT_APP_API_URL + `/api/admin/getSaleData/${saleId}`
+      process.env.REACT_APP_API_URL + `/api/sale/getSaleData/${saleId}`
     );
     console.log("salesData.data.selling_value", salesData.data.selling_value);
-    const salesCount = await axios.get(
-      process.env.REACT_APP_API_URL + `/api/admin/getSaleCount`
+    const salesCount = await api.get(
+      process.env.REACT_APP_API_URL + `/api/sale/getSaleCount`
     );
 
     const imeiNumberList = this.state.imeiNumberList;
@@ -180,8 +180,8 @@ class EditSales extends Component {
       disabled: true,
     });
     try {
-      const newUser = await axios.post(
-        process.env.REACT_APP_API_URL + "/api/admin/addSale",
+      const newUser = await api.post(
+        process.env.REACT_APP_API_URL + "/api/sale/addSale",
         {
           name,
           imei_number,

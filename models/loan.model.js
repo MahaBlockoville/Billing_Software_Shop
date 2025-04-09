@@ -18,6 +18,10 @@ const loanSchema = new Schema({
   timePeriod: { type: String },
   amount: { type: String },
   loanRepaid: { type: Boolean },
+  created_at: {
+    type: Date,
+    default: Date.now,
+  },
 });
 
 const Loan = mongoose.model("Loan", loanSchema);

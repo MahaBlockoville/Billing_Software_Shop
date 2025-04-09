@@ -14,6 +14,7 @@ const productSchema = new Schema({
   supplier: { type: Object },
   purchase_value: { type: String },
   selling_value: { type: String },
+  userid: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }, // Added reference to Admin  
   created_at: {
     type: Date,
     default: Date.now,

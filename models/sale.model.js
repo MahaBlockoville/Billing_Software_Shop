@@ -27,6 +27,11 @@ const saleSchema = new Schema({
   selling_value: { type: String},
   is_product: false,
   procut_list: { type: Array },
+  userid: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }, // Added reference to Admin  
+  created_at: {
+    type: Date,
+    default: Date.now,
+  },
 });
 
 const Sale = mongoose.model("Sale", saleSchema);

@@ -9,7 +9,12 @@ const supplierSchema = new Schema({
   contact_person: { type: String },
   contact_number: { type: String },
   gst_number: { type: String },
-  address: { type: String }
+  address: { type: String },
+  userid: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }, // Added reference to Admin  
+  created_at: {
+    type: Date,
+    default: Date.now,
+  },
 });
 
 const Supplier = mongoose.model("Supplier", supplierSchema);

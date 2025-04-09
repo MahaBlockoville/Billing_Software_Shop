@@ -7,6 +7,7 @@ import "../../../assets/add-branch/addBranch.css";
 import AdminSidePanel from "./AdminSidePanel";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
+import api from "../../../api";
 
 class EditSupplier extends Component {
   constructor() {
@@ -28,7 +29,7 @@ class EditSupplier extends Component {
   componentDidMount = async () => {
     const supplierId = this.props.match.params.id;
     this.setState({supplier_id: supplierId});
-    const supplierData = await axios.get(process.env.REACT_APP_API_URL +`/api/admin/getSupplierData/${supplierId}`);
+    const supplierData = await axios.get(process.env.REACT_APP_API_URL +`/api/supplier/getSupplierData/${supplierId}`);
     this.setState({
       ...supplierData.data
     });
@@ -48,7 +49,7 @@ class EditSupplier extends Component {
     } = this.state;
 
     try {
-      const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/addSupplier", {
+      const newUser = await api.post(process.env.REACT_APP_API_URL +"/api/supplier/addSupplier", {
         company_name, contact_person, contact_number, gst_number, address, supplier_id
       });
 

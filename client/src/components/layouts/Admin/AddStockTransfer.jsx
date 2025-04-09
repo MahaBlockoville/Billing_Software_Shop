@@ -7,6 +7,7 @@ import "../../../assets/add-branch/addBranch.css";
 import AdminSidePanel from "./AdminSidePanel";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
+import api from "../../../api";
 
 class AddStockTransfer extends Component {
   constructor() {
@@ -31,8 +32,8 @@ class AddStockTransfer extends Component {
       this.setState({ inwardIds: inwardIds});
     }
 
-    const branchList = await axios.get(
-      process.env.REACT_APP_API_URL + "/api/admin/getBranchList"
+    const branchList = await api.get(
+      process.env.REACT_APP_API_URL + "/api/branch/getBranchList"
     );
     this.setState({
       inward_id: inWardId,
@@ -45,7 +46,7 @@ class AddStockTransfer extends Component {
 
   handleStockTransfer = async () => {
     try {
-      const response = await axios.put(process.env.REACT_APP_API_URL + '/api/admin/bulk_inwards_stock_transfer', {
+      const response = await axios.put(process.env.REACT_APP_API_URL + '/api/inward/bulk_inwards_stock_transfer', {
         ids: this.state.inwardIds,
         branch: this.state.branch
       });

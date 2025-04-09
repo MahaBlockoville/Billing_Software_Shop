@@ -1,7 +1,7 @@
-import axios from "axios";
 import React, { Component } from "react";
 import "../../../assets/search-emp/searchEmp.css";
 import { createHashHistory } from 'history'
+import api from "../../../api";
 export const history = createHashHistory()
 
 export default class SearchBranch extends Component {
@@ -29,7 +29,7 @@ export default class SearchBranch extends Component {
     let { name, dop } = this.state;
 
     try {
-      const res = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/searchBranch", {
+      const res = await api.post(process.env.REACT_APP_API_URL +"/api/branch/searchBranch", {
         name,
         dop,
       });

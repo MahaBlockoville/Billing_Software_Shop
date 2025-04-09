@@ -1,4 +1,3 @@
-import axios from "axios";
 import React, { Component } from "react";
 import PieChart from "./PieChart";
 import BarChart from "./BarChart";
@@ -25,9 +24,9 @@ export default class Statistics extends Component {
 
   componentDidMount = async () => {
     const empList = await api.get(process.env.REACT_APP_API_URL +"/api/employee/getEmpList");
-    const salesList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSalesList");
+    const salesList = await api.get(process.env.REACT_APP_API_URL +"/api/sale/getSalesList");
     const stock=  ['firstPurchase', 'secondPurchase'];
-    const inwardList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getInWardList?stock=" + stock);
+    const inwardList = await api.get(process.env.REACT_APP_API_URL +"/api/inward/getInWardList?stock=" + stock);
 
     this.setState(
       {

@@ -1,4 +1,3 @@
-import axios from "axios";
 import React, { Component } from "react";
 import { Redirect } from "react-router-dom";
 import { Consumer } from "../../../../context";
@@ -7,6 +6,7 @@ import { Spring } from "react-spring/renderprops";
 import noEmp from "../../../../assets/images/noEmp.png";
 import SearchBranch from "../SearchBranch";
 import BranchCard from "../BranchCard";
+import api from "../../../../api";
 
 export default class ViewBranches extends Component {
   constructor() {
@@ -19,7 +19,7 @@ export default class ViewBranches extends Component {
   }
 
   componentDidMount = async () => {
-    const branchList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getBranchList");
+    const branchList = await api.get(process.env.REACT_APP_API_URL +"/api/branch/getBranchList");
     console.log("List: ", branchList.data);
     this.setState({
       branchList: branchList.data,

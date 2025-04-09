@@ -9,6 +9,7 @@ import { Link } from "react-router-dom/cjs/react-router-dom.min";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
 import { createHashHistory } from 'history'
+import api from "../../../api";
 export const history = createHashHistory()
 
 //import "../../../assets/add-supplier/addSupplier.css";
@@ -25,7 +26,7 @@ export default class ViewSupplier extends Component {
   }
 
   componentDidMount = async () => {
-    const supplierList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSupplierList");
+    const supplierList = await api.get(process.env.REACT_APP_API_URL +"/api/supplier/getSupplierList");
     console.log("List: ", supplierList.data);
     this.setState({
       supplierList: supplierList.data,
@@ -46,11 +47,11 @@ export default class ViewSupplier extends Component {
   onClickDelete = async (e, supplier_id) => {
     e.preventDefault();
     try {
-      const deletedSupplier = await axios.delete(process.env.REACT_APP_API_URL +"/api/admin/deleteSupplier/"+ supplier_id);
+      const deletedSupplier = await axios.delete(process.env.REACT_APP_API_URL +"/api/supplier/deleteSupplier/"+ supplier_id);
       toast.notify("Deleted new supplier", {
         position: "top-right",
       });
-      const supplierList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSupplierList");
+      const supplierList = await api.get(process.env.REACT_APP_API_URL +"/api/supplier/getSupplierList");
       this.setState({ supplierList: supplierList.data });
       console.log("deleted supplier successfully: ", deletedSupplier.data);
       this.props.history.push(`/viewSupplier`);

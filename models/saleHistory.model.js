@@ -23,6 +23,7 @@ const saleHistorySchema = new Schema({
   shipping_phone: { type: String },
   shipping_address: { type: String },
   shipping_email: { type: String },
+  userid: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }, // Added reference to Admin  
   created_at: { type: Date, default: Date.now }
 });
 

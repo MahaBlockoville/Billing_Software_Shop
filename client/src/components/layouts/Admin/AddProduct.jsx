@@ -1,7 +1,6 @@
 import React, { Component } from "react";
 import { Consumer } from "../../../context";
 import { Redirect } from "react-router-dom";
-import axios from "axios";
 import { Spring } from "react-spring/renderprops";
 import "../../../assets/add-branch/addBranch.css";
 import AdminSidePanel from "./AdminSidePanel";
@@ -32,8 +31,8 @@ class AddProduct extends Component {
   }
 
   componentDidMount = async () => {
-    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
-    const supplierList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getSupplierList");
+    const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/category/getCategoryList");
+    const supplierList = await api.get(process.env.REACT_APP_API_URL +"/api/supplier/getSupplierList");
     this.setState({
       categoryList: categoryList.data,
       supplierList: supplierList.data
@@ -53,7 +52,7 @@ class AddProduct extends Component {
     } = this.state;
 
     try {
-      const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/addProduct", {
+      const newUser = await api.post(process.env.REACT_APP_API_URL +"/api/product/addProduct", {
         name, model, color, variant, category, supplier, hsn, selling_value, purchase_value
       });
 

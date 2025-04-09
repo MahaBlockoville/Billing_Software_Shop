@@ -7,6 +7,7 @@ import { Spring } from "react-spring/renderprops";
 import noEmp from "../../../../assets/images/noEmp.png";
 import SearchSale from "../SearchSale";
 import SaleCard from "../SaleCard";
+import api from "../../../../api";
 
 export default class ViewSales extends Component {
   constructor() {
@@ -29,7 +30,7 @@ export default class ViewSales extends Component {
     if(is_branch) {
       params_data.branch = branch;
     }
-    const response = await axios.get(process.env.REACT_APP_API_URL + `/api/admin/getSalesListWithPagination`, {
+    const response = await api.get(process.env.REACT_APP_API_URL + `/api/sale/getSalesListWithPagination`, {
       params: params_data
     });
     this.setState({
