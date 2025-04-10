@@ -161,26 +161,25 @@ export default class SearchSale extends Component {
                 justifyContent: "center",
               }}
             >
-              <div className="form-group row">
-                <button className="btn btn-danger" style={{marginTop: '12px'}}>
-                  <i
-                    className="fas fa-search"
-                    style={{ cursor: "pointer", fontSize: "20px" }}
-                  ></i>
-                </button>
-                <button className="btn btn-primary" onClick={this.onClickAdd} style={{marginTop: '12px'}}>
-                  <i
-                    className="fas fa-user-plus"
-                    style={{ cursor: "pointer", fontSize: "20px" }}
-                  ></i>
-                </button>
-                <button className="btn btn-secondary" onClick={this.onClickAddProcut} style={{marginTop: '12px'}}>
-                  <i
-                    className="fas fa-user-plus"
-                    style={{ cursor: "pointer", fontSize: "20px" }}
-                  ></i> Procut
-                </button>
-              </div>
+<div className="form-group row">
+  <button className="btn btn-danger" style={{ marginTop: '12px' }}>
+    <i
+      className="fas fa-search"
+      style={{ cursor: "pointer", fontSize: "20px" }}
+    ></i>
+  </button>
+  <button
+    className="btn btn-primary"
+    onClick={this.onClickAdd}
+    style={{ marginTop: '12px', marginLeft: '10px' }} // 👈 consistent spacing
+  >
+    <i
+      className="fas fa-user-plus"
+      style={{ cursor: "pointer", fontSize: "20px" }}
+    ></i>
+  </button>
+</div>
+
             </div>
           </div>
         </form>

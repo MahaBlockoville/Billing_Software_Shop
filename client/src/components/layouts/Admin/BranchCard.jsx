@@ -16,7 +16,7 @@ export default class BranchCard extends Component {
   onClickDelete = async (e, supplier_id) => {
     e.preventDefault();
     try {
-      await axios.delete(process.env.REACT_APP_API_URL +"/api/admin/deleteBranch/"+ supplier_id);
+      await axios.delete(process.env.REACT_APP_API_URL +"/api/branch/deleteBranch/"+ supplier_id);
       window.location.reload();
       toast.notify("Deleted new supplier", {
         position: "top-right",

@@ -51,6 +51,7 @@ class Login extends Component {
 
       localStorage.setItem("auth-token", loggedInUser.data.token);
       localStorage.setItem("userId", loggedInUser.data.user._id);
+      axios.defaults.headers.common["x-auth-token"] = loggedInUser.data.token; // 🟢 Important
 
       dispatch({
         type: "LOGGED_IN",
@@ -60,7 +61,7 @@ class Login extends Component {
         },
       });
       if (loggedInUser.data.user && (loggedInUser.data.user.role === "admin" || loggedInUser.data.user.role === 'branch'))  {
-        this.props.history.push("/statistics");
+        window.location.href = "/statistics";      
       }
       /*else this.props.history.push("/empDashBoard");*/
     } catch (err) {

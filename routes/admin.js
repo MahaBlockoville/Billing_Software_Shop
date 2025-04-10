@@ -36,16 +36,25 @@ router.post("/register", async (req, res) => {
 
     // validation
     if (!email || !password || !passwordCheck) {
+      if (req.body.role === "branch") {
+      await Branch.findByIdAndDelete(req.body.branchId);
+      }
       return res.status(400).json({ msg: "Please enter all the fields" });
     }
 
     if (password.length < 6) {
+      if (req.body.role === "branch") {
+        await Branch.findByIdAndDelete(req.body.branchId);
+        }
       return res
         .status(400)
         .json({ msg: "Password should be at least 6 characters" });
     }
 
     if (password !== passwordCheck) {
+      if (req.body.role === "branch") {
+        await Branch.findByIdAndDelete(req.body.branchId);
+        }
       return res
         .status(400)
         .json({ msg: "Please enter the same password twice" });
@@ -53,6 +62,9 @@ router.post("/register", async (req, res) => {
 
     const existingUser = await Admin.findOne({ email: email });
     if (existingUser) {
+      if (req.body.role === "branch") {
+        await Branch.findByIdAndDelete(req.body.branchId);
+        }
       return res.status(400).json({
         msg: "The email address is already in use by another account.",
       });
@@ -83,6 +95,8 @@ router.post("/register", async (req, res) => {
       const branch = await Branch.findById(req.body.branchId);
       console.log("branch", branch);
       const user = await Admin.findById(req.body.adminId);
+      console.log("after user", user);
+
       if (!branch) {
         return res.status(404).json({ msg: "Branch not found." });
       }
@@ -90,7 +104,7 @@ router.post("/register", async (req, res) => {
       await branch.save();
       console.log("after branch", branch);
   
-      user.branches = [branch._id];
+      user.branches.push(savedUser._id);
       await user.save();
       console.log("savedUser last", user);
     }
@@ -408,7 +422,7 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
     const sales_query = {};
     const expense_query = {};
 
-    if (req.userQuery.length > 0) {
+    if (Array.isArray(req.userQuery)) {
       query.userid =  { $in: req.userQuery };
       sales_query.userid =  { $in: req.userQuery };
       expense_query.userid =  { $in: req.userQuery };
@@ -500,7 +514,7 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
       doi: moment().format('Y-MM-DD')
     }
 
-    if (req.userQuery.length > 0) {
+    if (Array.isArray(req.userQuery)) {
       query.userid =  { $in: req.userQuery };
       sales_query.userid =  { $in: req.userQuery };
     }else {
@@ -644,7 +658,7 @@ router.get("/getUserSalDetails/:id", async (req, res) => {
 router.get("/getStockTransfer", auth, roleMiddleware, async (req, res) => {
   try {
     let user_query = { status: 'stockTransfer' };
-    if (req.userQuery.length > 0) {   
+    if (Array.isArray(req.userQuery)) {   
       user_query.adminid = { $in: req.userQuery };
     } else {
       user_query.adminid = req.userQuery;

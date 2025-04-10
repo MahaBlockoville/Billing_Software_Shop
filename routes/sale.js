@@ -75,7 +75,7 @@ router.post("/addSale", auth, async (req, res) => {
         let filter = {
             'product.name': req.params.name, 'product.model': req.params.model
         }
-        if (req.userQuery.length > 0) {
+        if (Array.isArray(req.userQuery)) {
             filter.userid =  { $in: req.userQuery };
         }else {
             filter.userid = req.userQuery;
@@ -108,7 +108,7 @@ router.post("/addSale", auth, async (req, res) => {
       let filter = {
         type: {$in: ['wgst', 'wogst']}
       }
-      if (req.userQuery.length > 0) {
+      if (Array.isArray(req.userQuery)) {
         filter.userid =  { $in: req.userQuery };
         }else {
             filter.userid = req.userQuery;
@@ -153,7 +153,7 @@ router.post("/addSale", auth, async (req, res) => {
   // @desc: get list of all emp
   router.get("/getSaleCount", auth, roleMiddleware, async (req, res) => {
     let query = {};
-    if (req.userQuery.length > 0) {
+    if (Array.isArray(req.userQuery)) {
         query.userid =  { $in: req.userQuery };
     }else {
         query.userid = req.userQuery;
@@ -221,7 +221,7 @@ router.get("/returnSale/:id/:type", async (req, res) => {
 // @desc: get list of all sales
 router.get("/getSalesListWithPagination", auth, roleMiddleware, async (req, res) => {
   const query = {}
-  if (req.userQuery.length > 0) {
+  if (Array.isArray(req.userQuery)) {
     query.userid =  { $in: req.userQuery };
     }else {
     query.userid = req.userQuery;
@@ -263,7 +263,7 @@ router.get("/getSalesListWithPagination", auth, roleMiddleware, async (req, res)
 // @desc: get list of all sales
 router.get("/getSalesList", auth, roleMiddleware, async (req, res) => {
   const query = {}
-  if (req.userQuery.length > 0) {
+  if (Array.isArray(req.userQuery)) {
     query.userid =  { $in: req.userQuery };
     }else {
     query.userid = req.userQuery;
@@ -292,7 +292,7 @@ router.get("/getSalesList", auth, roleMiddleware, async (req, res) => {
 // @desc: get list of all sales
 router.get("/updateSalesList", auth, roleMiddleware, async (req, res) => {
     const query = {}
-  if (req.userQuery.length > 0) {
+  if (Array.isArray(req.userQuery)) {
     query.userid =  { $in: req.userQuery };
     }else {
     query.userid = req.userQuery;
@@ -376,7 +376,7 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
     ]
   };
 
-  if (req.userQuery.length > 0) {
+  if (Array.isArray(req.userQuery)) {
     filter.$and.push({userid :{ $in: req.userQuery }});
     }else {
     filter.$and.push({userid:req.userQuery});

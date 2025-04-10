@@ -21,7 +21,15 @@ router.get("/getBranchUser/:name", async (req, res) => {
 // @desc: add branch by admin
 router.post("/addBranch", auth, async (req, res) => {
   try {
-    let { name, address, phoneNo, dop, gst_number, prev_name } = req.body;
+    let { name, address, phoneNo, dop, gst_number, prev_name, email } = req.body;
+
+    const existingUser = await Admin.findOne({ email: email });
+    if (existingUser) {
+      return res.status(400).json({
+        msg: "The email address is already in use by another account.",
+      });
+    }
+    
     // validation
     if (
       !name ||
@@ -77,7 +85,7 @@ router.post("/addBranch", auth, async (req, res) => {
 // @desc: get list of all emp
 router.get("/getBranchList", auth, roleMiddleware, async (req, res) => {
   let branchList;
-  if (req.userQuery.length > 0) {
+  if (Array.isArray(req.userQuery)) {
     branchList = await Branch.find({
       adminid: { $in: req.userQuery },
     });
@@ -104,7 +112,7 @@ router.get("/getBranchDataByName/:name", auth, roleMiddleware, async (req, res) 
     };
     console.log("filter", filter);
 
-    if (req.userQuery.length > 0) {
+    if (Array.isArray(req.userQuery)) {
       filter.adminid =  { $in: req.userQuery };
   }else {
       filter.adminid = req.userQuery;
@@ -142,7 +150,7 @@ router.post("/searchBranch", auth, roleMiddleware, async (req, res) => {
         dop: new RegExp(dop, "i"),
       };
 
-    if (req.userQuery.length > 0) {
+    if (Array.isArray(req.userQuery)) {
     search_query.adminid =  { $in: req.userQuery };
     }else {
     search_query.adminid = req.userQuery;

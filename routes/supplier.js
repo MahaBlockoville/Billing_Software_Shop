@@ -59,7 +59,7 @@ router.get("/getSupplierData/:id", async (req, res) => {
 // @desc: get list of all supplier
 router.get("/getSupplierList",auth, roleMiddleware, async (req, res) => {
   let supplierList;
-  if (req.userQuery.length > 0) {
+  if (Array.isArray(req.userQuery)) {
     supplierList = await Supplier.find({
       userid: { $in: req.userQuery },
     });

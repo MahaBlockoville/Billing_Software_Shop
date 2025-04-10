@@ -9,7 +9,7 @@ const bcrypt = require("bcryptjs");
 router.get("/getEmpList", auth, roleMiddleware ,async (req, res) => {
   console.log("req.userQuery", req.userQuery);
   let empList;
-  if (req.userQuery.length > 0) {
+  if (Array.isArray(req.userQuery)) {
     empList = await User.find({
       adminid: { $in: req.userQuery },
     });
@@ -107,7 +107,7 @@ router.post("/search", auth, roleMiddleware, async (req, res) => {
     doj: new RegExp(doj, "i"),
   };
 
-  if (req.userQuery.length > 0) {   
+  if (Array.isArray(req.userQuery)) {   
     user_query.adminid = { $in: req.userQuery };
   } else {
     user_query.adminid = req.userQuery;

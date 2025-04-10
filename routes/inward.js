@@ -4,6 +4,7 @@ let auth = require("../middleware/auth");
 const Product = require("../models/product.model");
 const InWard = require("../models/inward.model");
 const roleMiddleware = require("../middleware/role");
+const Admin = require("../models/admin.model");
 
 // @desc: search searchInward component
 router.post("/searchInward", auth, roleMiddleware, async (req, res) => {
@@ -27,7 +28,7 @@ router.post("/searchInward", auth, roleMiddleware, async (req, res) => {
       filter.$and.push({branch: branch});
     }
   
-    if (req.userQuery.length > 0) {
+    if (Array.isArray(req.userQuery)) {
     filter.$and.push({userid :{ $in: req.userQuery }});
     }else {
     filter.$and.push({userid:req.userQuery});
@@ -103,8 +104,7 @@ router.post("/searchInward", auth, roleMiddleware, async (req, res) => {
   // @desc: get list of all inward
 router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
     const query = {}
-
-    if (req.userQuery.length > 0) {
+    if (Array.isArray(req.userQuery)) {
     query.userid =  { $in: req.userQuery };
     }else {
     query.userid = req.userQuery;
@@ -131,10 +131,11 @@ router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
   // @desc: get list of all inward
   router.get("/getInWardListWithPagination", auth, roleMiddleware, async (req, res) => {
     const query = {}
-    if (req.userQuery.length > 0) {
+    console.log("req.userQuery", req.userQuery);
+    if (Array.isArray(req.userQuery)) {
     query.userid =  { $in: req.userQuery };
     }else {
-    query.userid = req.userQuery;
+      query.userid = {$in: req.userQuery};
     }
     if(req.query.type) {
       query.type = req.query.type
@@ -186,7 +187,7 @@ router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
             type: req.params.type
           };
         
-        if (req.userQuery.length > 0) {
+        if (Array.isArray(req.userQuery)) {
             filter.userid =  { $in: req.userQuery };
         }else {
             filter.userid = req.userQuery;

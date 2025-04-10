@@ -87,7 +87,7 @@ router.delete("/deleteProduct/:id", async (req, res) => {
 // @desc: get list of all product
 router.get("/getProductList", auth, roleMiddleware, async (req, res) => {
   let search_query = {};
-  if (req.userQuery.length > 0) {
+  if (Array.isArray(req.userQuery)) {
   search_query.userid =  { $in: req.userQuery };
   }else {
   search_query.userid = req.userQuery;
@@ -103,7 +103,7 @@ router.post("/searchProduct",auth, roleMiddleware, async (req, res) => {
   let filter = {
   };
   
-  if (req.userQuery.length > 0) {
+  if (Array.isArray(req.userQuery)) {
     filter.userid =  { $in: req.userQuery };
   }else {
     filter.userid = req.userQuery;

@@ -66,9 +66,18 @@ export default class SidePanel extends Component {
             </a>
             <div className="collapse" id="submenu1" aria-expanded="false">
               <ul className="flex-column pl-2 nav list-group">
+              
+
                 {
                   this.state.admin.role === "admin" && 
                   <>
+                                <Link to="/viewBranches" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                <i class="fas fa-code-branch mr-4"
+                style={{ fontSize: "20px" }}></i>
+                  {currLocation === "addBranch" ? <b>Branch</b> : "Branch"}
+                </li>
+              </Link>
                   <Link to="/viewEmployees" style={{ textDecoration: "none" }}>
                   <li className="list-group-item text-dark border-0 my-1 myList nav-item">
                   <i class="fas fa-users mr-4"
@@ -88,29 +97,8 @@ export default class SidePanel extends Component {
                 {currLocation === "viewSupplier" ? <b>Supplier</b> : "Supplier"}
                 </li>
               </Link>
-              <Link to="/viewBranches" style={{ textDecoration: "none" }}>
-                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
-                <i class="fas fa-code-branch mr-4"
-                style={{ fontSize: "20px" }}></i>
-                  {currLocation === "addBranch" ? <b>Branch</b> : "Branch"}
-                </li>
-              </Link>
-              <Link to="/viewStockTransfer" style={{ textDecoration: "none" }}>
-                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
-                <i class="fas fa-clipboard mr-4"
-                style={{ fontSize: "20px" }} aria-hidden="true"></i>
-                  {currLocation === "/viewStockTransfer" ? <b>Stock Transfer</b> : "Stock Transfer"}
-                </li>
-              </Link>
               </>
-              }
-              <Link to="/viewProduct" style={{ textDecoration: "none" }}>
-                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
-                <i class="fa fa-product-hunt mr-4"
-                style={{ fontSize: "20px" }} aria-hidden="true"></i>
-                  {currLocation === "viewProduct" ? <b>Product</b> : "Product"}
-                </li>
-              </Link>
+                }
               {
                 this.state.admin.role === "admin" &&
                 <Link to="/viewCategory" style={{ textDecoration: "none" }}>
@@ -122,6 +110,26 @@ export default class SidePanel extends Component {
               </Link>
               
               }
+              <Link to="/viewProduct" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                <i class="fa fa-product-hunt mr-4"
+                style={{ fontSize: "20px" }} aria-hidden="true"></i>
+                  {currLocation === "viewProduct" ? <b>Product</b> : "Product"}
+                </li>
+              </Link>
+              {
+                this.state.admin.role === "admin" &&
+              <Link to="/viewStockTransfer" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                <i class="fas fa-clipboard mr-4"
+                style={{ fontSize: "20px" }} aria-hidden="true"></i>
+                  {currLocation === "/viewStockTransfer" ? <b>Stock Transfer</b> : "Stock Transfer"}
+                </li>
+              </Link>
+              
+              }
+
+             
               </ul>
             </div>
           </li>
