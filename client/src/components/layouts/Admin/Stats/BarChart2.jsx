@@ -13,7 +13,7 @@ export default class BarChart2 extends Component {
       accessoryCount: 0,
       saleList: [],
 
-      labels: ["Smart Phone", "Featured Phone", "Accessories"],
+      labels: [],
       datasets: [
         {
           label: "Request count",
@@ -36,36 +36,35 @@ export default class BarChart2 extends Component {
   };
 
   onPopulateBarChart = () => {
-    //   no of emp per team
-    let teamDict = {};
-
-    this.state.saleList.forEach((emp) => {
-      if(emp.inward) {
-        if (!teamDict[emp.inward.product.category.name]) {
-          teamDict[emp.inward.product.category.name] = 1;
+    let productDict = {};
+  
+    this.state.saleList.forEach((sale) => {
+      sale.product_list.forEach((product) => {
+        const productLabel = product.selectionOption?.label.split('-')[4] || "Unknown Product";
+  
+        if (!productDict[productLabel]) {
+          productDict[productLabel] = 1;
         } else {
-          teamDict[emp.inward.product.category.name]++;
+          productDict[productLabel]++;
         }
-      }
+      });
     });
-
-    console.log("taem dict: ", teamDict);
-
+  
+    console.log("Product-wise sale count:", productDict);
+  
     let datasets = this.state.datasets;
     let labels = [];
     let data = [];
-
-    for (const property in teamDict) {
+  
+    for (const property in productDict) {
       labels.push(property);
-      data.push(teamDict[property]);
+      data.push(productDict[property]);
     }
-
-    console.log(data);
-
+  
     datasets[0].data = data;
-
+  
     this.setState({ datasets, labels });
-  };
+  };  
 
   render() {
     return (

@@ -6,6 +6,7 @@ const roleMiddleware = require("../middleware/role");
 const Sale = require("../models/sale.model");
 const moment  = require('moment');
 const SaleHistory = require("../models/saleHistory.model");
+const Ledger = require("../models/ledger.model");
 
 // @desc: add addSale by admin
 router.post("/addSale", auth, async (req, res) => {
@@ -37,6 +38,19 @@ router.post("/addSale", auth, async (req, res) => {
         shipping_name, shipping_email, shipping_phone, userid: req.user
       });
       const savedSaleItem = await newSaleItem.save();
+      productList.map(async (data, i) => {
+        const ledger = new Ledger({
+           dol: dos,
+           label: data.selectionOption.label,
+           branch: data.branch,
+           payment_type: payment_type,
+           credit_amount: payment_type == 'Cash' ? data.selling_value : tenure,
+           debit_amount: payment_type == 'Cash' ? 0 : data.selling_value - tenure,
+           userid: req.user
+        })
+        await ledger.save();
+        console.log('ledger', ledger);
+      })
       res.json(savedSaleItem);
       }else {
         const newSaleHistoryItem = new SaleHistory({
@@ -47,6 +61,22 @@ router.post("/addSale", auth, async (req, res) => {
           shipping_name, shipping_email, shipping_phone, userid: req.userid
         });
         await newSaleHistoryItem.save();
+        productList.map(async (data, i) => {
+          console.log('add productList', data);
+          Ledger.findOneAndUpdate({
+            label: data.selectionOption.label,
+            branch: data.branch
+          },
+          {
+             dol: dos,
+             label: data.selectionOption.label,
+             branch: data.branch,
+             payment_type: payment_type,
+             credit_amount: payment_type == 'Cash' ? data.selling_value : tenure,
+             debit_amount: payment_type == 'Cash' ? 0 : data.selling_value - tenure,
+             userid: req.user
+          });
+        })
         Sale.findOneAndUpdate(
           { _id: req.body.sale_id },
           {
@@ -217,6 +247,34 @@ router.get("/returnSale/:id/:type", async (req, res) => {
     res.status(500).json(err);
   }
 });
+
+
+// @desc: get list of all sales
+router.get("/getSalesLedgerList", auth, roleMiddleware, async (req, res) => {
+  const query = {}
+  if (Array.isArray(req.userQuery)) {
+  query.userid =  { $in: req.userQuery };
+  }else {
+  query.userid = req.userQuery;
+  }
+  console.log(query);
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  const salesList = await Ledger.find(query)
+    .sort({_id: -1}) 
+    .skip(skip)
+    .limit(limit);
+  const totalItems = await Ledger.countDocuments(query);
+  res.send({
+  totalItems,
+  totalPages: Math.ceil(totalItems / limit),
+  currentPage: page,
+  data: salesList
+  });
+});
+
 
 // @desc: get list of all sales
 router.get("/getSalesListWithPagination", auth, roleMiddleware, async (req, res) => {
@@ -405,6 +463,75 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
       res.json(emp);
     })
     .catch((err) => res.status(400).json("Error: " + err));
+});
+
+
+
+// @desc: get list of all sales
+router.get("/getSalesCreditReport", auth, roleMiddleware, async (req, res) => {
+  const query = {}
+  if (Array.isArray(req.userQuery)) {
+  query.userid =  { $in: req.userQuery };
+  }else {
+  query.userid = req.userQuery;
+  }
+  console.log(query);
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+  query.payment_type = 'Credit';
+  const salesList = await Sale.find(query)
+    .sort({_id: -1}) 
+    .skip(skip)
+    .limit(limit);
+  const totalItems = await Sale.countDocuments(query);
+  res.send({
+  totalItems,
+  totalPages: Math.ceil(totalItems / limit),
+  currentPage: page,
+  data: salesList
+  });
+});
+
+
+
+router.post("/updateLedger", async (req, res) => {
+  try {
+    const { ledgerId, amount, date } = req.body;
+    console.log("updatedLedger", req.body);
+    if (!ledgerId || !amount || !date) {
+      return res.status(400).json({ success: false, message: "Missing required fields" });
+    }
+    const ledger = await Ledger.findOne({ _id: ledgerId });
+    ledger.is_settled = true;
+    ledger.save();
+    console.log("updatedLedger", ledger);
+    console.log("updatedLedger", ((ledger.debit_amount - amount) == 0));
+
+    const updatedLedger = new Ledger(
+      {
+        ledgerid: ledger.ledgerid,
+        userid: ledger.userid,
+        dol: date,
+        label: ledger.label,
+        branch: ledger.branch,
+        payment_type: ledger.payment_type,
+        is_settled: ((ledger.debit_amount - amount)  == 0),
+        credit_amount: amount,
+        debit_amount: ledger.debit_amount - amount,
+      },
+    );
+    updatedLedger.save();
+    console.log("updatedLedger", updatedLedger);
+    if (!updatedLedger) {
+      return res.status(404).json({ success: false, message: "Ledger not found" });
+    }
+
+    res.status(200).json({ success: true, message: "Ledger settled successfully", data: updatedLedger });
+  } catch (error) {
+    console.error("Error in updateLedger:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
 });
 
 

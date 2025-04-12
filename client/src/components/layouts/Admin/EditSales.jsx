@@ -14,7 +14,7 @@ class EditSales extends Component {
   constructor() {
     super();
     this.state = {
-      payment_types: [{ name: "Cash" }, { name: "EMI" }],
+      payment_types: [{ name: "Cash" }, { name: "EMI" }, {name: 'Credit'}, {name: 'Other'}],
       payment_type: "Select...",
       disabled: false,
       name: "",
@@ -562,6 +562,58 @@ class EditSales extends Component {
                                       className="form-control mb-3 "
                                       value={this.state.tenure}
                                       placeholder="Type value"
+                                      onChange={this.onChange}
+                                      required
+                                    />
+                                  </div>
+                                </>
+                              )}
+                              {this.state.payment_type === "Credit" && (
+                                <div className="col">
+                                <label htmlFor="doj">Initial Amount</label>
+                                <input
+                                  type="number"
+                                  name="tenure"
+                                  className="form-control mb-3 "
+                                  value={this.state.tenure}
+                                  placeholder="Type value"
+                                  onChange={this.onChange}
+                                  required
+                                />
+                              </div>
+                              )}
+                              {this.state.payment_type === "Other" && (
+                                <>
+                                  <div className="col">
+                                    <label></label>
+                                    <input
+                                      type="text"
+                                      name="finance_name"
+                                      value={this.state.finance_name}
+                                      className="form-control mb-3 "
+                                      placeholder="Type here..."
+                                      onChange={this.onChange}
+                                    />
+                                  </div>
+                                  <div className="col">
+                                  <label></label>
+                                    <input
+                                      type="text"
+                                      name="order_no"
+                                      value={this.state.order_no}
+                                      className="form-control mb-3 "
+                                      placeholder="Type here..."
+                                      onChange={this.onChange}
+                                    />
+                                  </div>
+                                  <div className="col">
+                                    <label htmlFor="doj">Initial Amount</label>
+                                    <input
+                                      type="number"
+                                      name="tenure"
+                                      className="form-control mb-3 "
+                                      placeholder="Type value"
+                                      value={this.state.tenure}
                                       onChange={this.onChange}
                                       required
                                     />

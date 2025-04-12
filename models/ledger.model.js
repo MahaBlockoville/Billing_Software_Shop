@@ -1,0 +1,23 @@
+const mongoose = require("mongoose");
+
+const Schema = mongoose.Schema;
+
+const ledgerSchema = new Schema({
+  dol: { type: String },
+  label: { type: String },
+  payment_type: { type: String },
+  credit_amount: {type: String},
+  debit_amount: { type: String },
+  branch: { type: String }, // Added reference to Admin  
+  is_settled: { type: Boolean, default: false},
+  ledgerid: { type: mongoose.Schema.Types.ObjectId, ref: "Ledger" }, // Added reference to Admin  
+  userid: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }, // Added reference to Admin  
+  created_at: {
+    type: Date,
+    default: Date.now,
+  },
+});
+
+const Ledger = mongoose.model("Ledger", ledgerSchema);
+
+module.exports = Ledger;
