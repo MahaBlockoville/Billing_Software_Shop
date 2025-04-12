@@ -494,6 +494,35 @@ router.get("/getSalesCreditReport", auth, roleMiddleware, async (req, res) => {
 });
 
 
+router.post("/addLedgerEntry", auth, async (req, res) => {
+  try {
+    const { label, branch, dol, credit_amount, debit_amount } = req.body;
+    console.log("createLedger", req.body);
+    const createLedger = new Ledger(
+      {
+        userid: req.user,
+        dol: dol,
+        label: label,
+        branch: branch,
+        payment_type: 'Cash',
+        is_settled: true,
+        credit_amount: credit_amount,
+        debit_amount: debit_amount,
+      },
+    );
+    createLedger.save();
+    console.log("createLedger", createLedger);
+    if (!createLedger) {
+      return res.status(404).json({ success: false, message: "Ledger not found" });
+    }
+
+    res.status(200).json({ success: true, message: "Ledger settled successfully", data: createLedger });
+  } catch (error) {
+    console.error("Error in updateLedger:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
 
 router.post("/updateLedger", async (req, res) => {
   try {
