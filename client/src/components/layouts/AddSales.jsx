@@ -14,7 +14,7 @@ class AddSales extends Component {
   constructor() {
     super();
     this.state = {
-      payment_types: [{ name: "Cash" }, { name: "EMI" }, {name: "Other"}],
+      payment_types: [{ name: "Cash" }, { name: "EMI" }, {name: "Credit"}, {name: "Other"}],
       payment_type: "Select...",
       disabled: false,
       name: "",
@@ -25,7 +25,7 @@ class AddSales extends Component {
       email: "",
       selling_value: "",
       tenure: "",
-      dos: "",
+      dos: new Date().toISOString().split("T")[0],
       gst_number: "",
       gst_percentage: "",
       branch: "",
@@ -495,6 +495,7 @@ class AddSales extends Component {
                                 <input
                                   type="date"
                                   name="dos"
+                                  value={this.state.dos}
                                   className="form-control mb-3 "
                                   placeholder="dos"
                                   onChange={this.onChange}
@@ -687,6 +688,19 @@ class AddSales extends Component {
                                     />
                                   </div>
                                 </>
+                              )}
+                              {this.state.payment_type === "Credit" && (
+                                <div className="col">
+                                <label htmlFor="doj">Initial Amount</label>
+                                <input
+                                  type="number"
+                                  name="tenure"
+                                  className="form-control mb-3 "
+                                  placeholder="Type value"
+                                  onChange={this.onChange}
+                                  required
+                                />
+                              </div>
                               )}
                               {this.state.payment_type === "Other" && (
                                 <>

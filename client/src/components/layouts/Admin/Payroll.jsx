@@ -5,10 +5,10 @@ import { Redirect } from "react-router-dom";
 import { Consumer } from "../../../context";
 import { Spring } from "react-spring/renderprops";
 import noEmp from "../../../assets/images/noEmp.png";
-import { createHashHistory } from 'history'
+import { createHashHistory } from "history";
 import moment from "moment";
 import api from "../../../api";
-export const history = createHashHistory()
+export const history = createHashHistory();
 
 export default class Payroll extends Component {
   constructor() {
@@ -45,61 +45,114 @@ export default class Payroll extends Component {
   }
 
   componentDidMount = async () => {
-      const itemList = await api.get(
-        process.env.REACT_APP_API_URL + "/api/admin/getDayBook"
-      );
-      console.log("List: ", itemList);
-      this.setState({
-        itemList: itemList.data,
-        loading: false,
+    const itemList = await api.get(
+      process.env.REACT_APP_API_URL + "/api/admin/getDayBook"
+    );
+    console.log("List: ", itemList);
+    let total_exp = 0;
+    let total_sale = 0;
+
+    // 1. Loop through each inventory item
+    itemList.data.forEach((item) => {
+      // Expense: purchase value (inward)
+      if (item.status === "inward" && item.purchase_value) {
+        total_exp += parseFloat(item.purchase_value) || 0;
+      }
+
+      // Revenue: sale item (if sold)
+      if (item.is_sale && item.selling_value) {
+        total_sale += parseFloat(item.selling_value) || 0;
+      }
+
+      // Bonus: If you have a nested product_list, handle it here (optional)
+      if (Array.isArray(item.product_list)) {
+        item.product_list.forEach((p) => {
+          total_sale += parseFloat(p.selling_value || 0);
+        });
+      }
+    });
+
+    // 2. Add additional manual expenses and income
+    if (Array.isArray(itemList.data.expenseList)) {
+      itemList.data.expenseList.forEach((data) => {
+        if (data.expense === "expense") {
+          total_exp += parseFloat(data.amount || 0);
+        } else {
+          total_sale += parseFloat(data.amount || 0);
+        }
       });
+    }
+
+    console.log("total_expense:", total_exp);
+    console.log("total_revenue:", total_sale);
+    this.setState({
+      itemList: itemList.data,
+      total_expense: total_exp,
+      total_revenue: total_sale,
+      loading: false,
+    });
   };
 
   onChange = (e) => this.setState({ [e.target.name]: e.target.value });
 
   onClickAdd = (e) => {
     e.preventDefault();
-    history.push('/addExpense');
-  }
-
+    history.push("/addExpense");
+  };
 
   onSubmit = async (e) => {
     e.preventDefault();
 
     let { from_date, to_date, branch } = this.state;
-    branch = branch ? branch : '';
+    branch = branch ? branch : "";
     try {
       const itemList = await api.get(
         process.env.REACT_APP_API_URL +
           "/api/admin/getDayBook?from_date=" +
           from_date +
           "&to_date=" +
-          to_date + "&branch=" + branch
+          to_date +
+          "&branch=" +
+          branch
       );
 
       console.log("List: ", itemList);
       let total_exp = 0;
       let total_sale = 0;
+
+      // 1. Loop through each inventory item
       itemList.data.forEach((item) => {
-        // Expense: based on inward status
+        // Expense: purchase value (inward)
         if (item.status === "inward" && item.purchase_value) {
-          total_exp += parseFloat(item.purchase_value || 0);
+          total_exp += parseFloat(item.purchase_value) || 0;
         }
-        // Revenue: based on product_list sales
-        if (item.product_list && Array.isArray(item.product_list)) {
+
+        // Revenue: sale item (if sold)
+        if (item.is_sale && item.selling_value) {
+          total_sale += parseFloat(item.selling_value) || 0;
+        }
+
+        // Bonus: If you have a nested product_list, handle it here (optional)
+        if (Array.isArray(item.product_list)) {
           item.product_list.forEach((p) => {
             total_sale += parseFloat(p.selling_value || 0);
           });
         }
       });
-  
-      itemList.data.expenseList.map(async (data) => {
-        if(data.expense === 'expense') {
-          total_exp = parseFloat(total_exp) + data.amount;
-        }else {
-          total_sale = parseFloat(total_sale) + data.amount;
-        }
-      });
+
+      // 2. Add additional manual expenses and income
+      if (Array.isArray(itemList.data.expenseList)) {
+        itemList.data.expenseList.forEach((data) => {
+          if (data.expense === "expense") {
+            total_exp += parseFloat(data.amount || 0);
+          } else {
+            total_sale += parseFloat(data.amount || 0);
+          }
+        });
+      }
+
+      console.log("total_expense:", total_exp);
+      console.log("total_revenue:", total_sale);
       this.setState({
         itemList: itemList.data.dayBookData,
         expenseList: itemList.data.expenseList,
@@ -121,7 +174,7 @@ export default class Payroll extends Component {
           const token = localStorage.getItem("auth-token");
 
           if (!token) return <Redirect to="/login" />;
-          if (user && (user.role !== "admin"  && user.role !== 'branch'))
+          if (user && user.role !== "admin" && user.role !== "branch")
             return <Redirect to="/empDashBoard" />;
           return (
             <Spring
@@ -181,10 +234,17 @@ export default class Payroll extends Component {
                                   ></i>
                                 </button>
                                 &nbsp;&nbsp;
-                                <button className="btn btn-primary" onClick={this.onClickAdd} style={{marginTop: '0px'}}>
+                                <button
+                                  className="btn btn-primary"
+                                  onClick={this.onClickAdd}
+                                  style={{ marginTop: "0px" }}
+                                >
                                   <i
                                     className="fas fa-user-plus p-2"
-                                    style={{ cursor: "pointer", fontSize: "20px" }}
+                                    style={{
+                                      cursor: "pointer",
+                                      fontSize: "20px",
+                                    }}
                                   ></i>
                                 </button>
                               </div>
@@ -198,9 +258,14 @@ export default class Payroll extends Component {
                         ) : this.state.itemList.length ? (
                           <div className="container">
                             <h4 className="my-3 text-right text-secondary">
-                              Profit/Loss for {this.state.from_date},{" "}
-                              {this.state.to_date},{" "}
-                              {(parseFloat(this.state.total_revenue).toFixed(2) - parseFloat(this.state.total_expense).toFixed(2)).toFixed(2)}
+                              Profit/Loss for {this.state.from_date} {" "}
+                              {this.state.to_date} {" "}
+                              {(
+                                parseFloat(this.state.total_revenue).toFixed(
+                                  2
+                                ) -
+                                parseFloat(this.state.total_expense).toFixed(2)
+                              ).toFixed(2)}
                             </h4>
                             <div
                               className="row"
@@ -208,7 +273,10 @@ export default class Payroll extends Component {
                                 display: "flex",
                               }}
                             >
-                              <div className="table table-striped sortable" style={{padding: '0.5rem'}}>
+                              <div
+                                className="table table-striped sortable"
+                                style={{ padding: "0.5rem" }}
+                              >
                                 <table className="inputTable searchable sortable">
                                   <thead>
                                     <th></th>
@@ -224,7 +292,9 @@ export default class Payroll extends Component {
                                   {this.state.itemList.map((data, index) => {
                                     if (!data) return null;
 
-                                    const isSale = Array.isArray(data.product_list); // For sale entry
+                                    const isSale = Array.isArray(
+                                      data.product_list
+                                    ); // For sale entry
 
                                     const date = data.doi
                                       ? moment(data.doi).format("DD MMM")
@@ -233,8 +303,11 @@ export default class Payroll extends Component {
                                       : "";
 
                                     const brandDetails = isSale
-                                      ? data.product_list[0]?.selectionOption?.label
-                                      : `${data.product?.name || ""} ${data.product?.model || ""} ${data.product?.color || ""}`;
+                                      ? data.product_list[0]?.selectionOption
+                                          ?.label
+                                      : `${data.product?.name || ""} ${
+                                          data.product?.model || ""
+                                        } ${data.product?.color || ""}`;
 
                                     const branch = isSale
                                       ? data.product_list[0]?.branch || ""
@@ -244,15 +317,24 @@ export default class Payroll extends Component {
                                       ? data.product_list[0]?.category || ""
                                       : data.product?.category?.name || "";
 
-                                    const purchaseValue = !isSale && data.selling_value
-                                      ? parseFloat(data.selling_value).toFixed(2)
-                                      : "";
+                                    const purchaseValue =
+                                      !isSale && data.selling_value
+                                        ? parseFloat(
+                                            data.selling_value
+                                          ).toFixed(2)
+                                        : "";
 
-                                    const sellingValue = isSale && data.product_list[0]?.selling_value
-                                      ? parseFloat(data.product_list[0].selling_value).toFixed(2)
-                                      : !isSale && data.selling_value
-                                      ? parseFloat(data.selling_value).toFixed(2)
-                                      : "";
+                                    const sellingValue =
+                                      isSale &&
+                                      data.product_list[0]?.selling_value
+                                        ? parseFloat(
+                                            data.product_list[0].selling_value
+                                          ).toFixed(2)
+                                        : !isSale && data.selling_value
+                                        ? parseFloat(
+                                            data.selling_value
+                                          ).toFixed(2)
+                                        : "";
 
                                     return (
                                       <tbody key={index}>
@@ -275,31 +357,55 @@ export default class Payroll extends Component {
                                     <tbody>
                                       <td></td>
                                       <td>
-                                        {
-                                          moment(data?.doe).format(
-                                            'DD MMM'
-                                          )
-                                        }
+                                        {moment(data?.doe).format("DD MMM")}
                                       </td>
-                                      <td> {data?.brand} {' - '} {data?.content} </td>
+                                      <td>
+                                        {" "}
+                                        {data?.brand} {" - "} {data?.content}{" "}
+                                      </td>
                                       <td></td>
                                       <td>{data?.expense}</td>
-                                      <td>{data?.expense === "scheme" ? data?.amount : ''}</td>
-                                      <td>{data?.expense === "expense" ? data?.amount : ''}</td>
+                                      <td>
+                                        {data?.expense === "scheme"
+                                          ? data?.amount
+                                          : ""}
+                                      </td>
+                                      <td>
+                                        {data?.expense === "expense"
+                                          ? data?.amount
+                                          : ""}
+                                      </td>
                                       <td></td>
                                       <td></td>
                                     </tbody>
                                   ))}
                                   <tbody>
                                     <td></td>
-                                     <td></td>
-                                     <td></td>
-                                     <td></td>
-                                     <td></td>
-                                     <td>{parseFloat(this.state.total_expense).toFixed(2)}</td>
-                                     <td>{parseFloat(this.state.total_revenue).toFixed(2)}</td>
-                                     <td>{(parseFloat(this.state.total_revenue).toFixed(2) - parseFloat(this.state.total_expense).toFixed(2)).toFixed(2)}</td>
-                                     <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td>
+                                      {parseFloat(
+                                        this.state.total_expense
+                                      ).toFixed(2)}
+                                    </td>
+                                    <td>
+                                      {parseFloat(
+                                        this.state.total_revenue
+                                      ).toFixed(2)}
+                                    </td>
+                                    <td>
+                                      {(
+                                        parseFloat(
+                                          this.state.total_revenue
+                                        ).toFixed(2) -
+                                        parseFloat(
+                                          this.state.total_expense
+                                        ).toFixed(2)
+                                      ).toFixed(2)}
+                                    </td>
+                                    <td></td>
                                   </tbody>
                                 </table>
                               </div>

@@ -250,7 +250,7 @@ export default class SidePanel extends Component {
                     className="fas fa-newspaper	 mr-4"
                     style={{ fontSize: "20px" }}
                   ></i> 
-            Account
+            Report
             </a>
             <div className="collapse" id="submenu4" aria-expanded="false">
               <ul className="flex-column pl-2 nav list-group">
@@ -259,9 +259,9 @@ export default class SidePanel extends Component {
                 <i class="fas fa-cart-arrow-down mr-4"
                 style={{ fontSize: "13px" }}></i>
                 {currLocation === "dayBook" ? (
-                    <b>Day Book</b>
+                    <b>Day Book Report</b>
                   ) : (
-                    "Day Book"
+                    "Day Book Report"
                   )}
                 </li>
               </Link>
@@ -270,6 +270,20 @@ export default class SidePanel extends Component {
                 <i class="fas fa-cart-plus mr-1"
                 style={{ fontSize: "10px" }}></i>
                 {currLocation === "payroll" ? <b>Profit/Loss Report</b> : "Profit/Loss Report"}
+                </li>
+              </Link>
+              <Link to="/creditReport" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                <i class="fas fa-cart-plus mr-1"
+                style={{ fontSize: "10px" }}></i>
+                {currLocation === "creditReport" ? <b>Credit Report</b> : "Credit Report"}
+                </li>
+              </Link>
+              <Link to="/bankLedger" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                <i class="fas fa-cart-plus mr-1"
+                style={{ fontSize: "10px" }}></i>
+                {currLocation === "bankLedger" ? <b>Bank Ledger</b> : "Bank Ledger"}
                 </li>
               </Link>
               </ul>

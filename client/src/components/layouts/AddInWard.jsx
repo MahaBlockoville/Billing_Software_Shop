@@ -25,7 +25,7 @@ class AddInWard extends Component {
       initial_selling_value: "",
       gst_percentage: "",
       reference_invoice_number: "",
-      doi: "",
+      doi: new Date().toISOString().split("T")[0],
       quantity: "",
       branch: "Select Branch",
       product: "",
@@ -204,7 +204,7 @@ class AddInWard extends Component {
       const imei_number_data = [];
       for(let i = e.target.value - 1; i >= 0; i--) {
         imeiNumberList.push(i);
-        if(this.state.category === "PROCUT") {
+        if(this.state.category === "Accessories") {
           imei_number_data.push(Math.floor((Math.random() * 1000000000000) + 1));
         }
       }
@@ -221,7 +221,7 @@ class AddInWard extends Component {
   onNumberChange = (i, e) => {
     const temp = this.state.imei_number;
     let val = e.target.value;
-    if(this.state.category !== 'ACCESSORIES') {
+    if(this.state.category !== 'Accessories') {
       if (val?.length > 15) {
         val = val.substring(0, 15)
         alert('Only allow 15 characters')
@@ -348,7 +348,7 @@ class AddInWard extends Component {
                                 </div>
                             </div>
                             <div className="row">
-                            {(this.state.category !== "ACCESSORIES" && this.state.category !== "PROCUT") ? (
+                            {(this.state.category !== "Accessories" && this.state.category !== "PROCUT") ? (
                                 this.state.imeiNumberList.map((data) => {
                                   return <div className="col">
                                   <label htmlFor="imei_number">
@@ -378,7 +378,7 @@ class AddInWard extends Component {
                                     className="form-control mb-3 "
                                     placeholder="Serial Number"
                                     onChange={(e) => this.onNumberChange(data, e)}
-                                    readOnly={this.state.category === "PROCUT" ? true : false}
+                                    readOnly={this.state.category === "Accessories" ? true : false}
                                     required
                                   />
                                 </div>
@@ -506,6 +506,7 @@ class AddInWard extends Component {
                                   type="date"
                                   name="doi"
                                   className="form-control mb-3 "
+                                  value={this.state.doi}
                                   placeholder="doi"
                                   onChange={this.onChange}
                                   required
