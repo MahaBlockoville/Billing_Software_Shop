@@ -141,7 +141,7 @@ export default class SidePanel extends Component {
           <li className="nav-item">
             <a className="nav-link list-group-item text-dark border-0 my-1 myList collapsed" href="#submenu2" data-toggle="collapse" data-target="#submenu2">
             <i
-                    className="fas fa-newspaper	 mr-4"
+                    className="fas fa-box-open	 mr-4"
                     style={{ fontSize: "20px" }}
                   ></i> 
             Stock
@@ -180,14 +180,6 @@ export default class SidePanel extends Component {
                   {currLocation === "viewInWards/secondReturn" ? <b>Second Return</b> : "Second Return"}
                 </li>
               </Link>
-              
-              {/* <Link to="/stockReport" style={{ textDecoration: "none" }}>
-                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
-                <i class="fa fa-product-hunt mr-4"
-                style={{ fontSize: "13px" }} aria-hidden="true"></i>
-                  {currLocation === "stockReport" ? <b> Report</b> : "Report"}
-                </li>
-              </Link> */}
               </ul>
             </div>
           </li>
@@ -199,7 +191,7 @@ export default class SidePanel extends Component {
           <li className="nav-item">
             <a className="nav-link list-group-item text-dark border-0 my-1 myList collapsed" href="#submenu3" data-toggle="collapse" data-target="#submenu3">
             <i
-                    className="fas fa-newspaper	 mr-4"
+                    className="fas fa-cash-register	 mr-4"
                     style={{ fontSize: "20px" }}
                   ></i> 
             Sale
@@ -247,45 +239,54 @@ export default class SidePanel extends Component {
           <li className="nav-item">
             <a className="nav-link list-group-item text-dark border-0 my-1 myList collapsed" href="#submenu4" data-toggle="collapse" data-target="#submenu4">
             <i
-                    className="fas fa-newspaper	 mr-4"
+                    className="fas fa-clipboard-list	 mr-4"
                     style={{ fontSize: "20px" }}
                   ></i> 
             Report
             </a>
             <div className="collapse" id="submenu4" aria-expanded="false">
               <ul className="flex-column pl-2 nav list-group">
-                <Link to="/dayBook" style={{ textDecoration: "none" }}>
+              <Link to="/dayBook" style={{ textDecoration: "none" }}>
                 <li className="list-group-item text-dark border-0 my-1 myList nav-item">
-                <i class="fas fa-cart-arrow-down mr-4"
-                style={{ fontSize: "13px" }}></i>
-                {currLocation === "dayBook" ? (
-                    <b>Day Book Report</b>
-                  ) : (
-                    "Day Book Report"
-                  )}
+                  <i className="fas fa-book mr-3" style={{ fontSize: "13px" }}></i>
+                  {currLocation === "dayBook" ? <b>Day Book Report</b> : "Day Book Report"}
                 </li>
               </Link>
-                <Link to="/payroll" style={{ textDecoration: "none" }}>
+
+              <Link to="/payroll" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
-                <i class="fas fa-cart-plus mr-1"
-                style={{ fontSize: "10px" }}></i>
-                {currLocation === "payroll" ? <b>Profit/Loss Report</b> : "Profit/Loss Report"}
+                  <i className="fas fa-chart-line mr-3" style={{ fontSize: "13px" }}></i>
+                  {currLocation === "payroll" ? <b>Profit/Loss Report</b> : "Profit/Loss Report"}
                 </li>
               </Link>
+
               <Link to="/creditReport" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
-                <i class="fas fa-cart-plus mr-1"
-                style={{ fontSize: "10px" }}></i>
-                {currLocation === "creditReport" ? <b>Credit Report</b> : "Credit Report"}
+                  <i className="fas fa-hand-holding-usd mr-3" style={{ fontSize: "13px" }}></i>
+                  {currLocation === "creditReport" ? <b>Credit Report</b> : "Credit Report"}
                 </li>
               </Link>
+
               <Link to="/bankLedger" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
-                <i class="fas fa-cart-plus mr-1"
-                style={{ fontSize: "10px" }}></i>
-                {currLocation === "bankLedger" ? <b>Bank Ledger</b> : "Bank Ledger"}
+                  <i className="fas fa-university mr-3" style={{ fontSize: "13px" }}></i>
+                  {currLocation === "bankLedger" ? <b>Bank Ledger</b> : "Bank Ledger"}
                 </li>
               </Link>
+
+              <Link to="/stockReport" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                  <i className="fas fa-boxes mr-3" style={{ fontSize: "13px" }}></i>
+                  {currLocation === "stockReport" ? <b>Stock Report</b> : "Stock Report"}
+                </li>
+              </Link>
+
+              <Link to="/saleReport" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                  <i className="fas fa-receipt mr-3" style={{ fontSize: "13px" }}></i>
+                  {currLocation === "saleReport" ? <b>Sale Report</b> : "Sale Report"}
+                </li>
+              </Link>       
               </ul>
             </div>
           </li>

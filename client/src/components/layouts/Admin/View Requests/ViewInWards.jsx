@@ -87,9 +87,10 @@ export default class ViewInWards extends Component {
       prevProps.match.params.type !==  this.props.match.params.type) {
       console.log('componentDidUpdate within')
       const type = this.props.match.params.type;
-      this.setState({type: type});
+      this.setState({ type: type }, () => {
       count = count + 1;
       this.fetchInWardList();
+      })
     }
   }
   // to filter data according to search criteria

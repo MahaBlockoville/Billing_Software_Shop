@@ -45,6 +45,94 @@ export default class StockReport extends Component {
     this.setState({ inwardList });
   };
 
+  exportToCSV = () => {
+    const rows = this.state.inwardList;
+    const csvHeaders = [
+      "Brand Name",
+      "Variant",
+      "Model",
+      "Color",
+      "IMEI/Serial Number",
+    ];
+  
+    const csvRows = rows.map(row => [
+      row.name,
+      row.variant,
+      row.model,
+      row.color,
+      row.imei_number,
+    ]);
+  
+    const csvContent = [
+      csvHeaders.join(","),
+      ...csvRows.map(row => row.join(","))
+    ].join("\n");
+  
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+  
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "StockReport.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  groupByBrand = (list) => {
+    const brandMap = {};
+  
+    list.forEach((item) => {
+      const brandName = item.product.name;
+      const modelName = item.product.model;
+      const branchName = item.branch;
+  
+      // Use brand + model + branch as the unique key
+      const key = `${brandName}_${modelName}_${branchName}`;
+  
+      if (!brandMap[key]) {
+        brandMap[key] = {
+          brand: brandName,
+          model: modelName,
+          branch: branchName,
+          quantity: 1
+        };
+      } else {
+        brandMap[key].quantity += 1;
+      }
+    });
+  
+    return Object.values(brandMap);
+  };
+  
+  exportBrandReportToCSV = () => {
+    const brandGrouped = this.groupByBrand(this.state.inwardList);
+  
+    const csvHeaders = ["Brand Name", 'Model', "Branch", "Quantity"];
+    const csvRows = brandGrouped.map(row => [
+      row.brand,
+      row.model,
+      row.branch,
+      row.quantity,
+    ]);
+  
+    const csvContent = [
+      csvHeaders.join(","),
+      ...csvRows.map(row => row.join(","))
+    ].join("\n");
+  
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+  
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", "BrandWiseStockReport.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+    
+
   render() {
     const data = {
         columns: [
@@ -111,6 +199,7 @@ export default class StockReport extends Component {
         ],
         rows: this.state.inwardList
       }
+      
     return (
       <Consumer>
         {(value) => {
@@ -140,6 +229,21 @@ export default class StockReport extends Component {
                     <div className="col " style={props}>
                       <div className="row">
                         <SearchStockReport onFilter={this.onFilter} />
+                      </div>
+                      <div className="mb-3">
+                        <button
+                          className="btn btn-primary mr-2"
+                          onClick={this.exportToCSV}
+                        >
+                          Export Imei Report
+                        </button>
+
+                        <button
+                          className="btn btn-success"
+                          onClick={this.exportBrandReportToCSV}
+                        >
+                          Export Qty Report
+                        </button>
                       </div>
 
                       {/* branch list */}

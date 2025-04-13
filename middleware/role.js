@@ -19,11 +19,12 @@ const roleMiddleware = async (req, res, next) => {
       user_query = [req.user, adminIds[0]];
     } else if (loggedInUser.role === "admin") {
       // Find branch managers under this admin
-      const branchManagerIds = await Admin.find({
-        role: "branch",
-        branches: { $in: loggedInUser.branches },
-      }).distinct("_id");
-      user_query = [req.user, ...branchManagerIds];
+      const branchManagerIds = loggedInUser.branches;
+      // Assuming branchManagerIds is the array of user objects (like the one you posted)
+      const branchManagerIdsOnly = branchManagerIds.map(user => user._id.toString()); // Convert ObjectId to string if needed
+      // Now merge with req.user
+      user_query = [req.user.toString(), ...branchManagerIdsOnly];
+      console.log('Admin and branchId', user_query);
     } else {
       return res.status(403).json({ msg: "Unauthorized role" });
     }

@@ -55,6 +55,7 @@ import ViewSaleHistory from "./components/layouts/Admin/View Requests/ViewSaleHi
 import AddSaleProcut from "./components/layouts/AddSaleProcut";
 import CreditReport from "./components/layouts/Admin/Reports/CreditReport";
 import BankLedger from "./components/layouts/Admin/Reports/BankLedger";
+import SaleReport from "./components/layouts/Admin/SaleReport";
 
 export default class App extends Component {
   render() {
@@ -117,7 +118,7 @@ export default class App extends Component {
               <Route exact path="/viewStockTransfer" component={ViewStockTransfer} />
 
               <Route exact path="/stockReport" component={StockReport} />
-
+              <Route exact path="/saleReport" component={SaleReport} />          
               
               <Route exact path="/viewProduct" component={ViewProduct} />
               <Route exact path="/addProduct" component={AddProduct} />

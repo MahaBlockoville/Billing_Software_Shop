@@ -87,7 +87,7 @@ export default class SearchSale extends Component {
           <h3>Sales Bill With GST</h3>
         }
         {
-          this.props.type === 'wost' && 
+          this.props.type === 'wogst' && 
           <h3>Sales Bill Wihout GST</h3>
         }
         {
