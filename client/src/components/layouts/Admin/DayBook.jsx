@@ -120,33 +120,56 @@ export default class DayBook extends Component {
                                   <th></th>
                                   <th></th>
                                 </thead>
-                                {this.state.itemList.map((data, index) => (
-                                  <tbody>
-                                    <td>
-                                      {
-                                        data.product_list[0] && data.product_list[0].selectionOption
-                                        ? data.product_list[0].selectionOption.label
-                                        : data.inward.product.name + " " + data.inward.product.model + "" + data.inward.product.color
-                                      }
-                                    </td>
-                                    <td>{data.branch}</td>
-                                    <td>
-                                      {data.product_list[0].imei_number
-                                        ? data.product_list[0].imei_number
-                                        : data.inward.product.imei_number}
-                                    </td>
-                                    <td>
-                                      {data.product_list[0]
-                                        ? data.product_list[0].category
-                                        : data.inward.product.category.name}
-                                    </td>
-                                    <td>{data.selling_value}</td>
-                                    <td>{data.type}</td>
-                                    <td>{data.doi ? data.doi : data.dos}</td>
-                                    <td></td>
-                                    <td></td>
-                                  </tbody>
-                                ))}
+                                {this.state.itemList.map((data, index) => {
+                                  const isInward = data.status === "inward"; // distinguish inward vs sale
+
+                                  // for inward items
+                                  const product = isInward ? data.product : data.product_list?.[0];
+
+                                  // brand/model/color
+                                  const brandDetails = isInward
+                                    ? `${data.product?.name || ""} ${data.product?.model || ""} ${data.product?.color || ""}`
+                                    : product?.selectionOption?.label || "";
+
+                                  // imei
+                                  const imei = isInward
+                                    ? data.imei_number
+                                    : product?.imei_number || "";
+
+                                  // category
+                                  const category = isInward
+                                    ? data.product?.category?.name || ""
+                                    : product?.category || "";
+
+                                  // branch
+                                  const branch = isInward
+                                    ? data.branch
+                                    : product?.branch || data.branch || "";
+
+                                  // selling value
+                                  const amount = isInward
+                                    ? data.selling_value
+                                    : product?.selling_value || "";
+
+                                  // date
+                                  const date = data.doi || data.dos;
+
+                                  return (
+                                    <tbody key={index}>
+                                      <tr>
+                                        <td>{brandDetails}</td>
+                                        <td>{branch}</td>
+                                        <td>{imei}</td>
+                                        <td>{category}</td>
+                                        <td>{amount}</td>
+                                        <td>{data.type}</td>
+                                        <td>{date}</td>
+                                        <td></td>
+                                        <td></td>
+                                      </tr>
+                                    </tbody>
+                                  );
+                                })}
                               </table>
                             </div>
                           </div>

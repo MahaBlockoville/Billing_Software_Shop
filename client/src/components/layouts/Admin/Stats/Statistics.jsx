@@ -57,12 +57,14 @@ export default class Statistics extends Component {
   calTotalExpenses = () => {
     let totalExpenses = 0;
     console.log("emp sal list: ", this.state.salesList);
-    this.state.salesList.forEach((emp) => {
-      if(emp.selling_value) {
-        totalExpenses += parseInt(emp.selling_value);
-      }
+    this.state.salesList.forEach((sale) => {
+      sale.product_list.forEach((product) => {
+        if (product.selling_value) {
+          totalExpenses += parseFloat(product.selling_value); // or parseInt if you only want integers
+        }
+      });
     });
-
+    
     this.setState({ totalExpenses });
     let inwardExpenses = 0;
     this.state.inwardList.forEach((emp) => {

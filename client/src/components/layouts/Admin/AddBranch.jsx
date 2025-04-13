@@ -17,7 +17,7 @@ class AddBranch extends Component {
       address: "",
       phoneNo: "",
       gst_number: "",
-      dop: "",
+      dop:  new Date().toISOString().split("T")[0],
       disabled: false,
       password: "",
       passwordCheck: "",
@@ -252,6 +252,7 @@ class AddBranch extends Component {
                                 <input
                                   type="date"
                                   name="dop"
+                                  value={this.state.dop}
                                   className="form-control mb-3 "
                                   placeholder="dop"
                                   onChange={this.onChange}

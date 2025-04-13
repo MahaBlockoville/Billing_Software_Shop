@@ -74,6 +74,8 @@ export default class SaleCard extends Component {
       payment_type: item.payment_type,
       selling_value: item.product_list[0]?.discount ? item.product_list[0]?.selling_value - item.product_list[0]?.discount : item.product_list[0]?.selling_value,
       dos: this.onGetDate(item.dos),
+      remark: item.payment_type === 'Other' ? 'Cash-' + item.finance_name + ' Card-' + item.order_no + ' Gpay/QR-' + item.tenure
+      : ''
     }));
   
     console.log('Parsed Data:', data);
@@ -92,6 +94,7 @@ export default class SaleCard extends Component {
       'Payment Type',
       'Selling Value',
       'Date',
+      'Remark'
     ];
     rows.push(headers);
   
@@ -112,6 +115,7 @@ export default class SaleCard extends Component {
         item.payment_type,
         item.selling_value,
         item.dos,
+        item.remark
       ];
   
       rows.push(row);

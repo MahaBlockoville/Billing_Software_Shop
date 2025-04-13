@@ -25,42 +25,47 @@ export default class PieChart extends Component {
   componentDidMount = async () => {
     const stock=  ['firstPurchase', 'secondPurchase'];
     axios.get(process.env.REACT_APP_API_URL +"/api/admin/getInWardList?stock=" + stock).then((inwardList) => {
+      console.log("Pie chart Inward list", inwardList);
       this.setState({ inwardList: inwardList.data }, () => {
-        this.onFilterGender();
-      });
+        this.onFilterBranch();
+      });      
     });
   };
 
-  onFilterGender = () => {
-    //   no of emp per team
-    let teamDict = {};
-
-    this.state.inwardList.forEach((emp) => {
-      if (!teamDict[emp.product.category.name]) {
-        teamDict[emp.product.category.name] = 1;
+  onFilterBranch = () => {
+    const branchDict = {};
+  
+    this.state.inwardList.forEach((item) => {
+      const branch = item.branch;
+      if (!branchDict[branch]) {
+        branchDict[branch] = 1;
       } else {
-        teamDict[emp.product.category.name]++;
+        branchDict[branch]++;
       }
     });
-
-    console.log("taem dict: ", teamDict);
-
-    let datasets = this.state.datasets;
-    let labels = [];
-    let data = [];
-
-    for (const property in teamDict) {
-      labels.push(property);
-      data.push(teamDict[property]);
+  
+    console.log("Branch grouped data: ", branchDict);
+  
+    const labels = [];
+    const data = [];
+  
+    for (const branch in branchDict) {
+      labels.push(branch);
+      data.push(branchDict[branch]);
     }
-
-    console.log(data);
-
-    datasets[0].data = data;
-
-    this.setState({ datasets, labels });
+  
+    const datasets = [
+      {
+        label: "InWard",
+        backgroundColor: ["#cbb4ca", "#A8DCD9", "#FAD4D4", "#9AE3D3", "#E2C2B3"],
+        borderColor: "white",
+        data: data,
+      },
+    ];
+  
+    this.setState({ labels, datasets });
   };
-
+  
   render() {
     return (
       <div
@@ -72,7 +77,7 @@ export default class PieChart extends Component {
           options={{
             title: {
               display: true,
-              text: "Inward product ratio",
+              text: "Inward Product Count by Branch",
               fontSize: 20,
               position: "bottom",
             },

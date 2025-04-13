@@ -24,7 +24,7 @@ class AddSales extends Component {
       email: "",
       selling_value: "",
       tenure: "",
-      dos: "",
+      dos: new Date().toISOString().split("T")[0],
       gst_number: "",
       gst_percentage: "",
       branch: "",
@@ -494,6 +494,7 @@ class AddSales extends Component {
                                 <input
                                   type="date"
                                   name="dos"
+                                  value={this.state.dos}
                                   className="form-control mb-3 "
                                   placeholder="dos"
                                   onChange={this.onChange}
@@ -690,7 +691,7 @@ class AddSales extends Component {
                               {this.state.payment_type === "Other" && (
                                 <>
                                   <div className="col">
-                                    <label></label>
+                                    <label>Cash</label>
                                     <input
                                       type="text"
                                       name="finance_name"
@@ -700,7 +701,7 @@ class AddSales extends Component {
                                     />
                                   </div>
                                   <div className="col">
-                                  <label></label>
+                                  <label>Card</label>
                                     <input
                                       type="text"
                                       name="order_no"
@@ -710,7 +711,7 @@ class AddSales extends Component {
                                     />
                                   </div>
                                   <div className="col">
-                                    <label htmlFor="doj">Initial Amount</label>
+                                    <label htmlFor="doj">Gpay/QR</label>
                                     <input
                                       type="number"
                                       name="tenure"

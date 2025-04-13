@@ -24,7 +24,7 @@ class AddInWard extends Component {
       initial_selling_value: "",
       gst_percentage: "",
       reference_invoice_number: "",
-      doi: "",
+      doi:  new Date().toISOString().split("T")[0],
       quantity: "",
       branch: "Select Branch",
       product: "",
@@ -505,6 +505,7 @@ class AddInWard extends Component {
                                 <input
                                   type="date"
                                   name="doi"
+                                  value={this.state.doi}
                                   className="form-control mb-3 "
                                   placeholder="doi"
                                   onChange={this.onChange}

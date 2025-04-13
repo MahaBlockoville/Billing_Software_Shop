@@ -105,8 +105,9 @@ export default class ViewSales extends Component {
       this.props.match.params !== undefined &&
       prevProps.match.params.type !==  this.props.match.params.type) {
       const type = this.props.match.params.type;
-      this.setState({type: type});
-      this.fetchSalesList();
+      this.setState({ type: type }, () => {
+        this.fetchSalesList();
+      });
     }
   }
 

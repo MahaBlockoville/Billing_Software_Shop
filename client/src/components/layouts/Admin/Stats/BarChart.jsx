@@ -30,34 +30,36 @@ export default class BarChart extends Component {
   };
 
   onPopulateBarChart = () => {
-    //   no of emp per team
     let teamDict = {};
-
-    this.state.saleList.forEach((emp) => {
-      if (!teamDict[emp.branch]) {
-        teamDict[emp.branch] = 1;
-      } else {
-        teamDict[emp.branch]++;
-      }
+  
+    this.state.saleList.forEach((sale) => {
+      sale.product_list.forEach((product) => {
+        const branch = product.branch;
+        if (branch) {
+          if (!teamDict[branch]) {
+            teamDict[branch] = 1;
+          } else {
+            teamDict[branch]++;
+          }
+        }
+      });
     });
-
-    console.log("taem dict: ", teamDict);
-
+  
+    console.log("Team-wise sale count:", teamDict);
+  
     let datasets = this.state.datasets;
     let labels = [];
     let data = [];
-
+  
     for (const property in teamDict) {
       labels.push(property);
       data.push(teamDict[property]);
     }
-
-    console.log(data);
-
+  
     datasets[0].data = data;
-
+  
     this.setState({ datasets, labels });
-  };
+  };  
 
   render() {
     return (

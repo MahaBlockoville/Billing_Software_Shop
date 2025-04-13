@@ -13,7 +13,7 @@ export default class BarChart2 extends Component {
       accessoryCount: 0,
       saleList: [],
 
-      labels: ["Smart Phone", "Featured Phone", "Accessories"],
+      labels: [],
       datasets: [
         {
           label: "Request count",
@@ -36,37 +36,32 @@ export default class BarChart2 extends Component {
   };
 
   onPopulateBarChart = () => {
-    //   no of emp per team
-    let teamDict = {};
-
-    this.state.saleList.forEach((emp) => {
-      if(emp.inward) {
-        if (!teamDict[emp.inward.product.category.name]) {
-          teamDict[emp.inward.product.category.name] = 1;
+    let categoryDict = {};
+  
+    this.state.saleList.forEach((sale) => {
+      sale.product_list.forEach((product) => {
+        const category = product.category || "Unknown";
+  
+        if (!categoryDict[category]) {
+          categoryDict[category] = 1;
         } else {
-          teamDict[emp.inward.product.category.name]++;
+          categoryDict[category]++;
         }
-      }
+      });
     });
-
-    console.log("taem dict: ", teamDict);
-
-    let datasets = this.state.datasets;
-    let labels = [];
-    let data = [];
-
-    for (const property in teamDict) {
-      labels.push(property);
-      data.push(teamDict[property]);
-    }
-
-    console.log(data);
-
-    datasets[0].data = data;
-
-    this.setState({ datasets, labels });
+  
+    console.log("Category-wise sale count:", categoryDict);
+  
+    const updatedDatasets = [...this.state.datasets];
+    updatedDatasets[0].data = Object.values(categoryDict);
+    const updatedLabels = Object.keys(categoryDict);
+  
+    this.setState({
+      datasets: updatedDatasets,
+      labels: updatedLabels,
+    });
   };
-
+  
   render() {
     return (
       <div
