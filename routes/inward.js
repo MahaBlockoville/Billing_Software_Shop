@@ -5,6 +5,7 @@ const Product = require("../models/product.model");
 const InWard = require("../models/inward.model");
 const roleMiddleware = require("../middleware/role");
 const Admin = require("../models/admin.model");
+const { Types } = require('mongoose');
 
 // @desc: search searchInward component
 router.post("/searchInward", auth, roleMiddleware, async (req, res) => {
@@ -28,10 +29,11 @@ router.post("/searchInward", auth, roleMiddleware, async (req, res) => {
       filter.$and.push({branch: branch});
     }
   
+    
     if (Array.isArray(req.userQuery)) {
-    filter.$and.push({userid :{ $in: req.userQuery }});
+      filter.$and.push({ userid: { $in: req.userQuery.map(id => Types.ObjectId(id)) } });
     }else {
-    filter.$and.push({userid:req.userQuery});
+    filter.$and.push({userid:Types.ObjectId(req.userQuery)});
     }
 
     if(name !== "") {
@@ -188,34 +190,38 @@ router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
           };
         
         if (Array.isArray(req.userQuery)) {
-            filter.userid =  { $in: req.userQuery };
-        }else {
-            filter.userid = req.userQuery;
-        }
-      const inward_list_data = await InWard.aggregate([
-        {
-          $match: filter
-        },
-        {
-          $group: {
-            _id: {
-              model: '$product.model',
-              name: '$product.name' // Assuming name is part of the product object
-            },
-            count: { $sum: 1 },
-            imei_number_list: { $push: '$imei_number' }
+          filter.userid = { $in: req.userQuery.map(id => Types.ObjectId(id)) };
+        } else {
+          filter.userid = Types.ObjectId(req.userQuery);
+        }          
+        const inward_list_data = await InWard.aggregate([
+          {
+            $match: filter
+          },
+          {
+            $group: {
+              _id: {
+                model: '$product.model',
+                name: '$product.name'
+              },
+              count: { $sum: 1 },
+              imei_number_list: { $push: '$imei_number' }
+            }
+          },
+          {
+            $project: {
+              _id: 0,
+              name: '$_id.name',
+              model: '$_id.model',
+              count: 1,
+              imei_number_list: 1
+            }
+          },
+          {
+            $sort: { name: 1 } // 1 for ascending alphabetical order
           }
-        },
-        {
-          $project: {
-            _id: 0,
-            name: '$_id.name', // Use the dynamic name from the grouped document
-            model: '$_id.model',
-            count: 1,
-            imei_number_list: 1
-          }
-        }
-      ]);
+        ]);
+        
       console.log('================================', inward_list_data)
       res.json(inward_list_data);
     } catch (err) {

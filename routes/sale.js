@@ -277,44 +277,58 @@ router.get("/getSalesLedgerList", auth, roleMiddleware, async (req, res) => {
 
 
 // @desc: get list of all sales
-router.get("/getSalesListWithPagination", auth, roleMiddleware, async (req, res) => {
-  const query = {}
-  if (Array.isArray(req.userQuery)) {
-    query.userid =  { $in: req.userQuery };
-    }else {
-    query.userid = req.userQuery;
-    }
-  if(req.query.type) {
-    if(req.query.type === 'wgst') {
-      query.type = 'wgst'
-    }
-    if(req.query.type === 'wogst') {
-      query.type = 'wogst'
-    }
-    if(req.query.type === 'return') {
-      query.type = {$in: ['wgstReturn', 'wogstReturn']}
-    }
-  }
-  if(req.query.branch) {
-    query.branch = req.query.branch;
-  }
-  console.log(query);
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 10;
-  const skip = (page - 1) * limit;
+router.get(
+  "/getSalesListWithPagination",
+  auth,
+  roleMiddleware,
+  async (req, res) => {
+    const { Types } = require("mongoose");
+    const query = {};
 
-  const salesList = await Sale.find(query)
-    .sort({_id: -1}) 
-    .skip(skip)
-    .limit(limit);
-  const totalItems = await Sale.countDocuments(query);
-  res.send({
-  totalItems,
-  totalPages: Math.ceil(totalItems / limit),
-  currentPage: page,
-  data: salesList
-  });
-});
+    // Handle userQuery
+    if (Array.isArray(req.userQuery)) {
+      query.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
+    } else if (req.userQuery) {
+      query.userid = Types.ObjectId(req.userQuery);
+    }
+    // Handle type filters
+    if (req.query.type) {
+      if (req.query.type === "wgst") {
+        query.type = "wgst";
+      } else if (req.query.type === "wogst") {
+        query.type = "wogst";
+      } else if (req.query.type === "return") {
+        query.type = { $in: ["wgstReturn", "wogstReturn"] };
+      }
+    }
+    // Handle branch filter
+    if (req.query.branch) {
+      query.branch = req.query.branch;
+    }
+
+    // Pagination setup
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+
+    // Execute query
+    const salesList = await Sale.find(query)
+      .sort({ _id: -1 })
+      .skip(skip)
+      .limit(limit);
+
+    console.log("Query used:", query);
+    console.log("salesList used:", salesList);
+
+    const totalItems = await Sale.countDocuments(query);
+    res.send({
+      totalItems,
+      totalPages: Math.ceil(totalItems / limit),
+      currentPage: page,
+      data: salesList,
+    });
+  }
+);
 
 
 
@@ -336,6 +350,9 @@ router.get("/getSalesList", auth, roleMiddleware, async (req, res) => {
     if(req.query.type === 'return') {
       query.type = {$in: ['wgstReturn', 'wogstReturn']}
     }
+  }
+  if(req.query.stock) {
+    query.type = {$in: req.query.stock.split(",")};
   }
   if(req.query.branch) {
     query.branch = req.query.branch;
@@ -491,6 +508,35 @@ router.get("/getSalesCreditReport", auth, roleMiddleware, async (req, res) => {
   currentPage: page,
   data: salesList
   });
+});
+
+router.post("/addLedgerEntry", auth, async (req, res) => {
+  try {
+    const { label, branch, dol, credit_amount, debit_amount } = req.body;
+    console.log("createLedger", req.body);
+    const createLedger = new Ledger(
+      {
+        userid: req.user,
+        dol: dol,
+        label: label,
+        branch: branch,
+        payment_type: 'Cash',
+        is_settled: true,
+        credit_amount: credit_amount,
+        debit_amount: debit_amount,
+      },
+    );
+    createLedger.save();
+    console.log("createLedger", createLedger);
+    if (!createLedger) {
+      return res.status(404).json({ success: false, message: "Ledger not found" });
+    }
+
+    res.status(200).json({ success: true, message: "Ledger settled successfully", data: createLedger });
+  } catch (error) {
+    console.error("Error in updateLedger:", error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
 });
 
 router.post("/addLedgerEntry", auth, async (req, res) => {

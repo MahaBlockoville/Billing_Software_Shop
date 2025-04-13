@@ -45,6 +45,7 @@ class EditBranch extends Component {
     const branchUser = await axios.get(process.env.REACT_APP_API_URL +`/api/branch/getBranchUser/${branchData.data.name}`);
     this.setState({
       ...branchData.data,
+      email: branchUser.data.email,
       prev_name: branchData.data.name,
       branch_user_id: branchUser.data ? branchUser.data._id : '',
     });
