@@ -40,6 +40,7 @@ router.post("/addSale", auth, async (req, res) => {
       const savedSaleItem = await newSaleItem.save();
       productList.map(async (data, i) => {
         const ledger = new Ledger({
+           saleid: savedSaleItem._id,
            dol: dos,
            label: data.selectionOption.label,
            branch: data.branch,
@@ -211,6 +212,7 @@ router.delete("/deleteSale/:id", async (req, res) => {
           await InWard.findOneAndUpdate({_id: data._id}, {is_sale: false});
         })
       })
+      await Ledger.findByIdAndDelete({saleid: req.params.id});
       const deleteSale = await Sale.findByIdAndDelete(req.params.id);
       res.json(deleteSale);
     }else {
@@ -251,28 +253,54 @@ router.get("/returnSale/:id/:type", async (req, res) => {
 
 // @desc: get list of all sales
 router.get("/getSalesLedgerList", auth, roleMiddleware, async (req, res) => {
-  const query = {}
-  if (Array.isArray(req.userQuery)) {
-  query.userid =  { $in: req.userQuery };
-  }else {
-  query.userid = req.userQuery;
-  }
-  console.log(query);
-  const page = parseInt(req.query.page) || 1;
-  const limit = parseInt(req.query.limit) || 10;
-  const skip = (page - 1) * limit;
+  try {
+    const { Types } = require("mongoose");
+    const matchStage = {};
+    if (Array.isArray(req.userQuery)) {
+      matchStage.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
+    } else if (req.userQuery) {
+      matchStage.userid = Types.ObjectId(req.userQuery);
+    }
+    console.log('matchStage', matchStage);
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 100;
+    const skip = (page - 1) * limit;
 
-  const salesList = await Ledger.find(query)
-    .sort({_id: -1}) 
-    .skip(skip)
-    .limit(limit);
-  const totalItems = await Ledger.countDocuments(query);
-  res.send({
-  totalItems,
-  totalPages: Math.ceil(totalItems / limit),
-  currentPage: page,
-  data: salesList
-  });
+    const groupedResult = await Ledger.aggregate([
+      { $match: matchStage },
+      { $sort: { created_at: -1 } },
+      {
+        $group: {
+          _id: "$saleid",
+          latestEntry: { $first: "$$ROOT" }
+        }
+      },
+      { $replaceRoot: { newRoot: "$latestEntry" } },
+      { $sort: { created_at: -1 } },
+      { $skip: skip },
+      { $limit: limit }
+    ]);
+    console.log('groupedResult', groupedResult);
+
+    const totalCountAgg = await Ledger.aggregate([
+      { $match: matchStage },
+      { $group: { _id: "$saleid" } },
+      { $count: "total" }
+    ]);
+    
+    const totalItems = totalCountAgg[0]?.total || 0;
+
+    res.send({
+      totalItems,
+      totalPages: Math.ceil(totalItems / limit),
+      currentPage: page,
+      data: groupedResult
+    });
+
+  } catch (err) {
+    console.error("Error:", err);
+    res.status(500).send({ error: "Server error" });
+  }
 });
 
 
@@ -545,26 +573,27 @@ router.post("/updateLedger", async (req, res) => {
   try {
     const { ledgerId, amount, date } = req.body;
     console.log("updatedLedger", req.body);
-    if (!ledgerId || !amount || !date) {
+    if ( !amount || !date) {
       return res.status(400).json({ success: false, message: "Missing required fields" });
     }
     const ledger = await Ledger.findOne({ _id: ledgerId });
     ledger.is_settled = true;
     ledger.save();
     console.log("updatedLedger", ledger);
-    console.log("updatedLedger", ((ledger.debit_amount - amount) == 0));
+    console.log("updatedLedger", ((ledger.credit_amount - amount) == 0));
 
     const updatedLedger = new Ledger(
       {
         ledgerid: ledger.ledgerid,
+        saleid: ledger.saleid,
         userid: ledger.userid,
         dol: date,
         label: ledger.label,
         branch: ledger.branch,
         payment_type: ledger.payment_type,
-        is_settled: ((ledger.debit_amount - amount)  == 0),
-        credit_amount: amount,
-        debit_amount: ledger.debit_amount - amount,
+        is_settled: ((ledger.credit_amount - amount)  == 0),
+        credit_amount: ledger.credit_amount - amount,
+        debit_amount: amount,
       },
     );
     updatedLedger.save();
@@ -580,5 +609,27 @@ router.post("/updateLedger", async (req, res) => {
   }
 });
 
+router.delete("/deleteLedger/:id", auth, async (req, res) => {
+  try {
+    await Ledger.findByIdAndDelete(req.params.id);
+    res.status(200).json({ success: true, message: "Ledger deleted successfully" });
+  } catch (err) {
+    console.error("Delete error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
+
+router.get("/getLedgerBySaleId/:saleId", auth, async (req, res) => {
+  try {
+    const saleId = req.params.saleId;
+
+    const ledgers = await Ledger.find({ saleid: saleId }).sort({ dol: -1 });
+
+    res.status(200).json({ success: true, data: ledgers });
+  } catch (err) {
+    console.error("Error fetching ledger by sale ID:", err);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+});
 
 module.exports = router;

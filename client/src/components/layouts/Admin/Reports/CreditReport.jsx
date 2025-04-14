@@ -89,6 +89,7 @@ export default class CreditReport extends Component {
                                     <th></th>
                                     <th>Date</th>
                                     <th>Details </th>
+                                    <th>Customer</th>
                                     <th>Branch</th>
                                     <th>Category</th>
                                     <th>Amount</th>
@@ -139,6 +140,7 @@ export default class CreditReport extends Component {
                                           <td></td>
                                           <td>{date}</td>
                                           <td>{brandDetails}</td>
+                                          <td>{data.name + '-'+ data.phone}</td>
                                           <td>{branch}</td>
                                           <td>{category}</td>
                                           <td>{sellingValue}</td>

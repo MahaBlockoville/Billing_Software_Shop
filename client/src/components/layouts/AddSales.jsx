@@ -54,7 +54,7 @@ class AddSales extends Component {
           selling_value: "",
           gst_percentage: "",
           gst_number: "",
-          discount: "",
+          discount: 0,
         },
       ],
       // error
@@ -338,7 +338,7 @@ class AddSales extends Component {
         selling_value: "",
         gst_percentage: "",
         gst_number: "",
-        discount: ""
+        discount: 0
       },
     ];
     this.setState({
