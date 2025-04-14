@@ -1,5 +1,6 @@
 const router = require("express").Router();
 let auth = require("../middleware/auth");
+const roleMiddleware = require("../middleware/role");
 let Admin = require("../models/admin.model");
 const Category = require("../models/category.model");
 
@@ -55,25 +56,15 @@ router.post("/addCategory", auth, async (req, res) => {
   
   
   // @desc: get list of all category
-  router.get("/getCategoryList", auth, async (req, res) => {
-    const loggedInUser = await Admin.findById(req.user).populate("branches");
-    if (!loggedInUser) {
-      return res.status(404).json({ msg: "User not found" });
-    }
+  router.get("/getCategoryList", auth, roleMiddleware, async (req, res) => {
     let categoryList;
-    if (loggedInUser.role === "branch") {
-      categoryList = await Category.find({ userid: req.user });
-    } else if (loggedInUser.role === "admin") {
-      const branchManagerIds = await Admin.find({
-        role: "branch",
-        branches: { $in: loggedInUser.branches },
-      }).distinct("_id");
-      categoryList = await Category.find({
-        userid: { $in: [req.user, ...branchManagerIds] },
-      });
-    } else {
-      return res.status(403).json({ msg: "Unauthorized role" });
-    }
+      if (Array.isArray(req.userQuery)) {
+        categoryList = await Category.find({
+          userid: { $in: req.userQuery },
+        });
+      } else{
+        categoryList = await Category.find({ userid: req.userQuery });
+      }
     res.json(categoryList);
   });
 

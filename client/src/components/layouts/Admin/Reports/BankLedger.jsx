@@ -9,6 +9,7 @@ import "../../../../assets/payroll/payroll.css";
 import { Consumer } from "../../../../context";
 import api from "../../../../api";
 import noEmp from "../../../../assets/images/noEmp.png";
+import "./ledger.css";
 
 export const history = createHashHistory();
 
@@ -27,6 +28,7 @@ export default class BankLedger extends Component {
     settleAmount: "",
     settleDate: "",
     addLedgerModal: false,
+    showViewModal: false,
     branchList: [],
     newLedger: {
       branch: "Select Branch",
@@ -113,6 +115,29 @@ export default class BankLedger extends Component {
     }));
   };
 
+  openEditLedgerModal = (ledger) => {
+    this.setState({
+      addLedgerModal: true,
+      editMode: true,
+      editingLedgerId: ledger._id,
+      newLedger: {
+        branch: ledger.branch,
+        label: ledger.label,
+        amount: ledger.credit_amount || ledger.debit_amount,
+        date: ledger.dol,
+        type: ledger.credit_amount > 0 ? "credit" : "debit",
+      },
+    });
+  };
+
+  handleViewLedger = async (ledger) => {
+    const saleId = ledger.saleid;
+    const res = await api.get(`${process.env.REACT_APP_API_URL}/api/sale/getLedgerBySaleId/${saleId}`);
+    console.log("Ledger Data:", res.data.data);  // Check if the response contains the expected data
+    this.setState({ viewLedgerData: res.data.data, showViewModal: true });
+  };
+  
+
   handleAddLedgerSubmit = async () => {
     const { newLedger } = this.state;
     const payload = {
@@ -124,13 +149,31 @@ export default class BankLedger extends Component {
     };
 
     try {
-      await api.post(`${process.env.REACT_APP_API_URL}/api/sale/addLedgerEntry`, payload);
+      if (this.state.editMode) {
+        await api.post(`${process.env.REACT_APP_API_URL}/api/sale/updateLedger`, {
+          ledgerId: this.state.editingLedgerId,
+          ...payload
+        });
+      } else {
+        await api.post(`${process.env.REACT_APP_API_URL}/api/sale/addLedgerEntry`, payload);
+      }
+      
       const itemList = await api.get(`${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`);
       this.setState({ itemList: itemList.data.data, addLedgerModal: false });
     } catch (err) {
       console.error("Error adding ledger entry:", err);
     }
   };
+
+  handleDeleteLedger = async (ledgerId) => {
+    if (window.confirm("Are you sure you want to delete this ledger entry?")) {
+      await api.delete(`${process.env.REACT_APP_API_URL}/api/sale/deleteLedger/${ledgerId}`);
+      const itemList = await api.get(`${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`);
+      this.setState({ itemList: itemList.data.data });
+    }
+  };
+
+  
 
   renderLedgerTable() {
     const { itemList } = this.state;
@@ -145,6 +188,9 @@ export default class BankLedger extends Component {
             <th>Branch</th>
             <th>Credit</th>
             <th>Debit</th>
+            <th></th>
+            <th></th>
+            <th></th>
             <th></th>
           </tr>
         </thead>
@@ -167,6 +213,23 @@ export default class BankLedger extends Component {
                   </span>
                 )}
               </td>
+              <td>
+                <button className="btn btn-info btn-sm" onClick={() => this.handleViewLedger(data)}>View</button>
+              </td>
+              <td>  
+  {  
+    (!data.saleid || data.saleid === '') && (  
+      <button className="btn btn-warning btn-sm" onClick={() => this.openEditLedgerModal(data)}>Edit</button>  
+    )  
+  }  
+</td>  
+<td>  
+  {  
+    (!data.saleid || data.saleid === '') && (  
+      <button className="btn btn-danger btn-sm" onClick={() => this.handleDeleteLedger(data._id)}>Delete</button>  
+    )  
+  }  
+</td>
             </tr>
           ))}
         </tbody>
@@ -218,6 +281,74 @@ export default class BankLedger extends Component {
       </div>
     );
   }
+
+  // Render View Modal
+renderViewModal = () => {
+  const { viewLedgerData, showViewModal } = this.state;
+  console.log('renderViewModal', showViewModal);
+
+  //if (!showViewModal) return null; // Don't show the modal if showViewModal is false
+
+  return (
+    <div className="modal fade show d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>  
+    <div className="modal-dialog" style={{ maxWidth: '90%', margin: '1.75rem auto' }}>  
+        <div className="modal-content" style={{ height: '80%' }}>  
+            <div className="modal-header">  
+                <h5 className="modal-title">Ledger Details</h5>  
+                <button type="button" className="close" onClick={this.closeViewModal}>  
+                    <span>&times;</span>  
+                </button>  
+            </div>  
+            <div className="modal-body">  
+                {viewLedgerData && viewLedgerData.length > 0 ? (  
+                    <div className="table-container" style={{ maxHeight: '70%' }}>  
+                        <table className="table table-bordered">  
+                            <thead>  
+                                <tr>  
+                                    <th>Sale ID</th>  
+                                    <th>Label</th>  
+                                    <th>Branch</th>  
+                                    <th>Payment Type</th>  
+                                    <th>Credit Amount</th>  
+                                    <th>Debit Amount</th>  
+                                    <th>Date of Ledger</th>  
+                                    <th>Created At</th>  
+                                    <th>Is Settled</th>  
+                                </tr>  
+                            </thead>  
+                            <tbody>  
+                                {viewLedgerData.map((ledger, index) => (  
+                                    <tr key={index}>  
+                                        <td>{ledger.saleid}</td>  
+                                        <td>{ledger.label}</td>  
+                                        <td>{ledger.branch}</td>  
+                                        <td>{ledger.payment_type}</td>  
+                                        <td>{ledger.credit_amount}</td>  
+                                        <td>{ledger.debit_amount}</td>  
+                                        <td>{ledger.dol}</td>  
+                                        <td>{new Date(ledger.created_at).toLocaleString()}</td>  
+                                        <td>{ledger.is_settled ? 'Yes' : 'No'}</td>  
+                                    </tr>  
+                                ))}  
+                            </tbody>  
+                        </table>  
+                    </div>  
+                ) : (  
+                    <p>No ledger data available.</p>  
+                )}  
+            </div>  
+        </div>  
+    </div>  
+</div>    
+  );
+};
+
+// Close View Modal function
+closeViewModal = () => {
+  this.setState({ showViewModal: false });
+};
+
+  
 
   renderAddLedgerModal() {
     const { newLedger, branchList } = this.state;
@@ -295,7 +426,7 @@ export default class BankLedger extends Component {
   }
 
   render() {
-    const { showSettleModal, addLedgerModal, itemList, loading } = this.state;
+    const { showSettleModal, addLedgerModal, itemList, loading , showViewModal} = this.state;
 
     return (
       <Consumer>
@@ -336,6 +467,8 @@ export default class BankLedger extends Component {
                   </div>
                   {showSettleModal && this.renderSettleModal()}
                   {addLedgerModal && this.renderAddLedgerModal()}
+                  {showViewModal && this.renderViewModal()}
+
                 </div>
               )}
             </Spring>

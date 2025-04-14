@@ -7,6 +7,7 @@ import noEmp from "../../../assets/images/noEmp.png";
 import SearchStockReport from "./SearchStockReport";
 import { MDBDataTable } from "mdbreact";
 import api from "../../../api";
+import SearchSaleReport from "./SearchSaleReport";
 
 export default class SaleReport extends Component {
   constructor() {
@@ -260,7 +261,7 @@ export default class SaleReport extends Component {
                     {/* right part */}
                     <div className="col " style={props}>
                       <div className="row">
-                        <SearchStockReport onFilter={this.onFilter} />
+                        <SearchSaleReport onFilter={this.onFilter} />
                       </div>
                       <div className="mb-3">
                         <button

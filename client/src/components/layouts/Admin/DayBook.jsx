@@ -104,7 +104,7 @@ export default class DayBook extends Component {
                                       ? data.product_list[0]?.category
                                       : data.product?.category?.name;
                       
-                                    const amount = isSale ? data.product_list[0]?.selling_value : data.selling_value;
+                                    const amount = isSale ? (data.product_list[0]?.selling_value - data.product_list[0]?.discount) : data.selling_value;
                       
                                     const branch = isSale ? data.product_list[0]?.branch : data.branch;
                       
