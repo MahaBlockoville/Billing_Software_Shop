@@ -30,6 +30,7 @@ const roleMiddleware = async (req, res, next) => {
     }
 
     // Store the query in the request for later use
+    req.userName = loggedInUser.name;
     req.userRole = loggedInUser.role;
     req.userQuery = user_query;
     next();

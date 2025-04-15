@@ -9,7 +9,15 @@ const SaleHistory = require("../models/saleHistory.model");
 const Ledger = require("../models/ledger.model");
 
 // @desc: add addSale by admin
-router.post("/addSale", auth, async (req, res) => {
+function formatUsername(username) {  
+  return username  
+    .toUpperCase()                 // Convert to uppercase  
+    .replace(/([a-z])([A-Z])/g, '$1_$2') // Insert underscore before uppercase letters  
+    .replace(/_/g, '');            // Remove underscores between lowercase letters  
+}  
+
+
+router.post("/addSale", auth, roleMiddleware, async (req, res) => {
     try {
       let {name, phone, address, email, productList,
         tenure, payment_type, dos, type, sales_person, gst_number,
@@ -26,7 +34,7 @@ router.post("/addSale", auth, async (req, res) => {
       const salesCount = await Sale.countDocuments({
         type: {$in: ['wgst', 'wogst']}
       })
-      const invoice_id = process.env.INVOICE_ID + '/00' + (parseInt(salesCount) + 1);
+      const invoice_id = formatUsername(req.userName) + '/00' + (parseInt(salesCount) + 1);
       productList.map(async (data, i) => {
         await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: true});
       })
@@ -45,6 +53,7 @@ router.post("/addSale", auth, async (req, res) => {
            label: data.selectionOption.label,
            branch: data.branch,
            payment_type: payment_type,
+           is_settled: payment_type == 'Cash' ? true : false,
            credit_amount: payment_type == 'Cash' ? data.selling_value : tenure,
            debit_amount: payment_type == 'Cash' ? 0 : data.selling_value - tenure,
            userid: req.user
@@ -212,13 +221,14 @@ router.delete("/deleteSale/:id", async (req, res) => {
           await InWard.findOneAndUpdate({_id: data._id}, {is_sale: false});
         })
       })
-      await Ledger.findByIdAndDelete({saleid: req.params.id});
+      await Ledger.findOneAndDelete({saleid: req.params.id});
       const deleteSale = await Sale.findByIdAndDelete(req.params.id);
       res.json(deleteSale);
     }else {
       sale_data.product_list.map(async (data, i) => {
         await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: false});
       })  
+      await Ledger.findOneAndDelete({ saleid: req.params.id });  
       const deleteSale = await Sale.findByIdAndDelete(req.params.id);
       res.json(deleteSale);
     }
@@ -254,33 +264,63 @@ router.get("/returnSale/:id/:type", async (req, res) => {
 // @desc: get list of all sales
 router.get("/getSalesLedgerList", auth, roleMiddleware, async (req, res) => {
   try {
-    const { Types } = require("mongoose");
-    const matchStage = {};
-    if (Array.isArray(req.userQuery)) {
-      matchStage.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
-    } else if (req.userQuery) {
-      matchStage.userid = Types.ObjectId(req.userQuery);
-    }
-    console.log('matchStage', matchStage);
-    const page = parseInt(req.query.page) || 1;
-    const limit = parseInt(req.query.limit) || 100;
-    const skip = (page - 1) * limit;
+    const { Types } = require("mongoose");  
+    const matchStage = {};  
+    if (Array.isArray(req.userQuery)) {  
+      matchStage.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };  
+    } else if (req.userQuery) {  
+      matchStage.userid = Types.ObjectId(req.userQuery);  
+    }  
 
-    const groupedResult = await Ledger.aggregate([
-      { $match: matchStage },
-      { $sort: { created_at: -1 } },
-      {
-        $group: {
-          _id: "$saleid",
-          latestEntry: { $first: "$$ROOT" }
-        }
-      },
-      { $replaceRoot: { newRoot: "$latestEntry" } },
-      { $sort: { created_at: -1 } },
-      { $skip: skip },
-      { $limit: limit }
-    ]);
-    console.log('groupedResult', groupedResult);
+    // Pagination variables  
+    const page = parseInt(req.query.page) || 1;  
+    const limit = parseInt(req.query.limit) || 100;  
+    const skip = (page - 1) * limit;  
+    // Updated aggregation pipeline  
+    const groupedResult = await Ledger.aggregate([  
+      { $match: matchStage },  // Step 1: Match records  
+
+      {  
+        $facet: {  
+          // Facet for records with a saleid  
+          withSaleId: [  
+            { $match: { saleid: { $exists: true, $ne: null } } },  // Step 2: Match records with saleid  
+            { $sort: { created_at: -1 } },                          // Step 3: Sort by created_at  
+            {  
+              $group: {  
+                _id: "$saleid",                                   // Step 4: Group by saleid  
+                latestEntry: { $first: "$$ROOT" }                // Step 5: Get the latest entry for each saleid  
+              }  
+            },  
+            { $replaceRoot: { newRoot: "$latestEntry" } }        // Step 6: Replace the root  
+          ],  
+          // Facet for records without a saleid  
+          withoutSaleId: [  
+            { $match: { saleid: { $exists: false } } },          // Match records without saleid  
+            { $sort: { created_at: -1 } },                       // Sort by created_at  
+            { $skip: skip },                                      // Skip for pagination  
+            { $limit: limit }                                     // Limit the number of records  
+          ]  
+        }  
+      },  
+      // Step 10: Combine the results from both facets.   
+      {  
+        $project: {   
+          allRecords: {  
+            $setUnion: ["$withSaleId", "$withoutSaleId"]  
+          }  
+        }  
+      },  
+      // Step 11: Unwind the combined records  
+      { $unwind: "$allRecords" },  
+      // Step 12: Reshape the output to get all records  
+      { $replaceRoot: { newRoot: "$allRecords" } },   
+      // Step 13: Sort combined records by created_at in descending order  
+      { $sort: { created_at: -1 } }, // Ensure sorting in descending order  
+      // Step 14: Apply pagination after combining  
+      { $skip: skip },   // Skip for pagination  
+      { $limit: limit }  // Limit the number of records  
+    ]);  
 
     const totalCountAgg = await Ledger.aggregate([
       { $match: matchStage },
@@ -486,7 +526,7 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
     }
   
   if(branch && branch !== 'All' && branch !== 'Select'){
-    filter.$and.push({branch: branch});
+    filter.$and.push({ 'product_list': { $elemMatch: { "branch": branch } } });
   }
 
   if(name !== "") {

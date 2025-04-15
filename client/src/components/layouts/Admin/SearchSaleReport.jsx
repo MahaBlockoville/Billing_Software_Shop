@@ -54,7 +54,7 @@ export default class SearchSaleReport extends Component {
     let { name, doi, category, branch } = this.state;
 
     try {
-      const res = await api.post(process.env.REACT_APP_API_URL +"/api/inward/searchSale", {
+      const res = await api.post(process.env.REACT_APP_API_URL +"/api/sale/searchSale", {
         name,
         doi,
         category, 

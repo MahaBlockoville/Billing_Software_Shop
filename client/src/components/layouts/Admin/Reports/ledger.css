@@ -15,3 +15,10 @@
 .table tbody td {  
     white-space: nowrap; /* Prevents text wrapping */  
 }  
+
+
+.table td.details, .table th.details {  
+    word-wrap: break-word; /* Allow words to wrap */  
+    white-space: normal; /* Allow text to wrap onto multiple lines */  
+    max-width: 200px; /* Set a maximum width to control the line length */  
+  }  

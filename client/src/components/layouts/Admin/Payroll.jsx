@@ -274,18 +274,17 @@ export default class Payroll extends Component {
                               }}
                             >
                               <div
-                                className="table table-striped sortable"
-                                style={{ padding: "0.5rem" }}
+                               className="table table-striped sortable"
                               >
-                                <table className="inputTable searchable sortable">
+                              <table className="inputTable searchable sortable">
                                   <thead>
                                     <th></th>
                                     <th>Date</th>
                                     <th>Details </th>
                                     <th>Branch</th>
                                     <th>Category</th>
-                                    <th>SALE</th>
-                                    <th>PURCHASE</th>
+                                    <th>Credit</th>
+                                    <th>Debit</th>
                                     <th></th>
                                     <th></th>
                                   </thead>
@@ -318,21 +317,16 @@ export default class Payroll extends Component {
                                       : data.product?.category?.name || "";
 
                                     const purchaseValue =
-                                      !isSale && data.selling_value
-                                        ? parseFloat(
-                                            data.selling_value
-                                          ).toFixed(2)
-                                        : "";
+                                      data.status === 'inward' ?                                         
+                                        parseFloat(
+                                          data.selling_value
+                                        ).toFixed(2) : '';
 
                                     const sellingValue =
                                       isSale &&
                                       data.product_list[0]?.selling_value
                                         ? parseFloat(
                                             data.product_list[0].selling_value
-                                          ).toFixed(2)
-                                        : !isSale && data.selling_value
-                                        ? parseFloat(
-                                            data.selling_value
                                           ).toFixed(2)
                                         : "";
 
@@ -341,11 +335,13 @@ export default class Payroll extends Component {
                                         <tr>
                                           <td></td>
                                           <td>{date}</td>
-                                          <td>{brandDetails}</td>
+                                          <td style={{ wordWrap: 'break-word', whiteSpace: 'normal', maxWidth: '400px' }}>  
+                                            {brandDetails}
+                                          </td>
                                           <td>{branch}</td>
                                           <td>{category}</td>
-                                          <td>{purchaseValue}</td>
                                           <td>{sellingValue}</td>
+                                          <td>{purchaseValue}</td>
                                           <td></td>
                                           <td></td>
                                         </tr>
@@ -387,14 +383,14 @@ export default class Payroll extends Component {
                                     <td></td>
                                     <td>
                                       {parseFloat(
-                                        this.state.total_expense
+                                        this.state.total_revenue
                                       ).toFixed(2)}
                                     </td>
                                     <td>
                                       {parseFloat(
-                                        this.state.total_revenue
+                                        this.state.total_expense
                                       ).toFixed(2)}
-                                    </td>
+                                    </td>                                    
                                     <td>
                                       {(
                                         parseFloat(

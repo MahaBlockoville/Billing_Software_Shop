@@ -179,61 +179,59 @@ export default class BankLedger extends Component {
     const { itemList } = this.state;
 
     return (
-      <table className="inputTable searchable sortable table table-striped">
-        <thead>
-          <tr>
-            <th></th>
-            <th>Date</th>
-            <th>Details</th>
-            <th>Branch</th>
-            <th>Credit</th>
-            <th>Debit</th>
-            <th></th>
-            <th></th>
-            <th></th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {itemList.map((data, index) => (
-            <tr key={index}>
-              <td></td>
-              <td>{data.dol}</td>
-              <td>{data.label}</td>
-              <td>{data.branch}</td>
-              <td>{data.credit_amount}</td>
-              <td>{data.debit_amount}</td>
-              <td>
-                {!data.is_settled && (
-                  <span
-                    style={{ cursor: "pointer", color: "blue", textDecoration: "underline" }}
-                    onClick={() => this.openSettleModal(data)}
-                  >
-                    Settle
-                  </span>
-                )}
-              </td>
-              <td>
-                <button className="btn btn-info btn-sm" onClick={() => this.handleViewLedger(data)}>View</button>
-              </td>
-              <td>  
-  {  
-    (!data.saleid || data.saleid === '') && (  
-      <button className="btn btn-warning btn-sm" onClick={() => this.openEditLedgerModal(data)}>Edit</button>  
-    )  
-  }  
-</td>  
-<td>  
-  {  
-    (!data.saleid || data.saleid === '') && (  
-      <button className="btn btn-danger btn-sm" onClick={() => this.handleDeleteLedger(data._id)}>Delete</button>  
-    )  
-  }  
-</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <table className="inputTable searchable sortable table table-striped">  
+  <thead>  
+    <tr>  
+      <th></th>  
+      <th>Date</th>  
+      <th className="details">Details</th> {/* Apply class for styling */}  
+      <th>Branch</th>  
+      <th>PayType</th>
+      <th>Credit</th>  
+      <th>Debit</th>  
+      <th></th>  
+      <th></th>  
+      <th></th>  
+      <th></th>  
+    </tr>  
+  </thead>  
+  <tbody>  
+    {itemList.map((data, index) => (  
+      <tr key={index}>  
+        <td></td>  
+        <td>{data.dol}</td>  
+        <td className="details">{data.label}</td> {/* Apply class for styling */}  
+        <td>{data.branch}</td>
+        <td>{data.payment_type}</td>  
+        <td>{data.credit_amount}</td>  
+        <td>{data.debit_amount}</td>  
+        <td>  
+          {(!data.is_settled || (data.payment_type !== 'Cash' && data.saleid)) && (  
+            <span  
+              style={{ cursor: "pointer", color: "blue", textDecoration: "underline" }}  
+              onClick={() => this.openSettleModal(data)}  
+            >  
+              Settle  
+            </span>  
+          )}  
+        </td>  
+        <td>  
+          <button className="btn btn-info btn-sm" onClick={() => this.handleViewLedger(data)}>View</button>  
+        </td>  
+        <td>  
+          {!data.saleid && (  
+            <button className="btn btn-warning btn-sm" onClick={() => this.openEditLedgerModal(data)}>Edit</button>  
+          )}  
+        </td>  
+        <td>  
+          {!data.saleid && (  
+            <button className="btn btn-danger btn-sm" onClick={() => this.handleDeleteLedger(data._id)}>Delete</button>  
+          )}  
+        </td>  
+      </tr>  
+    ))}  
+  </tbody>  
+</table>  
     );
   }
 
@@ -425,56 +423,54 @@ closeViewModal = () => {
     );
   }
 
-  render() {
-    const { showSettleModal, addLedgerModal, itemList, loading , showViewModal} = this.state;
+  render() {  
+  const { showSettleModal, addLedgerModal, itemList, loading, showViewModal } = this.state;  
 
-    return (
-      <Consumer>
-        {({ user }) => {
-          const token = localStorage.getItem("auth-token");
+  return (  
+    <Consumer>  
+      {({ user }) => {  
+        const token = localStorage.getItem("auth-token");  
 
-          if (!token) return <Redirect to="/login" />;
-          if (user?.role !== "admin" && user?.role !== "branch")
-            return <Redirect to="/empDashBoard" />;
+        if (!token) return <Redirect to="/login" />;  
+        if (user?.role !== "admin" && user?.role !== "branch") return <Redirect to="/empDashBoard" />;  
 
-          return (
-            <Spring from={{ opacity: 0 }} to={{ opacity: 1 }} config={{ duration: 300 }}>
-              {(props) => (
-                <div className="row m-0">
-                  <div className="col-2 p-0 leftPart">
-                    <AdminSidePanel />
-                  </div>
-                  <div className="col mt-3" style={props}>
-                    <h4>Bank Ledger</h4>
-                    <div className="container">
-                      <div className="text-right mb-2">
-                        <button className="btn btn-primary" onClick={this.openAddLedgerModal}>
-                          <i className="fas fa-user-plus p-2" style={{ fontSize: "20px" }} />
-                        </button>
-                      </div>
+        return (  
+          <Spring from={{ opacity: 0 }} to={{ opacity: 1 }} config={{ duration: 300 }}>  
+            {(props) => (  
+              <div className="row m-0" style={{ height: '100vh' }}>  
+                <div className="col-2 p-0 leftPart">  
+                  <AdminSidePanel />  
+                </div>  
+                <div className="col mt-3" style={props}>  
+                  <h4>Bank Ledger</h4>  
+                  <div className="container">  
+                    <div className="text-right mb-2">  
+                      <button className="btn btn-primary" onClick={this.openAddLedgerModal}>  
+                        <i className="fas fa-user-plus p-2" style={{ fontSize: "20px" }} />  
+                      </button>  
+                    </div>  
 
-                      {loading ? (
-                        <h3 className="text-center">Loading...</h3>
-                      ) : itemList.length ? (
-                        this.renderLedgerTable()
-                      ) : (
-                        <div className="text-center text-secondary mt-5">
-                          <img src={noEmp} alt="No Data" height="200" />
-                          <h4 className="mt-4">Not found...</h4>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  {showSettleModal && this.renderSettleModal()}
-                  {addLedgerModal && this.renderAddLedgerModal()}
-                  {showViewModal && this.renderViewModal()}
-
-                </div>
-              )}
-            </Spring>
-          );
-        }}
-      </Consumer>
-    );
-  }
+                    {loading ? (  
+                      <h3 className="text-center">Loading...</h3>  
+                    ) : itemList.length ? (  
+                      this.renderLedgerTable()  
+                    ) : (  
+                      <div className="text-center text-secondary mt-5">  
+                        <img src={noEmp} alt="No Data" height="200" />  
+                        <h4 className="mt-4">Not found...</h4>  
+                      </div>  
+                    )}  
+                  </div>  
+                </div>  
+                {showSettleModal && this.renderSettleModal()}  
+                {addLedgerModal && this.renderAddLedgerModal()}  
+                {showViewModal && this.renderViewModal()}  
+              </div>  
+            )}  
+          </Spring>  
+        );  
+      }}  
+    </Consumer>  
+  );  
+}  
 }

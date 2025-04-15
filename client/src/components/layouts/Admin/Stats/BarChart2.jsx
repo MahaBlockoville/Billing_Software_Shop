@@ -40,7 +40,7 @@ export default class BarChart2 extends Component {
   
     this.state.saleList.forEach((sale) => {
       sale.product_list.forEach((product) => {
-        const productLabel = product.selectionOption?.label.split('-')[4] || "Unknown Product";
+        const productLabel = product.category|| "Unknown Product";
   
         if (!productDict[productLabel]) {
           productDict[productLabel] = 1;
@@ -86,7 +86,7 @@ export default class BarChart2 extends Component {
             },
             title: {
               display: true,
-              text: "No. of sales per product",
+              text: "No. of sales per category",
               fontSize: 20,
               position: "bottom",
             },
