@@ -81,7 +81,7 @@ export default class BarChart extends Component {
             },
             title: {
               display: true,
-              text: "No. of sales per team",
+              text: "No. of sales per branch",
               fontSize: 20,
               position: "bottom",
             },

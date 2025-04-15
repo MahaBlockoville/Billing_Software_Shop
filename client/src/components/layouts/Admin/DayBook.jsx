@@ -112,7 +112,9 @@ export default class DayBook extends Component {
                       
                                     return (
                                       <tr key={index}>
-                                        <td>{brandLabel}</td>
+                                        <td style={{ wordWrap: 'break-word', whiteSpace: 'normal', maxWidth: '400px' }}>  
+                                          {brandLabel}  
+                                        </td>  
                                         <td>{branch}</td>
                                         <td>{imei}</td>
                                         <td>{category}</td>

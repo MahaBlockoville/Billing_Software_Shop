@@ -77,7 +77,7 @@ export default class PieChart extends Component {
           options={{
             title: {
               display: true,
-              text: "Inward Product Count by Branch",
+              text: "No of inward per branch",
               fontSize: 20,
               position: "bottom",
             },
