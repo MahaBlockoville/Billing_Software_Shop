@@ -43,7 +43,7 @@ class GenerateSalesReport extends Component {
     }else {
       salesData.data.product_list && salesData.data.product_list.forEach((emp) => {
         if(emp.selling_value) {
-          total += parseInt(emp.selling_value);
+          total += (parseInt(emp.selling_value) - parseInt(emp.discount));
         }
       });
     }

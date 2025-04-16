@@ -15,6 +15,8 @@ class AddSales extends Component {
     super();
     this.state = {
       payment_types: [{ name: "Cash" }, { name: "EMI" }, {name: "Credit"}, {name: "Other"}],
+      initial_amount_types: [{ name: "Cash" }, { name: "Card" }, {name: "Gpay"}],
+      initial_amount_type: 'Select..',
       payment_type: "Select...",
       disabled: false,
       name: "",
@@ -201,6 +203,9 @@ class AddSales extends Component {
 
   onPaymentSelect = (payment_type) => this.setState({ payment_type });
 
+  onInitialSelect = (initial_amount_type) => this.setState({ initial_amount_type });
+
+
   onSubmit = async (dispatch, e) => {
     e.preventDefault();
     let {
@@ -225,7 +230,8 @@ class AddSales extends Component {
       shipping_email,
       shipping_phone,
       salesCount,
-      productList
+      productList,
+      initial_amount_type
     } = this.state;
 
     // disable signup btn
@@ -259,6 +265,7 @@ class AddSales extends Component {
             shipping_name,
             shipping_email,
             shipping_phone,
+            initial_amount_type
           }
         );
         toast.notify("Added new item", {
@@ -687,9 +694,26 @@ class AddSales extends Component {
                                       required
                                     />
                                   </div>
+                                  <div className="col">
+                                <label htmlFor="team">Initial Payment Type</label>
+                                <select
+                                  className="form-control"
+                                  onChange={(e) =>
+                                    this.onInitialSelect(e.target.value)
+                                  }
+                                >
+                                  <option>Select</option>
+                                  {this.state.initial_amount_types.map((data) => (
+                                    <option value={data.name}>
+                                      {data.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
                                 </>
                               )}
                               {this.state.payment_type === "Credit" && (
+                                <>
                                 <div className="col">
                                 <label htmlFor="doj">Initial Amount</label>
                                 <input
@@ -701,11 +725,28 @@ class AddSales extends Component {
                                   required
                                 />
                               </div>
+                              <div className="col">
+                                <label htmlFor="team">Initial Payment Type</label>
+                                <select
+                                  className="form-control"
+                                  onChange={(e) =>
+                                    this.onInitialSelect(e.target.value)
+                                  }
+                                >
+                                  <option>Select</option>
+                                  {this.state.initial_amount_types.map((data) => (
+                                    <option value={data.name}>
+                                      {data.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              </div>
+                              </>
                               )}
                               {this.state.payment_type === "Other" && (
                                 <>
                                   <div className="col">
-                                    <label></label>
+                                    <label>Cash</label>
                                     <input
                                       type="text"
                                       name="finance_name"
@@ -715,7 +756,7 @@ class AddSales extends Component {
                                     />
                                   </div>
                                   <div className="col">
-                                  <label></label>
+                                  <label>Card</label>
                                     <input
                                       type="text"
                                       name="order_no"
@@ -725,7 +766,7 @@ class AddSales extends Component {
                                     />
                                   </div>
                                   <div className="col">
-                                    <label htmlFor="doj">Initial Amount</label>
+                                    <label htmlFor="doj">Gpay</label>
                                     <input
                                       type="number"
                                       name="tenure"

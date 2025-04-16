@@ -37,20 +37,33 @@ export default class BankLedger extends Component {
       date: moment().format("YYYY-MM-DD"),
       type: "credit",
     },
+    currentPage: 1,
+    totalPages: 1,
+    limit: 10,
+  
   };
 
   async componentDidMount() {
+    this.fetchSalesLedger(this.state.currentPage);
+  }
+
+  fetchSalesLedger = async (page = 1) => {
+    this.setState({ loading: true });
+  
     const [salesLedgerRes, branchListRes] = await Promise.all([
-      api.get(`${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`),
+      api.get(`${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList?page=${page}&limit=${this.state.limit}`),
       api.get(`${process.env.REACT_APP_API_URL}/api/branch/getBranchList`)
     ]);
-
+  
     this.setState({
       itemList: salesLedgerRes?.data?.data || [],
       branchList: branchListRes?.data || [],
-      loading: false
+      loading: false,
+      currentPage: salesLedgerRes?.data?.currentPage,
+      totalPages: salesLedgerRes?.data?.totalPages
     });
-  }
+  };
+  
 
   handleSettleChange = (e) => {
     this.setState({ [e.target.name]: e.target.value });
@@ -428,12 +441,10 @@ closeViewModal = () => {
 
   return (  
     <Consumer>  
-      {({ user }) => {  
+      {() => {  
         const token = localStorage.getItem("auth-token");  
 
-        if (!token) return <Redirect to="/login" />;  
-        if (user?.role !== "admin" && user?.role !== "branch") return <Redirect to="/empDashBoard" />;  
-
+        if (!token) return <Redirect to="/login" />;
         return (  
           <Spring from={{ opacity: 0 }} to={{ opacity: 1 }} config={{ duration: 300 }}>  
             {(props) => (  
@@ -464,7 +475,19 @@ closeViewModal = () => {
                 </div>  
                 {showSettleModal && this.renderSettleModal()}  
                 {addLedgerModal && this.renderAddLedgerModal()}  
-                {showViewModal && this.renderViewModal()}  
+                {showViewModal && this.renderViewModal()} 
+                <div className="text-center mt-4">
+                  {Array.from({ length: this.state.totalPages }, (_, index) => (
+                    <button
+                      key={index}
+                      className={`btn btn-sm m-1 ${this.state.currentPage === index + 1 ? 'btn-dark' : 'btn-outline-dark'}`}
+                      onClick={() => this.fetchSalesLedger(index + 1)}
+                    >
+                      {index + 1}
+                    </button>
+                  ))}
+                </div>
+ 
               </div>  
             )}  
           </Spring>  

@@ -25,20 +25,33 @@ export default class ViewProduct extends Component {
       productList: [],
       groupProductList: [],
       loading: true,
+      currentPage: 1,
+      totalPages: 1,
+      limit: 10,
+    
     };
     this.exportTableRef = React.createRef();
   }
 
-  componentDidMount = async () => {
-    const productList = await api.get(process.env.REACT_APP_API_URL +"/api/product/getProductList");
-    console.log("List: ", productList.data);
-    const groupedData = this.groupByCategory(productList.data);
+  componentDidMount = () => {
+    this.fetchProducts(this.state.currentPage);
+  };
+  
+  fetchProducts = async (page) => {
+    this.setState({ loading: true });
+    const { limit } = this.state;
+    const response = await api.get(`${process.env.REACT_APP_API_URL}/api/product/getProductList?page=${page}&limit=${limit}`);
+    const data = response.data;
+  
+    const groupedData = this.groupByCategory(data.data);
     const result = Object.values(groupedData);
-    console.log(result, 'Product group List');
+  
     this.setState({
-      productList: productList.data,
+      productList: data.data,
       groupProductList: result,
       loading: false,
+      currentPage: data.currentPage,
+      totalPages: data.totalPages,
     });
   };
 
@@ -93,15 +106,10 @@ export default class ViewProduct extends Component {
     return (
       <Consumer>
         {(value) => {
-          let { user } = value;
-
           const token = localStorage.getItem("auth-token");
           const currentdate = "product " +  new Date().toISOString().split('T')[0] +'.xlsx';
 
           if (!token) return <Redirect to="/login" />;
-          if (user && (user.role !== "admin"  && user.role !== 'branch'))
-            return <Redirect to="/empDashBoard" />;
-
           return (
             <Spring
               from={{ opacity: 0 }}
@@ -254,8 +262,21 @@ export default class ViewProduct extends Component {
                       )}
                     </div>
                   </div>
+                  <div className="text-center mt-4">
+  {Array.from({ length: this.state.totalPages }, (_, index) => (
+    <button
+      key={index}
+      className={`btn btn-sm m-1 ${this.state.currentPage === index + 1 ? 'btn-dark' : 'btn-outline-dark'}`}
+      onClick={() => this.fetchProducts(index + 1)}
+    >
+      {index + 1}
+    </button>
+  ))}
+</div>
+
                 </>
               )}
+              
             </Spring>
           );
         }}

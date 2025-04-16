@@ -14,7 +14,8 @@ const saleSchema = new Schema({
   inward: {type: Object },
   gst_number: {type: String },
   payment_type: { type: String },
-  tenure: { type: String },
+  tenure: { type: String }, // initial_amount
+  initial_amount_type: {type: String}, // initial_amount_type
   dos: { type: String },
   sales_person: { type: String },
   finance_name: { type: String },

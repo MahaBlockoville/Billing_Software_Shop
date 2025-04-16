@@ -185,12 +185,6 @@ export default class StockReport extends Component {
             width: 100
           },
           {
-            label: 'Type',
-            field: 'type',
-            sort: 'asc',
-            width: 270
-          },
-          {
             label: 'Date',
             field: 'doi',
             sort: 'asc',
@@ -203,14 +197,9 @@ export default class StockReport extends Component {
     return (
       <Consumer>
         {(value) => {
-          let { user } = value;
-
           const token = localStorage.getItem("auth-token");
 
           if (!token) return <Redirect to="/login" />;
-          if (user && (user.role !== "admin"  && user.role !== 'branch'))
-            return <Redirect to="/empDashBoard" />;
-
           return (
             <Spring
               from={{ opacity: 0 }}

@@ -69,14 +69,9 @@ export default class ViewSupplier extends Component {
     return (
       <Consumer>
         {(value) => {
-          let { user } = value;
-
           const token = localStorage.getItem("auth-token");
 
           if (!token) return <Redirect to="/login" />;
-          if (user && (user.role !== "admin"  && user.role !== 'branch'))
-            return <Redirect to="/empDashBoard" />;
-
           return (
             <Spring
               from={{ opacity: 0 }}

@@ -53,7 +53,7 @@ class ReportTemplate extends Component {
     <td colspan="3" style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
       <div style={{ alignItems: 'flex-start', fontSize: '17px', fontWeight: 'bold'}}>
         <div>Order No:</div>
-        <span id="Order No">{this.props.order_no ? this.props.order_no : this.props.order_no}</span>
+        <span id="Order No">{(this.props.payment_type === "EMI" && this.props.order_no ) ? this.props.order_no : ''}</span>
       </div>
     </td>
   </tr>
@@ -136,6 +136,10 @@ class ReportTemplate extends Component {
           <div>
           SGST {data.gst_percentage / 2} %
           </div>
+          <br/>
+          <div>
+            Discount
+          </div>
         </td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}></td>
         <td style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>1</td>
@@ -161,6 +165,12 @@ class ReportTemplate extends Component {
           <div>
           {
             parseFloat((data.selling_value - (data.selling_value / (1 + data.gst_percentage / 100))) / 2).toFixed(2)
+          }
+          </div>
+          <br/>
+          <div>
+          {
+            parseFloat((data.discount)).toFixed(2)
           }
           </div>
         </td>

@@ -95,11 +95,6 @@ export default class Payroll extends Component {
 
   onChange = (e) => this.setState({ [e.target.name]: e.target.value });
 
-  onClickAdd = (e) => {
-    e.preventDefault();
-    history.push("/addExpense");
-  };
-
   onSubmit = async (e) => {
     e.preventDefault();
 
@@ -169,13 +164,10 @@ export default class Payroll extends Component {
     return (
       <Consumer>
         {(value) => {
-          let { user } = value;
-
           const token = localStorage.getItem("auth-token");
 
           if (!token) return <Redirect to="/login" />;
-          if (user && user.role !== "admin" && user.role !== "branch")
-            return <Redirect to="/empDashBoard" />;
+
           return (
             <Spring
               from={{ opacity: 0 }}
@@ -227,20 +219,6 @@ export default class Payroll extends Component {
                                 <button className="btn btn-primary">
                                   <i
                                     className="fas fa-search p-2"
-                                    style={{
-                                      cursor: "pointer",
-                                      fontSize: "20px",
-                                    }}
-                                  ></i>
-                                </button>
-                                &nbsp;&nbsp;
-                                <button
-                                  className="btn btn-primary"
-                                  onClick={this.onClickAdd}
-                                  style={{ marginTop: "0px" }}
-                                >
-                                  <i
-                                    className="fas fa-user-plus p-2"
                                     style={{
                                       cursor: "pointer",
                                       fontSize: "20px",
