@@ -12,7 +12,7 @@ const roleMiddleware = require("../middleware/role");
 router.post("/addProduct", auth, async (req, res) => {
   try {
 
-    let { name, variant, model, color, supplier, category, hsn, selling_value, purchase_value } = req.body;
+    let { name, variant, model, color, supplier, category, hsn, selling_value, purchase_value, incentive_value } = req.body;
     // validation
     if (
       !name ||
@@ -32,7 +32,7 @@ router.post("/addProduct", auth, async (req, res) => {
     if(!req.body.product_id) {
       const newProduct = new Product({
         name, variant, model, color, supplier: supplier_value, category: category_value, 
-        hsn, selling_value, purchase_value, userid: req.user
+        hsn, selling_value, purchase_value, userid: req.user, incentive_value
       });
       const savedProduct = await newProduct.save();
       res.json(savedProduct);
@@ -40,7 +40,7 @@ router.post("/addProduct", auth, async (req, res) => {
       Product.findOneAndUpdate(
         { _id: req.body.product_id },
         {
-          name, variant, model, color, supplier: supplier_value, category: category_value, hsn, selling_value, purchase_value
+          name, variant, model, color, supplier: supplier_value, category: category_value, hsn, selling_value, purchase_value, incentive_value
         },
         { new: true },
         async (err, result) =>{
@@ -85,15 +85,32 @@ router.delete("/deleteProduct/:id", async (req, res) => {
 });
 
 // @desc: get list of all product
+// @desc: get list of all product with pagination
 router.get("/getProductList", auth, roleMiddleware, async (req, res) => {
   let search_query = {};
+  const page = parseInt(req.query.page) || 1;
+  const limit = parseInt(req.query.limit) || 10;
+
+  const skip = (page - 1) * limit;
+
   if (Array.isArray(req.userQuery)) {
-  search_query.userid =  { $in: req.userQuery };
-  }else {
-  search_query.userid = req.userQuery;
+    search_query.userid = { $in: req.userQuery };
+  } else {
+    search_query.userid = req.userQuery;
   }
-  const productList = await Product.find(search_query).sort({_id: -1});
-  res.send(productList);
+
+  const total = await Product.countDocuments(search_query);
+  const productList = await Product.find(search_query)
+    .sort({ _id: -1 })
+    .skip(skip)
+    .limit(limit);
+
+  res.send({
+    data: productList,
+    currentPage: page,
+    totalPages: Math.ceil(total / limit),
+    totalItems: total,
+  });
 });
 
 // @desc: search searchProduct component

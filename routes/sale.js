@@ -21,7 +21,7 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
     try {
       let {name, phone, address, email, productList,
         tenure, payment_type, dos, type, sales_person, gst_number,
-        finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone} = req.body;
+        finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone, initial_amount_type} = req.body;
       // validation
       if (
         !name ||
@@ -43,7 +43,7 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
         name, phone, address, email, gst_number, product_list: productList,
         tenure, payment_type, dos, type, sales_person, invoice_id,
         finance_name, order_no, shipping_address, 
-        shipping_name, shipping_email, shipping_phone, userid: req.user
+        shipping_name, shipping_email, shipping_phone, userid: req.user, initial_amount_type
       });
       const savedSaleItem = await newSaleItem.save();
       productList.map(async (data, i) => {
@@ -53,7 +53,7 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
            label: data.selectionOption.label,
            branch: data.branch,
            payment_type: payment_type,
-           is_settled: payment_type == 'Cash' ? true : false,
+           is_settled: payment_type == 'Cash' || payment_type == 'Other' ? true : false,
            credit_amount: payment_type == 'Cash' ? data.selling_value : tenure,
            debit_amount: payment_type == 'Cash' ? 0 : data.selling_value - tenure,
            userid: req.user
@@ -74,14 +74,14 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
         productList.map(async (data, i) => {
           console.log('add productList', data);
           Ledger.findOneAndUpdate({
-            label: data.selectionOption.label,
-            branch: data.branch
+            saleid: req.body.sale_id
           },
           {
              dol: dos,
              label: data.selectionOption.label,
              branch: data.branch,
              payment_type: payment_type,
+             is_settled: payment_type == 'Cash' || payment_type == 'Other' ? true : false,
              credit_amount: payment_type == 'Cash' ? data.selling_value : tenure,
              debit_amount: payment_type == 'Cash' ? 0 : data.selling_value - tenure,
              userid: req.user

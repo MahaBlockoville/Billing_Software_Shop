@@ -24,6 +24,7 @@ class AddProduct extends Component {
       supplierList: [],
       selling_value: "",
       purchase_value: "",
+      incentive_value: '',
       disabled: false,
       // error
       error: "",
@@ -48,12 +49,12 @@ class AddProduct extends Component {
     });
 
     const {
-      name, model, color, variant, category, supplier, hsn, selling_value, purchase_value
+      name, model, color, variant, category, supplier, hsn, selling_value, purchase_value, incentive_value
     } = this.state;
 
     try {
       const newUser = await api.post(process.env.REACT_APP_API_URL +"/api/product/addProduct", {
-        name, model, color, variant, category, supplier, hsn, selling_value, purchase_value
+        name, model, color, variant, category, supplier, hsn, selling_value, purchase_value, incentive_value
       });
 
       toast.notify("Added new product", {
@@ -264,6 +265,17 @@ class AddProduct extends Component {
                                   required
                                 />
                               </div>
+                              <div className="col">
+                                <label>Selling Value</label>
+                                <input
+                                  type="number"
+                                  name="incentive_value"
+                                  className="form-control mb-3 "
+                                  placeholder="Type incentive value"
+                                  onChange={this.onChange}
+                                  required
+                                />
+                              </div>                    
                             </div>
                             <br/>
                             <div className="row">

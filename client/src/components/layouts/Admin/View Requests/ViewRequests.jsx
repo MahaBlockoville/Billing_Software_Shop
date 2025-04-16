@@ -149,14 +149,9 @@ export default class ViewRequests extends Component {
         {(value) => {
           let { admin } = this.state;
 
-          let { user } = value;
-
           const token = localStorage.getItem("auth-token");
 
           if (!token) return <Redirect to="/login" />;
-          if (user && (user.role !== "admin"  && user.role !== 'branch'))
-            return <Redirect to="/empDashBoard" />;
-
           return (
             <Spring
               from={{ opacity: 0 }}
