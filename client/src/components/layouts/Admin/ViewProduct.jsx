@@ -40,10 +40,12 @@ export default class ViewProduct extends Component {
   fetchProducts = async (page) => {
     this.setState({ loading: true });
     const { limit } = this.state;
-    const response = await api.get(`${process.env.REACT_APP_API_URL}/api/product/getProductList?page=${page}&limit=${limit}`);
+    const response = await api.get(`${process.env.REACT_APP_API_URL}/api/product/getProductListWithPagination?page=${page}&limit=${limit}`);
     const data = response.data;
   
-    const groupedData = this.groupByCategory(data.data);
+    const product_response = await api.get(`${process.env.REACT_APP_API_URL}/api/product/getProductList`);
+    const product_data = product_response.data;
+    const groupedData = this.groupByCategory(product_data.data);
     const result = Object.values(groupedData);
   
     this.setState({
@@ -88,7 +90,8 @@ export default class ViewProduct extends Component {
       toast.notify("Deleted new product", {
         position: "top-right",
       });
-      const productList = await api.get(process.env.REACT_APP_API_URL +"/api/product/getProductList");
+      const productList = await api.get(`${process.env.REACT_APP_API_URL}/api/product/getProductListWithPagination?page=${this.state.currentPage}&limit=${this.state.limit}`);
+
       this.setState({ productList: productList.data });
       console.log("deleted product successfully: ", deletedProduct.data);
       this.props.history.push(`/viewProduct`);
@@ -101,6 +104,39 @@ export default class ViewProduct extends Component {
     e.preventDefault();
     this.props.history.push('/viewInWards');
   }
+  
+  handlePageChange = (newPage) => {
+    if (newPage > 0 && newPage <= this.state.totalPages) {
+      this.setState({ page: newPage }, () => {
+        this.fetchProducts(newPage);
+      });
+    }
+  };
+  
+  
+  renderPagination() {
+    const { page, totalPages } = this.state;
+    return (
+      <div>
+        <button
+        className="btn btn-primary"
+          onClick={() => this.handlePageChange(page - 1)}
+          disabled={page === 1}
+        >
+          Prev
+        </button>
+        <span> Page {page} of {totalPages} </span>
+        <button
+                className="btn btn-primary"
+          onClick={() => this.handlePageChange(page + 1)}
+          disabled={page === totalPages}
+        >
+          Next
+        </button>
+      </div>
+    );
+  }
+
 
   render() {
     return (
@@ -215,7 +251,7 @@ export default class ViewProduct extends Component {
             </tbody>
            ))}
          </table>
-         <table className="inputTable searchable sortable" style={{display: 'none'}}id="table-to-xlsx" ref={this.exportTableRef}>
+  <table className="inputTable searchable sortable" style={{display: 'none'}}id="table-to-xlsx" ref={this.exportTableRef}>
   <thead>
     <tr>
       <th>Category</th> {/* Add a header for Category */}
@@ -262,18 +298,9 @@ export default class ViewProduct extends Component {
                       )}
                     </div>
                   </div>
-                  <div className="text-center mt-4">
-  {Array.from({ length: this.state.totalPages }, (_, index) => (
-    <button
-      key={index}
-      className={`btn btn-sm m-1 ${this.state.currentPage === index + 1 ? 'btn-dark' : 'btn-outline-dark'}`}
-      onClick={() => this.fetchProducts(index + 1)}
-    >
-      {index + 1}
-    </button>
-  ))}
-</div>
-
+                  <div className="right">
+                    {this.renderPagination()}
+                  </div>
                 </>
               )}
               

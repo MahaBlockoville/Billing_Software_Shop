@@ -436,6 +436,39 @@ closeViewModal = () => {
     );
   }
 
+  handlePageChange = (newPage) => {
+    if (newPage > 0 && newPage <= this.state.totalPages) {
+      this.setState({ page: newPage }, () => {
+        this.fetchSalesLedger(newPage);
+      });
+    }
+  };
+  
+  
+  renderPagination() {
+    const { page, totalPages } = this.state;
+    return (
+      <div>
+        <button
+        className="btn btn-primary"
+          onClick={() => this.handlePageChange(page - 1)}
+          disabled={page === 1}
+        >
+          Prev
+        </button>
+        <span> Page {page} of {totalPages} </span>
+        <button
+                className="btn btn-primary"
+          onClick={() => this.handlePageChange(page + 1)}
+          disabled={page === totalPages}
+        >
+          Next
+        </button>
+      </div>
+    );
+  }
+
+
   render() {  
   const { showSettleModal, addLedgerModal, itemList, loading, showViewModal } = this.state;  
 
@@ -470,23 +503,15 @@ closeViewModal = () => {
                         <img src={noEmp} alt="No Data" height="200" />  
                         <h4 className="mt-4">Not found...</h4>  
                       </div>  
-                    )}  
+                    )} 
+                    <div className="right">
+                      {this.renderPagination()}
+                    </div> 
                   </div>  
                 </div>  
                 {showSettleModal && this.renderSettleModal()}  
                 {addLedgerModal && this.renderAddLedgerModal()}  
-                {showViewModal && this.renderViewModal()} 
-                <div className="text-center mt-4">
-                  {Array.from({ length: this.state.totalPages }, (_, index) => (
-                    <button
-                      key={index}
-                      className={`btn btn-sm m-1 ${this.state.currentPage === index + 1 ? 'btn-dark' : 'btn-outline-dark'}`}
-                      onClick={() => this.fetchSalesLedger(index + 1)}
-                    >
-                      {index + 1}
-                    </button>
-                  ))}
-                </div>
+                {showViewModal && this.renderViewModal()}                 
  
               </div>  
             )}  

@@ -85,8 +85,22 @@ router.delete("/deleteProduct/:id", async (req, res) => {
 });
 
 // @desc: get list of all product
-// @desc: get list of all product with pagination
+
 router.get("/getProductList", auth, roleMiddleware, async (req, res) => {
+  let search_query = {};
+  if (Array.isArray(req.userQuery)) {
+  search_query.userid =  { $in: req.userQuery };
+  }else {
+  search_query.userid = req.userQuery;
+  }
+  const productList = await Product.find(search_query).sort({_id: -1});
+  res.send(productList);
+});
+
+
+
+// @desc: get list of all product with pagination
+router.get("/getProductListWithPagination", auth, roleMiddleware, async (req, res) => {
   let search_query = {};
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
