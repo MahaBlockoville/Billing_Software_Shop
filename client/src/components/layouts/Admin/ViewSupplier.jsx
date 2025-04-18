@@ -65,6 +65,31 @@ export default class ViewSupplier extends Component {
     this.props.history.push('/viewInWards');
   }
 
+  downloadCSV = () => {
+    const headers = ["Date", "Name", "Contact Person", "Contact Number", "Gst Number", "Address"];
+    const rows = this.state.supplierList.map((data) => [
+      new Date(data.created_at).toISOString().slice(0, 10),
+      data.company_name,
+      data.contact_person,
+      data.contact_number,
+      data.gst_number,
+      data.address,
+    ]);
+  
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
+  
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "supplier_report.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+  
+
   render() {
     return (
       <Consumer>
@@ -102,6 +127,10 @@ export default class ViewSupplier extends Component {
                       </div>
                       </div>
                     </div>
+                    <button className="btn btn-success mb-3" onClick={this.downloadCSV}>
+                      Download
+                    </button>
+
 
                       <hr />
 

@@ -40,6 +40,62 @@ export default class CreditReport extends Component {
     history.push("/addExpense");
   };
 
+  downloadCSV = () => {
+    const headers = [
+      "Date",
+      "Details",
+      "Customer",
+      "Branch",
+      "Category",
+      "Amount"
+    ];
+  
+    const rows = [];
+  
+    // Iterate over itemList to build the rows
+    this.state.itemList.forEach((data) => {
+      if (!data) return;
+  
+      const isSale = Array.isArray(data.product_list); // Check for sale entry
+  
+      const date = data.dos ? moment(data.dos).format("DD MMM") : "";
+  
+      const brandDetails = isSale
+        ? data.product_list[0]?.selectionOption?.label
+        : `${data.product?.name || ""} ${data.product?.model || ""} ${data.product?.color || ""}`;
+  
+      const branch = isSale ? data.product_list[0]?.branch || "" : data.branch || "";
+  
+      const category = isSale ? data.product_list[0]?.category || "" : data.product?.category?.name || "";
+  
+      const sellingValue =
+        isSale && data.product_list[0]?.selling_value
+          ? parseFloat(data.product_list[0].selling_value).toFixed(2)
+          : !isSale && data.selling_value
+          ? parseFloat(data.selling_value).toFixed(2)
+          : "";
+  
+      const customer = `${data.name || ""} - ${data.phone || ""}`;
+  
+      rows.push([date, brandDetails, customer, branch, category, sellingValue]);
+    });
+  
+    // Add the header and rows to form the CSV content
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
+  
+    // Create a downloadable link and trigger the download
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "sales_credit_report.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  
   render() {
     return (
       <Consumer>
@@ -63,7 +119,9 @@ export default class CreditReport extends Component {
                     {/* right part */}
                     <div className="col mt-3" style={props}>
                     <h4>Credit Report</h4>
-
+                    <button className="btn btn-success mb-3" onClick={this.downloadCSV}>
+                      Download
+                    </button>
                       <div className="container">
                         {/* branch list */}
                         {this.state.loading ? (

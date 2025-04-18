@@ -40,7 +40,6 @@ export default class BankLedger extends Component {
     currentPage: 1,
     totalPages: 1,
     limit: 10,
-  
   };
 
   async componentDidMount() {
@@ -49,21 +48,22 @@ export default class BankLedger extends Component {
 
   fetchSalesLedger = async (page = 1) => {
     this.setState({ loading: true });
-  
+
     const [salesLedgerRes, branchListRes] = await Promise.all([
-      api.get(`${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList?page=${page}&limit=${this.state.limit}`),
-      api.get(`${process.env.REACT_APP_API_URL}/api/branch/getBranchList`)
+      api.get(
+        `${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList?page=${page}&limit=${this.state.limit}`
+      ),
+      api.get(`${process.env.REACT_APP_API_URL}/api/branch/getBranchList`),
     ]);
-  
+
     this.setState({
       itemList: salesLedgerRes?.data?.data || [],
       branchList: branchListRes?.data || [],
       loading: false,
       currentPage: salesLedgerRes?.data?.currentPage,
-      totalPages: salesLedgerRes?.data?.totalPages
+      totalPages: salesLedgerRes?.data?.totalPages,
     });
   };
-  
 
   handleSettleChange = (e) => {
     this.setState({ [e.target.name]: e.target.value });
@@ -71,14 +71,24 @@ export default class BankLedger extends Component {
 
   handleSettleSubmit = async () => {
     const { selectedLedger, settleAmount, settleDate } = this.state;
+    let selectedLedgerId;
+    if(selectedLedger.ledgerid) {
+      selectedLedgerId = selectedLedger.ledgerid;
+    }else {
+      selectedLedgerId = selectedLedger._id;
+    }
+    console.log("selectedLedger", selectedLedgerId);
     try {
       await api.post(`${process.env.REACT_APP_API_URL}/api/sale/updateLedger`, {
-        ledgerId: selectedLedger._id,
+        ledgerId: selectedLedgerId,
         amount: settleAmount,
         date: settleDate,
+        debit_amount: selectedLedger.debit_amount
       });
 
-      const itemList = await api.get(`${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`);
+      const itemList = await api.get(
+        `${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`
+      );
       this.setState({
         itemList: itemList.data.data,
         showSettleModal: false,
@@ -115,7 +125,7 @@ export default class BankLedger extends Component {
   };
 
   closeAddLedgerModal = () => {
-    this.setState({ addLedgerModal: false });
+    this.setState({ addLedgerModal: false, editMode: false });
   };
 
   handleAddLedgerChange = (e) => {
@@ -136,20 +146,27 @@ export default class BankLedger extends Component {
       newLedger: {
         branch: ledger.branch,
         label: ledger.label,
-        amount: ledger.credit_amount || ledger.debit_amount,
+        amount: ledger.credit_amount > 0 ? ledger.credit_amount : ledger.debit_amount,
         date: ledger.dol,
-        type: ledger.credit_amount > 0 ? "credit" : "debit",
+        type: ledger.type,
       },
     });
   };
 
   handleViewLedger = async (ledger) => {
-    const saleId = ledger.saleid;
-    const res = await api.get(`${process.env.REACT_APP_API_URL}/api/sale/getLedgerBySaleId/${saleId}`);
-    console.log("Ledger Data:", res.data.data);  // Check if the response contains the expected data
+    console.log('ledger', ledger);
+    let selectedLedgerId;
+    if(ledger.ledgerid) {
+      selectedLedgerId = ledger.ledgerid;
+    }else {
+      selectedLedgerId = ledger._id;
+    }
+    const res = await api.get(
+      `${process.env.REACT_APP_API_URL}/api/sale/getLedgerById/${selectedLedgerId}`
+    );
+    console.log("Ledger Data:", res.data.data); // Check if the response contains the expected data
     this.setState({ viewLedgerData: res.data.data, showViewModal: true });
   };
-  
 
   handleAddLedgerSubmit = async () => {
     const { newLedger } = this.state;
@@ -157,21 +174,33 @@ export default class BankLedger extends Component {
       label: newLedger.label,
       branch: newLedger.branch,
       dol: newLedger.date,
-      credit_amount: newLedger.type === "credit" ? newLedger.amount : 0,
+      credit_amount: (newLedger.type === "credit" || newLedger.type === "scheme")? newLedger.amount : 0,
       debit_amount: newLedger.type === "debit" ? newLedger.amount : 0,
+      type: newLedger.type,
     };
 
     try {
       if (this.state.editMode) {
-        await api.post(`${process.env.REACT_APP_API_URL}/api/sale/updateLedger`, {
-          ledgerId: this.state.editingLedgerId,
-          ...payload
+        await api.post(
+          `${process.env.REACT_APP_API_URL}/api/sale/addLedgerEntry`,
+          {
+            ledgerId: this.state.editingLedgerId,
+            ...payload,
+          }
+        );
+        this.setState({
+          editMode: false
         });
       } else {
-        await api.post(`${process.env.REACT_APP_API_URL}/api/sale/addLedgerEntry`, payload);
+        await api.post(
+          `${process.env.REACT_APP_API_URL}/api/sale/addLedgerEntry`,
+          payload
+        );
       }
-      
-      const itemList = await api.get(`${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`);
+
+      const itemList = await api.get(
+        `${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`
+      );
       this.setState({ itemList: itemList.data.data, addLedgerModal: false });
     } catch (err) {
       console.error("Error adding ledger entry:", err);
@@ -180,71 +209,120 @@ export default class BankLedger extends Component {
 
   handleDeleteLedger = async (ledgerId) => {
     if (window.confirm("Are you sure you want to delete this ledger entry?")) {
-      await api.delete(`${process.env.REACT_APP_API_URL}/api/sale/deleteLedger/${ledgerId}`);
-      const itemList = await api.get(`${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`);
+      await api.delete(
+        `${process.env.REACT_APP_API_URL}/api/sale/deleteLedger/${ledgerId}`
+      );
+      const itemList = await api.get(
+        `${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`
+      );
       this.setState({ itemList: itemList.data.data });
     }
   };
 
+  downloadCSV = () => {
+    const headers = ["Date", "Details", "Branch", "PayType", "Credit", "Debit"];
+    const rows = this.state.itemList.map((data) => [
+      data.dol,
+      data.label,
+      data.branch,
+      data.payment_type,
+      data.credit_amount,
+      data.debit_amount,
+    ]);
+  
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
+  
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "ledger_report.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
   
 
   renderLedgerTable() {
     const { itemList } = this.state;
 
     return (
-      <table className="inputTable searchable sortable table table-striped">  
-  <thead>  
-    <tr>  
-      <th></th>  
-      <th>Date</th>  
-      <th className="details">Details</th> {/* Apply class for styling */}  
-      <th>Branch</th>  
-      <th>PayType</th>
-      <th>Credit</th>  
-      <th>Debit</th>  
-      <th></th>  
-      <th></th>  
-      <th></th>  
-      <th></th>  
-    </tr>  
-  </thead>  
-  <tbody>  
-    {itemList.map((data, index) => (  
-      <tr key={index}>  
-        <td></td>  
-        <td>{data.dol}</td>  
-        <td className="details">{data.label}</td> {/* Apply class for styling */}  
-        <td>{data.branch}</td>
-        <td>{data.payment_type}</td>  
-        <td>{data.credit_amount}</td>  
-        <td>{data.debit_amount}</td>  
-        <td>  
-          {(!data.is_settled || (data.payment_type !== 'Cash' && data.saleid)) && (  
-            <span  
-              style={{ cursor: "pointer", color: "blue", textDecoration: "underline" }}  
-              onClick={() => this.openSettleModal(data)}  
-            >  
-              Settle  
-            </span>  
-          )}  
-        </td>  
-        <td>  
-          <button className="btn btn-info btn-sm" onClick={() => this.handleViewLedger(data)}>View</button>  
-        </td>  
-        <td>  
-          {!data.saleid && (  
-            <button className="btn btn-warning btn-sm" onClick={() => this.openEditLedgerModal(data)}>Edit</button>  
-          )}  
-        </td>  
-        <td>  
-          {!data.saleid && (  
-            <button className="btn btn-danger btn-sm" onClick={() => this.handleDeleteLedger(data._id)}>Delete</button>  
-          )}  
-        </td>  
-      </tr>  
-    ))}  
-  </tbody>  
-</table>  
+      <table className="inputTable searchable sortable table table-striped">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Date</th>
+            <th className="details">Details</th> {/* Apply class for styling */}
+            <th>Branch</th>
+            <th>PayType</th>
+            <th>Credit</th>
+            <th>Debit</th>
+            <th></th>
+            <th></th>
+            <th></th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {itemList.map((data, index) => (
+            <tr key={index}>
+              <td></td>
+              <td>{data.dol}</td>
+              <td className="details">{data.label}</td>{" "}
+              {/* Apply class for styling */}
+              <td>{data.branch}</td>
+              <td>{data.payment_type}</td>
+              <td>{data.credit_amount}</td>
+              <td>{data.debit_amount}</td>
+              <td>
+                {(!data.is_settled) && (
+                  <span
+                    style={{
+                      cursor: "pointer",
+                      color: "blue",
+                      textDecoration: "underline",
+                    }}
+                    onClick={() => this.openSettleModal(data)}
+                  >
+                    Settle
+                  </span>
+                )}
+              </td>
+              <td>
+              {data.saleid && (
+                <button
+                  className="btn btn-info btn-sm"
+                  onClick={() => this.handleViewLedger(data)}
+                >
+                  View
+                </button>
+              )}
+              </td>
+              <td>
+                {!data.saleid && (
+                  <button
+                    className="btn btn-warning btn-sm"
+                    onClick={() => this.openEditLedgerModal(data)}
+                  >
+                    Edit
+                  </button>
+                )}
+              </td>
+              <td>
+                {!data.saleid && (
+                  <button
+                    className="btn btn-danger btn-sm"
+                    onClick={() => this.handleDeleteLedger(data._id)}
+                  >
+                    Delete
+                  </button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     );
   }
 
@@ -252,12 +330,19 @@ export default class BankLedger extends Component {
     const { settleAmount, settleDate } = this.state;
 
     return (
-      <div className="modal fade show d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+      <div
+        className="modal fade show d-block"
+        style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+      >
         <div className="modal-dialog">
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title">Settle Ledger</h5>
-              <button type="button" className="close" onClick={this.closeSettleModal}>
+              <button
+                type="button"
+                className="close"
+                onClick={this.closeSettleModal}
+              >
                 <span>&times;</span>
               </button>
             </div>
@@ -284,8 +369,18 @@ export default class BankLedger extends Component {
               </div>
             </div>
             <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={this.closeSettleModal}>Close</button>
-              <button className="btn btn-primary" onClick={this.handleSettleSubmit}>Settle</button>
+              <button
+                className="btn btn-secondary"
+                onClick={this.closeSettleModal}
+              >
+                Close
+              </button>
+              <button
+                className="btn btn-primary"
+                onClick={this.handleSettleSubmit}
+              >
+                Settle
+              </button>
             </div>
           </div>
         </div>
@@ -294,141 +389,179 @@ export default class BankLedger extends Component {
   }
 
   // Render View Modal
-renderViewModal = () => {
-  const { viewLedgerData, showViewModal } = this.state;
-  console.log('renderViewModal', showViewModal);
+  renderViewModal = () => {
+    const { viewLedgerData, showViewModal } = this.state;
+    console.log("renderViewModal", showViewModal);
 
-  //if (!showViewModal) return null; // Don't show the modal if showViewModal is false
+    //if (!showViewModal) return null; // Don't show the modal if showViewModal is false
 
-  return (
-    <div className="modal fade show d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>  
-    <div className="modal-dialog" style={{ maxWidth: '90%', margin: '1.75rem auto' }}>  
-        <div className="modal-content" style={{ height: '80%' }}>  
-            <div className="modal-header">  
-                <h5 className="modal-title">Ledger Details</h5>  
-                <button type="button" className="close" onClick={this.closeViewModal}>  
-                    <span>&times;</span>  
-                </button>  
-            </div>  
-            <div className="modal-body">  
-                {viewLedgerData && viewLedgerData.length > 0 ? (  
-                    <div className="table-container" style={{ maxHeight: '70%' }}>  
-                        <table className="table table-bordered">  
-                            <thead>  
-                                <tr>  
-                                    <th>Sale ID</th>  
-                                    <th>Label</th>  
-                                    <th>Branch</th>  
-                                    <th>Payment Type</th>  
-                                    <th>Credit Amount</th>  
-                                    <th>Debit Amount</th>  
-                                    <th>Date of Ledger</th>  
-                                    <th>Created At</th>  
-                                    <th>Is Settled</th>  
-                                </tr>  
-                            </thead>  
-                            <tbody>  
-                                {viewLedgerData.map((ledger, index) => (  
-                                    <tr key={index}>  
-                                        <td>{ledger.saleid}</td>  
-                                        <td>{ledger.label}</td>  
-                                        <td>{ledger.branch}</td>  
-                                        <td>{ledger.payment_type}</td>  
-                                        <td>{ledger.credit_amount}</td>  
-                                        <td>{ledger.debit_amount}</td>  
-                                        <td>{ledger.dol}</td>  
-                                        <td>{new Date(ledger.created_at).toLocaleString()}</td>  
-                                        <td>{ledger.is_settled ? 'Yes' : 'No'}</td>  
-                                    </tr>  
-                                ))}  
-                            </tbody>  
-                        </table>  
-                    </div>  
-                ) : (  
-                    <p>No ledger data available.</p>  
-                )}  
-            </div>  
-        </div>  
-    </div>  
-</div>    
-  );
-};
+    return (
+      <div
+        className="modal fade show d-block"
+        style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+      >
+        <div
+          className="modal-dialog"
+          style={{ maxWidth: "90%", margin: "1.75rem auto" }}
+        >
+          <div className="modal-content" style={{ height: "80%" }}>
+            <div className="modal-header">
+              <h5 className="modal-title">Ledger Details</h5>
+              <button
+                type="button"
+                className="close"
+                onClick={this.closeViewModal}
+              >
+                <span>&times;</span>
+              </button>
+            </div>
+            <div className="modal-body">
+              {viewLedgerData && viewLedgerData.length > 0 ? (
+                <div className="table-container" style={{ maxHeight: "70%" }}>
+                  <table className="table table-bordered">
+                    <thead>
+                      <tr>
+                        <th>Sale ID</th>
+                        <th>Label</th>
+                        <th>Branch</th>
+                        <th>Payment Type</th>
+                        <th>Credit Amount</th>
+                        <th>Debit Amount</th>
+                        <th>Date of Ledger</th>
+                        <th>Created At</th>
+                        <th>Is Settled</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {viewLedgerData.map((ledger, index) => (
+                        <tr key={index}>
+                          <td>{ledger.saleid}</td>
+                          <td>{ledger.label}</td>
+                          <td>{ledger.branch}</td>
+                          <td>{ledger.payment_type}</td>
+                          <td>{ledger.credit_amount}</td>
+                          <td>{ledger.debit_amount}</td>
+                          <td>{ledger.dol}</td>
+                          <td>
+                            {new Date(ledger.created_at).toLocaleString()}
+                          </td>
+                          <td>{ledger.is_settled ? "Yes" : "No"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p>No ledger data available.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
 
-// Close View Modal function
-closeViewModal = () => {
-  this.setState({ showViewModal: false });
-};
-
-  
+  // Close View Modal function
+  closeViewModal = () => {
+    this.setState({ showViewModal: false });
+  };
 
   renderAddLedgerModal() {
     const { newLedger, branchList } = this.state;
 
     return (
-      <div className="modal fade show d-block" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
+      <div
+        className="modal fade show d-block"
+        style={{ backgroundColor: "rgba(0,0,0,0.5)" }}
+      >
         <div className="modal-dialog">
           <div className="modal-content">
             <div className="modal-header">
               <h5 className="modal-title">Add Ledger Entry</h5>
-              <button type="button" className="close" onClick={this.closeAddLedgerModal}>
+              <button
+                type="button"
+                className="close"
+                onClick={this.closeAddLedgerModal}
+              >
                 <span>&times;</span>
               </button>
             </div>
             <div className="modal-body">
-              {["branch", "label", "amount", "date", "type"].map((field, idx) => {
-                if (field === "type") {
+              {["branch", "label", "amount", "date", "type"].map(
+                (field, idx) => {
+                  if (field === "type") {
+                    return (
+                      <div className="form-group" key={idx}>
+                        <label>Type</label>
+                        <select
+                          name="type"
+                          className="form-control"
+                          value={newLedger.type}
+                          onChange={this.handleAddLedgerChange}
+                        >
+                          <option value="credit">Credit</option>
+                          <option value="debit">Debit</option>
+                          <option value="scheme">Scheme</option>
+                        </select>
+                      </div>
+                    );
+                  }
+                  if (field === "branch") {
+                    return (
+                      <div className="form-group" key={idx}>
+                        <label>Branch</label>
+                        <select
+                          name="branch"
+                          className="form-control"
+                          value={newLedger.branch}
+                          onChange={this.handleAddLedgerChange}
+                        >
+                          <option value="">Select</option>
+                          {branchList.map((branch, i) => (
+                            <option key={i} value={branch.name}>
+                              {branch.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    );
+                  }
                   return (
                     <div className="form-group" key={idx}>
-                      <label>Type</label>
-                      <select
-                        name="type"
+                      <label>
+                        {field.charAt(0).toUpperCase() + field.slice(1)}
+                      </label>
+                      <input
+                        name={field}
+                        type={
+                          field === "amount"
+                            ? "number"
+                            : field === "date"
+                            ? "date"
+                            : "text"
+                        }
                         className="form-control"
-                        value={newLedger.type}
+                        value={newLedger[field]}
                         onChange={this.handleAddLedgerChange}
-                      >
-                        <option value="credit">Credit</option>
-                        <option value="debit">Debit</option>
-                      </select>
+                      />
                     </div>
                   );
                 }
-                if (field === "branch") {
-                  return (
-                    <div className="form-group" key={idx}>
-                      <label>Branch</label>
-                      <select
-                        name="branch"
-                        className="form-control"
-                        value={newLedger.branch}
-                        onChange={this.handleAddLedgerChange}
-                      >
-                        <option value="">Select</option>
-                        {branchList.map((branch, i) => (
-                          <option key={i} value={branch.name}>
-                            {branch.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  );
-                }
-                return (
-                  <div className="form-group" key={idx}>
-                    <label>{field.charAt(0).toUpperCase() + field.slice(1)}</label>
-                    <input
-                      name={field}
-                      type={field === "amount" ? "number" : field === "date" ? "date" : "text"}
-                      className="form-control"
-                      value={newLedger[field]}
-                      onChange={this.handleAddLedgerChange}
-                    />
-                  </div>
-                );
-              })}
+              )}
             </div>
             <div className="modal-footer">
-              <button className="btn btn-secondary" onClick={this.closeAddLedgerModal}>Close</button>
-              <button className="btn btn-success" onClick={this.handleAddLedgerSubmit}>Add</button>
+              <button
+                className="btn btn-secondary"
+                onClick={this.closeAddLedgerModal}
+              >
+                Close
+              </button>
+              <button
+                className="btn btn-success"
+                onClick={this.handleAddLedgerSubmit}
+              >
+                Add
+              </button>
             </div>
           </div>
         </div>
@@ -443,22 +576,24 @@ closeViewModal = () => {
       });
     }
   };
-  
-  
+
   renderPagination() {
     const { page, totalPages } = this.state;
     return (
       <div>
         <button
-        className="btn btn-primary"
+          className="btn btn-primary"
           onClick={() => this.handlePageChange(page - 1)}
           disabled={page === 1}
         >
           Prev
         </button>
-        <span> Page {page} of {totalPages} </span>
+        <span>
+          {" "}
+          Page {page} of {totalPages}{" "}
+        </span>
         <button
-                className="btn btn-primary"
+          className="btn btn-primary"
           onClick={() => this.handlePageChange(page + 1)}
           disabled={page === totalPages}
         >
@@ -468,57 +603,71 @@ closeViewModal = () => {
     );
   }
 
+  render() {
+    const {
+      showSettleModal,
+      addLedgerModal,
+      itemList,
+      loading,
+      showViewModal,
+    } = this.state;
 
-  render() {  
-  const { showSettleModal, addLedgerModal, itemList, loading, showViewModal } = this.state;  
+    return (
+      <Consumer>
+        {() => {
+          const token = localStorage.getItem("auth-token");
 
-  return (  
-    <Consumer>  
-      {() => {  
-        const token = localStorage.getItem("auth-token");  
-
-        if (!token) return <Redirect to="/login" />;
-        return (  
-          <Spring from={{ opacity: 0 }} to={{ opacity: 1 }} config={{ duration: 300 }}>  
-            {(props) => (  
-              <div className="row m-0" style={{ height: '100vh' }}>  
-                <div className="col-2 p-0 leftPart">  
-                  <AdminSidePanel />  
-                </div>  
-                <div className="col mt-3" style={props}>  
-                  <h4>Bank Ledger</h4>  
-                  <div className="container">  
-                    <div className="text-right mb-2">  
-                      <button className="btn btn-primary" onClick={this.openAddLedgerModal}>  
-                        <i className="fas fa-user-plus p-2" style={{ fontSize: "20px" }} />  
-                      </button>  
-                    </div>  
-
-                    {loading ? (  
-                      <h3 className="text-center">Loading...</h3>  
-                    ) : itemList.length ? (  
-                      this.renderLedgerTable()  
-                    ) : (  
-                      <div className="text-center text-secondary mt-5">  
-                        <img src={noEmp} alt="No Data" height="200" />  
-                        <h4 className="mt-4">Not found...</h4>  
-                      </div>  
-                    )} 
-                    <div className="right">
-                      {this.renderPagination()}
-                    </div> 
-                  </div>  
-                </div>  
-                {showSettleModal && this.renderSettleModal()}  
-                {addLedgerModal && this.renderAddLedgerModal()}  
-                {showViewModal && this.renderViewModal()}                 
- 
-              </div>  
-            )}  
-          </Spring>  
-        );  
-      }}  
-    </Consumer>  
-  );  
-}  
+          if (!token) return <Redirect to="/login" />;
+          return (
+            <Spring
+              from={{ opacity: 0 }}
+              to={{ opacity: 1 }}
+              config={{ duration: 300 }}
+            >
+              {(props) => (
+                <div className="row m-0" style={{ height: "100vh" }}>
+                  <div className="col-2 p-0 leftPart">
+                    <AdminSidePanel />
+                  </div>
+                  <div className="col mt-3" style={props}>
+                    <h4>Bank Ledger</h4>
+                    <div className="container">
+                      <div className="text-right mb-2">
+                        <button
+                          className="btn btn-primary"
+                          onClick={this.openAddLedgerModal}
+                        >
+                          <i
+                            className="fas fa-user-plus p-2"
+                            style={{ fontSize: "20px" }}
+                          />
+                        </button>
+                      </div>
+                      <button className="btn btn-success mb-3" onClick={this.downloadCSV}>
+                        Download
+                      </button>
+                      {loading ? (
+                        <h3 className="text-center">Loading...</h3>
+                      ) : itemList.length ? (
+                        this.renderLedgerTable()
+                      ) : (
+                        <div className="text-center text-secondary mt-5">
+                          <img src={noEmp} alt="No Data" height="200" />
+                          <h4 className="mt-4">Not found...</h4>
+                        </div>
+                      )}
+                      <div className="right">{this.renderPagination()}</div>
+                    </div>
+                  </div>
+                  {showSettleModal && this.renderSettleModal()}
+                  {addLedgerModal && this.renderAddLedgerModal()}
+                  {showViewModal && this.renderViewModal()}
+                </div>
+              )}
+            </Spring>
+          );
+        }}
+      </Consumer>
+    );
+  }
 }

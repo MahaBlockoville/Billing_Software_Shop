@@ -8,14 +8,13 @@ import noEmp from "../../../assets/images/noEmp.png";
 import { Link } from "react-router-dom/cjs/react-router-dom.min";
 import toast from "toasted-notes";
 import "toasted-notes/src/styles.css";
-import { createHashHistory } from 'history'
+import { createHashHistory } from "history";
 import SearchProduct from "./SearchProduct";
-import ReactHTMLTableToExcel from 'react-html-table-to-excel-3';
+import ReactHTMLTableToExcel from "react-html-table-to-excel-3";
 import api from "../../../api";
-export const history = createHashHistory()
+export const history = createHashHistory();
 
 //import "../../../assets/add-product/addProduct.css";
-
 
 export default class ViewProduct extends Component {
   constructor() {
@@ -28,7 +27,6 @@ export default class ViewProduct extends Component {
       currentPage: 1,
       totalPages: 1,
       limit: 10,
-    
     };
     this.exportTableRef = React.createRef();
   }
@@ -36,18 +34,23 @@ export default class ViewProduct extends Component {
   componentDidMount = () => {
     this.fetchProducts(this.state.currentPage);
   };
-  
+
   fetchProducts = async (page) => {
     this.setState({ loading: true });
     const { limit } = this.state;
-    const response = await api.get(`${process.env.REACT_APP_API_URL}/api/product/getProductListWithPagination?page=${page}&limit=${limit}`);
+    const response = await api.get(
+      `${process.env.REACT_APP_API_URL}/api/product/getProductListWithPagination?page=${page}&limit=${limit}`
+    );
     const data = response.data;
-  
-    const product_response = await api.get(`${process.env.REACT_APP_API_URL}/api/product/getProductList`);
+    console.log("with pagination product list", data.data);
+    const product_response = await api.get(
+      `${process.env.REACT_APP_API_URL}/api/product/getProductList`
+    );
     const product_data = product_response.data;
-    const groupedData = this.groupByCategory(product_data.data);
+    console.log("with out product list", product_data);
+    const groupedData = this.groupByCategory(product_data);
     const result = Object.values(groupedData);
-  
+
     this.setState({
       productList: data.data,
       groupProductList: result,
@@ -64,7 +67,7 @@ export default class ViewProduct extends Component {
         acc[categoryName] = {
           category: categoryName,
           count: 0,
-          items: []
+          items: [],
         };
       }
       acc[categoryName].items.push(item);
@@ -80,17 +83,23 @@ export default class ViewProduct extends Component {
 
   onClickAdd = (e) => {
     e.preventDefault();
-    history.push('/addProduct');
-  }
+    history.push("/addProduct");
+  };
 
   onClickDelete = async (e, product_id) => {
     e.preventDefault();
     try {
-      const deletedProduct = await axios.delete(process.env.REACT_APP_API_URL +"/api/product/deleteProduct/"+ product_id);
+      const deletedProduct = await axios.delete(
+        process.env.REACT_APP_API_URL +
+          "/api/product/deleteProduct/" +
+          product_id
+      );
       toast.notify("Deleted new product", {
         position: "top-right",
       });
-      const productList = await api.get(`${process.env.REACT_APP_API_URL}/api/product/getProductListWithPagination?page=${this.state.currentPage}&limit=${this.state.limit}`);
+      const productList = await api.get(
+        `${process.env.REACT_APP_API_URL}/api/product/getProductListWithPagination?page=${this.state.currentPage}&limit=${this.state.limit}`
+      );
 
       this.setState({ productList: productList.data });
       console.log("deleted product successfully: ", deletedProduct.data);
@@ -102,9 +111,9 @@ export default class ViewProduct extends Component {
 
   onCancel = (e) => {
     e.preventDefault();
-    this.props.history.push('/viewInWards');
-  }
-  
+    this.props.history.push("/viewInWards");
+  };
+
   handlePageChange = (newPage) => {
     if (newPage > 0 && newPage <= this.state.totalPages) {
       this.setState({ page: newPage }, () => {
@@ -112,22 +121,24 @@ export default class ViewProduct extends Component {
       });
     }
   };
-  
-  
+
   renderPagination() {
     const { page, totalPages } = this.state;
     return (
       <div>
         <button
-        className="btn btn-primary"
+          className="btn btn-primary"
           onClick={() => this.handlePageChange(page - 1)}
           disabled={page === 1}
         >
           Prev
         </button>
-        <span> Page {page} of {totalPages} </span>
+        <span>
+          {" "}
+          Page {page} of {totalPages}{" "}
+        </span>
         <button
-                className="btn btn-primary"
+          className="btn btn-primary"
           onClick={() => this.handlePageChange(page + 1)}
           disabled={page === totalPages}
         >
@@ -137,13 +148,13 @@ export default class ViewProduct extends Component {
     );
   }
 
-
   render() {
     return (
       <Consumer>
         {(value) => {
           const token = localStorage.getItem("auth-token");
-          const currentdate = "product " +  new Date().toISOString().split('T')[0] +'.xlsx';
+          const currentdate =
+            "product " + new Date().toISOString().split("T")[0] + ".xlsx";
 
           if (!token) return <Redirect to="/login" />;
           return (
@@ -162,32 +173,31 @@ export default class ViewProduct extends Component {
 
                     {/* right part */}
                     <div className="col " style={props}>
-                    <div className="row">
-                    <SearchProduct onFilter={this.onFilter} />
-                    </div>
-
+                      <div className="row">
+                        <SearchProduct onFilter={this.onFilter} />
+                      </div>
                       <hr />
                       <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.15.5/xlsx.full.min.js"></script>
-                        <ReactHTMLTableToExcel
-                      id="test-table-xlsx-button"
-                      className="btn btn-primary pull-right"
-                      table="table-to-xlsx"
-                      filetype="xlsx"
-                      buttonText="Download XLSX"
-                      filename={currentdate}
-                      sheet="stock"
-                      currentTableRef={this.exportTableRef.current}
+                      <ReactHTMLTableToExcel
+                        id="test-table-xlsx-button"
+                        className="btn btn-primary pull-right"
+                        table="table-to-xlsx"
+                        filetype="xlsx"
+                        buttonText="Download XLSX"
+                        filename={currentdate}
+                        sheet="stock"
+                        currentTableRef={this.exportTableRef.current}
                       />
                       &nbsp;&nbsp;&nbsp;&nbsp;
                       <ReactHTMLTableToExcel
-                      id="test-table-xlsx-button"
-                      className="btn btn-primary pull-right"
-                      table="table-to-xlsx"
-                      filetype="xls"
-                      buttonText="Download XLS"
-                      filename={currentdate}
-                      sheet="stock"
-                      currentTableRef={this.exportTableRef.current}
+                        id="test-table-xlsx-button"
+                        className="btn btn-primary pull-right"
+                        table="table-to-xlsx"
+                        filetype="xls"
+                        buttonText="Download XLS"
+                        filename={currentdate}
+                        sheet="stock"
+                        currentTableRef={this.exportTableRef.current}
                       />
                       {/* branch list */}
                       {this.state.loading ? (
@@ -200,89 +210,107 @@ export default class ViewProduct extends Component {
                               display: "flex",
                             }}
                           >
-        <div className="table table-striped sortable">
-         <table className="inputTable searchable sortable" >
-           <thead>
-            <th>Name</th>
-            <th>Model</th>
-            <th>Color</th>
-            <th>Variant</th>
-            <th>Category</th>
-            <th>Supplier</th>
-            <th></th>
-            <th></th>
-
-           </thead>
-        {this.state.productList.map((data, index) => (
-          <tbody>
-               <td>{data.name}</td>
-               <td>{data.model}</td>
-               <td>{data.color}</td>
-               <td>{data.variant}</td>
-               <td>{data.category ? data.category.name : ''}</td>
-               <td>{data.supplier ? data.supplier.company_name + '|' + data.supplier.contact_person : ''}</td>
-               <td>
-                 <Link
-                    to={`/editProduct/${data._id}`}
-                    style={{
-                      textDecoration: "none",
-                      display: "flex",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <i className="fa fa-edit"></i>
-                  </Link>
-               </td>
-               <td>
-                 <Link
-                    onClick={(e) => {
-                      this.onClickDelete(e, data._id)
-                    }}
-                    to='viewProduct'
-                    style={{
-                      textDecoration: "none",
-                      display: "flex",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <i className="fa fa-trash"></i>
-                  </Link>
-               </td>
-            </tbody>
-           ))}
-         </table>
-  <table className="inputTable searchable sortable" style={{display: 'none'}}id="table-to-xlsx" ref={this.exportTableRef}>
-  <thead>
-    <tr>
-      <th>Category</th> {/* Add a header for Category */}
-      <th>Model</th>
-      <th>Selling Value</th>
-      <th>Purchase Value</th>
-    </tr>
-  </thead>
-  <tbody>
-    {this.state.groupProductList.map((categoryData, categoryIndex) => (
-      categoryData.items.map((itemData, itemIndex) => (
-        <tr key={itemData._id}>
-          {itemIndex === 0 && ( // Render category name only once per category
-            <td rowSpan={categoryData.items.length}>{categoryData.category}</td>
-          )}
-          <td>
-            {itemData.name} {itemData.model} ({itemData.variant})
-          </td>
-          <td>
-            {itemData.selling_value}
-          </td>
-          <td>
-            {itemData.purchase_value}
-          </td>
-        </tr>
-      ))
-    ))}
-  </tbody>
-</table>
-
-         </div>
+                            <div className="table table-striped sortable">
+                              <table className="inputTable searchable sortable">
+                                <thead>
+                                  <th>Name</th>
+                                  <th>Model</th>
+                                  <th>Color</th>
+                                  <th>Variant</th>
+                                  <th>Category</th>
+                                  <th>Supplier</th>
+                                  <th></th>
+                                  <th></th>
+                                </thead>
+                                {this.state.productList.map((data, index) => (
+                                  <tbody>
+                                    <td>{data.name}</td>
+                                    <td>{data.model}</td>
+                                    <td>{data.color}</td>
+                                    <td>{data.variant}</td>
+                                    <td>
+                                      {data.category ? data.category.name : ""}
+                                    </td>
+                                    <td>
+                                      {data.supplier
+                                        ? data.supplier.company_name +
+                                          "|" +
+                                          data.supplier.contact_person
+                                        : ""}
+                                    </td>
+                                    <td>
+                                      <Link
+                                        to={`/editProduct/${data._id}`}
+                                        style={{
+                                          textDecoration: "none",
+                                          display: "flex",
+                                          justifyContent: "center",
+                                        }}
+                                      >
+                                        <i className="fa fa-edit"></i>
+                                      </Link>
+                                    </td>
+                                    <td>
+                                      <Link
+                                        onClick={(e) => {
+                                          this.onClickDelete(e, data._id);
+                                        }}
+                                        to="viewProduct"
+                                        style={{
+                                          textDecoration: "none",
+                                          display: "flex",
+                                          justifyContent: "center",
+                                        }}
+                                      >
+                                        <i className="fa fa-trash"></i>
+                                      </Link>
+                                    </td>
+                                  </tbody>
+                                ))}
+                              </table>
+                              <table
+                                className="inputTable searchable sortable"
+                                style={{ display: "none" }}
+                                id="table-to-xlsx"
+                                ref={this.exportTableRef}
+                              >
+                                <thead>
+                                  <tr>
+                                    <th>Category</th>{" "}
+                                    {/* Add a header for Category */}
+                                    <th>Model</th>
+                                    <th>Selling Value</th>
+                                    <th>Purchase Value</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {this.state.groupProductList.map(
+                                    (categoryData, categoryIndex) =>
+                                      categoryData.items.map(
+                                        (itemData, itemIndex) => (
+                                          <tr key={itemData._id}>
+                                            {itemIndex === 0 && ( // Render category name only once per category
+                                              <td
+                                                rowSpan={
+                                                  categoryData.items.length
+                                                }
+                                              >
+                                                {categoryData.category}
+                                              </td>
+                                            )}
+                                            <td>
+                                              {itemData.name} {itemData.model} (
+                                              {itemData.variant})
+                                            </td>
+                                            <td>{itemData.selling_value}</td>
+                                            <td>{itemData.purchase_value}</td>
+                                          </tr>
+                                        )
+                                      )
+                                  )}
+                                </tbody>
+                              </table>
+                            </div>
                           </div>
                         </div>
                       ) : (
@@ -296,14 +324,11 @@ export default class ViewProduct extends Component {
                           <h1 className="mt-4">No Product found...</h1>
                         </div>
                       )}
+                      <div className="right">{this.renderPagination()}</div>
                     </div>
-                  </div>
-                  <div className="right">
-                    {this.renderPagination()}
                   </div>
                 </>
               )}
-              
             </Spring>
           );
         }}

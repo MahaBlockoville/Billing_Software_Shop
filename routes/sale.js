@@ -47,15 +47,27 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
       });
       const savedSaleItem = await newSaleItem.save();
       productList.map(async (data, i) => {
+        let discount_amount = data.selling_value - data.discount;
+        if((payment_type == 'EMI' || payment_type == 'Credit') && i == 0) {
+          discount_amount = discount_amount - tenure;
+        }
+        let credit_amount = 0;
+        let debit_amount = 0;
+        if(payment_type == 'Cash' || payment_type == 'Other') {
+          credit_amount = discount_amount
+        }else {
+          credit_amount = i == 0 ? tenure : 0,
+          debit_amount = discount_amount;
+        }
         const ledger = new Ledger({
            saleid: savedSaleItem._id,
            dol: dos,
            label: data.selectionOption.label,
            branch: data.branch,
            payment_type: payment_type,
-           is_settled: payment_type == 'Cash' || payment_type == 'Other' ? true : false,
-           credit_amount: payment_type == 'Cash' ? data.selling_value : tenure,
-           debit_amount: payment_type == 'Cash' ? 0 : data.selling_value - tenure,
+           is_settled: (payment_type == 'Cash' || payment_type == 'Other') ? true : false,
+           credit_amount: credit_amount,
+           debit_amount: debit_amount,
            userid: req.user
         })
         await ledger.save();
@@ -221,14 +233,14 @@ router.delete("/deleteSale/:id", async (req, res) => {
           await InWard.findOneAndUpdate({_id: data._id}, {is_sale: false});
         })
       })
-      await Ledger.findOneAndDelete({saleid: req.params.id});
+      await Ledger.deleteMany({saleid: req.params.id});
       const deleteSale = await Sale.findByIdAndDelete(req.params.id);
       res.json(deleteSale);
     }else {
       sale_data.product_list.map(async (data, i) => {
         await InWard.findOneAndUpdate({_id: data.inward_id}, {is_sale: false});
       })  
-      await Ledger.findOneAndDelete({ saleid: req.params.id });  
+      await Ledger.deleteMany({ saleid: req.params.id });  
       const deleteSale = await Sale.findByIdAndDelete(req.params.id);
       res.json(deleteSale);
     }
@@ -282,21 +294,21 @@ router.get("/getSalesLedgerList", auth, roleMiddleware, async (req, res) => {
 
       {  
         $facet: {  
-          // Facet for records with a saleid  
+          // Facet for records with a ledgerid  
           withSaleId: [  
-            { $match: { saleid: { $exists: true, $ne: null } } },  // Step 2: Match records with saleid  
+            { $match: { ledgerid: { $exists: true, $ne: null } } },  // Step 2: Match records with ledgerid  
             { $sort: { created_at: -1 } },                          // Step 3: Sort by created_at  
             {  
               $group: {  
-                _id: "$saleid",                                   // Step 4: Group by saleid  
-                latestEntry: { $first: "$$ROOT" }                // Step 5: Get the latest entry for each saleid  
+                _id: "$ledgerid",                                   // Step 4: Group by ledgerid  
+                latestEntry: { $first: "$$ROOT" }                // Step 5: Get the latest entry for each ledgerid  
               }  
             },  
             { $replaceRoot: { newRoot: "$latestEntry" } }        // Step 6: Replace the root  
           ],  
-          // Facet for records without a saleid  
+          // Facet for records without a ledgerid  
           withoutSaleId: [  
-            { $match: { saleid: { $exists: false } } },          // Match records without saleid  
+            { $match: { ledgerid: { $exists: false } } },          // Match records without ledgerid  
             { $sort: { created_at: -1 } },                       // Sort by created_at  
             { $skip: skip },                                      // Skip for pagination  
             { $limit: limit }                                     // Limit the number of records  
@@ -324,7 +336,7 @@ router.get("/getSalesLedgerList", auth, roleMiddleware, async (req, res) => {
 
     const totalCountAgg = await Ledger.aggregate([
       { $match: matchStage },
-      { $group: { _id: "$saleid" } },
+      { $group: { _id: "$ledgerid" } },
       { $count: "total" }
     ]);
     
@@ -580,50 +592,39 @@ router.get("/getSalesCreditReport", auth, roleMiddleware, async (req, res) => {
 
 router.post("/addLedgerEntry", auth, async (req, res) => {
   try {
-    const { label, branch, dol, credit_amount, debit_amount } = req.body;
+    const { label, branch, dol, credit_amount, debit_amount, type } = req.body;
     console.log("createLedger", req.body);
-    const createLedger = new Ledger(
-      {
-        userid: req.user,
-        dol: dol,
-        label: label,
-        branch: branch,
-        payment_type: 'Cash',
-        is_settled: true,
-        credit_amount: credit_amount,
-        debit_amount: debit_amount,
-      },
-    );
-    createLedger.save();
-    console.log("createLedger", createLedger);
-    if (!createLedger) {
-      return res.status(404).json({ success: false, message: "Ledger not found" });
+    let createLedger;
+    if(req.body.ledgerId) {
+      createLedger = await Ledger.findOneAndUpdate(
+        { _id: req.body.ledgerId },        
+        {
+          userid: req.user,
+          dol: dol,
+          label: label,
+          branch: branch,
+          payment_type: type,
+          is_settled: true,
+          credit_amount: credit_amount,
+          debit_amount: debit_amount,
+        },
+      );
+      createLedger.save();
+    }else {
+      createLedger = new Ledger(
+        {
+          userid: req.user,
+          dol: dol,
+          label: label,
+          branch: branch,
+          payment_type: type,
+          is_settled: true,
+          credit_amount: credit_amount,
+          debit_amount: debit_amount,
+        },
+      );
+      createLedger.save();
     }
-
-    res.status(200).json({ success: true, message: "Ledger settled successfully", data: createLedger });
-  } catch (error) {
-    console.error("Error in updateLedger:", error);
-    res.status(500).json({ success: false, message: "Server error" });
-  }
-});
-
-router.post("/addLedgerEntry", auth, async (req, res) => {
-  try {
-    const { label, branch, dol, credit_amount, debit_amount } = req.body;
-    console.log("createLedger", req.body);
-    const createLedger = new Ledger(
-      {
-        userid: req.user,
-        dol: dol,
-        label: label,
-        branch: branch,
-        payment_type: 'Cash',
-        is_settled: true,
-        credit_amount: credit_amount,
-        debit_amount: debit_amount,
-      },
-    );
-    createLedger.save();
     console.log("createLedger", createLedger);
     if (!createLedger) {
       return res.status(404).json({ success: false, message: "Ledger not found" });
@@ -639,7 +640,7 @@ router.post("/addLedgerEntry", auth, async (req, res) => {
 
 router.post("/updateLedger", async (req, res) => {
   try {
-    const { ledgerId, amount, date } = req.body;
+    const { ledgerId, amount, date , debit_amount} = req.body;
     console.log("updatedLedger", req.body);
     if ( !amount || !date) {
       return res.status(400).json({ success: false, message: "Missing required fields" });
@@ -648,20 +649,20 @@ router.post("/updateLedger", async (req, res) => {
     ledger.is_settled = true;
     ledger.save();
     console.log("updatedLedger", ledger);
-    console.log("updatedLedger", ((ledger.credit_amount - amount) == 0));
+    console.log("updatedLedger", ((ledger.debit_amount - amount) == 0));
 
     const updatedLedger = new Ledger(
       {
-        ledgerid: ledger.ledgerid,
+        ledgerid: ledger._id,
         saleid: ledger.saleid,
         userid: ledger.userid,
         dol: date,
         label: ledger.label,
         branch: ledger.branch,
         payment_type: ledger.payment_type,
-        is_settled: ((ledger.credit_amount - amount)  == 0),
-        credit_amount: ledger.credit_amount - amount,
-        debit_amount: amount,
+        is_settled: ((debit_amount - amount)  == 0),
+        credit_amount:  amount,
+        debit_amount: debit_amount - amount,
       },
     );
     updatedLedger.save();
@@ -687,12 +688,12 @@ router.delete("/deleteLedger/:id", auth, async (req, res) => {
   }
 });
 
-router.get("/getLedgerBySaleId/:saleId", auth, async (req, res) => {
+router.get("/getLedgerById/:ledgerId", auth, async (req, res) => {
   try {
-    const saleId = req.params.saleId;
+    const ledgerId = req.params.ledgerId;
 
-    const ledgers = await Ledger.find({ saleid: saleId }).sort({ dol: -1 });
-
+    const ledgers = await Ledger.find({ ledgerid: ledgerId }).sort({ dol: -1 });
+    console.log("getLedgerById ledgers", ledgers);
     res.status(200).json({ success: true, data: ledgers });
   } catch (err) {
     console.error("Error fetching ledger by sale ID:", err);

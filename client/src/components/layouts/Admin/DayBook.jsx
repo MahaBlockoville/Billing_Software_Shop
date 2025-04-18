@@ -17,6 +17,8 @@ export default class DayBook extends Component {
 
     this.state = {
       itemList: [],
+      opening_balance: 0,
+      closing_balance: 0,
       loading: true,
     };
   }
@@ -27,7 +29,9 @@ export default class DayBook extends Component {
     );
     console.log("List: ", itemList);
     this.setState({
-      itemList: itemList.data,
+      itemList: itemList.data.data,
+      opening_balance: itemList.data.opening_balance,
+      closing_balance: itemList.data.closing_balance,
       loading: false,
     });
   };
@@ -36,6 +40,59 @@ export default class DayBook extends Component {
   onFilter = (itemList) => {
     this.setState({ itemList });
   };
+
+  downloadCSV = () => {
+    const { opening_balance, closing_balance, itemList } = this.state;
+    const csvRows = [];
+    // ✅ First row with Opening and Closing balance
+    csvRows.push(`Opening Balance:,${opening_balance},Closing Balance:,${closing_balance}`);
+    // ✅ Add a blank row
+    csvRows.push("");
+    // ✅ Table headers
+    csvRows.push("Date,Details,Branch,Type,Credit,Debit");
+    // ✅ Table data
+    itemList.forEach((data) => {
+      const isSale = data.product_list;
+      const brandLabel = isSale
+        ? data.product_list?.selectionOption?.label
+        : data.label || "";
+  
+      const branch = isSale ? data.product_list?.branch : data.branch || "";
+      const date = data.dol || data.dos || "";
+  
+      let credit = "";
+      if (isSale) {
+        const discount = parseFloat(data.product_list?.discount || 0);
+        const sellingValue = parseFloat(data.product_list?.selling_value || 0);
+        if (data.payment_type === "EMI" || data.payment_type === "Credit") {
+          credit = (parseFloat(data?.tenure || 0) - discount).toFixed(2);
+        } else {
+          credit = (sellingValue - discount).toFixed(2);
+        }
+      }
+  
+      const debit = data.debit_amount || "";
+  
+      csvRows.push([
+        date,
+        `"${brandLabel}"`,
+        branch,
+        data.payment_type || "",
+        credit,
+        debit
+      ].join(","));
+    });
+  
+    // ✅ Convert to CSV and trigger download
+    const csvString = csvRows.join("\n");
+    const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = "day_close_report.csv";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };  
 
   render() {
     return (
@@ -60,7 +117,27 @@ export default class DayBook extends Component {
 
                     {/* right part */}
                     <div className="col " style={props}>
-                      <h3>Day Book</h3>
+                      <h3>Day Close Report</h3>
+                      <hr />
+                      
+                    <button className="btn btn-primary my-2" onClick={this.downloadCSV}>
+                      Download
+                    </button>
+                      <div className="row">
+                        <div className="col">
+                          <span>
+                          <strong>Opening Balance</strong>
+                            : {this.state.opening_balance}
+                          </span>
+
+                        </div>
+                        <div className="col">
+                        <span>
+                          <strong>Closing Balance</strong>
+                            : {this.state.closing_balance}
+                          </span>
+                        </div>
+                      </div>
                       <hr />
 
                       {/* branch list */}
@@ -73,49 +150,44 @@ export default class DayBook extends Component {
                               <table className="inputTable searchable sortable">
                                 <thead>
                                   <tr>
-                                    <th>Brand Details</th>
-                                    <th>Branch</th>
-                                    <th>IMEI Number</th>
-                                    <th>Category</th>
-                                    <th>Amount</th>
-                                    <th>Type</th>
                                     <th>Date</th>
+                                    <th>Details</th>
+                                    <th>Branch</th>
+                                    <th>Type</th>
+                                    <th>Credit</th>
+                                    <th>Debit</th>
                                     <th></th>
                                     <th></th>
                                   </tr>
                                 </thead>
                                 <tbody>
                                   {this.state.itemList.map((data, index) => {
-                                    const isSale = Array.isArray(data.product_list);
+                                    const isSale = data.product_list;
                                     const brandLabel = isSale
-                                      ? data.product_list[0]?.selectionOption?.label
-                                      : `${data.product?.name || ""} ${data.product?.model || ""} ${data.product?.color || ""}`;
+                                      ? data.product_list?.selectionOption?.label
+                                      : data.label;
                       
-                                    const imei = isSale
-                                      ? data.product_list[0]?.imei_number
-                                      : data.imei_number;
+                                    const branch = isSale ? data.product_list?.branch : data.branch;
                       
-                                    const category = isSale
-                                      ? data.product_list[0]?.category
-                                      : data.product?.category?.name;
-                      
-                                    const amount = isSale ? (data.product_list[0]?.selling_value - data.product_list[0]?.discount) : data.selling_value;
-                      
-                                    const branch = isSale ? data.product_list[0]?.branch : data.branch;
-                      
-                                    const date = data.doi || data.dos;
+                                    const date = data.dol || data.dos;
                       
                                     return (
                                       <tr key={index}>
+                                        <td>{date}</td>
                                         <td style={{ wordWrap: 'break-word', whiteSpace: 'normal', maxWidth: '400px' }}>  
                                           {brandLabel}  
                                         </td>  
                                         <td>{branch}</td>
-                                        <td>{imei}</td>
-                                        <td>{category}</td>
-                                        <td>{amount}</td>
-                                        <td>{data.type}</td>
-                                        <td>{date}</td>
+                                        <td>{data.payment_type}</td>
+
+                                        <td>{data.product_list ? 
+                                        (data.payment_type === 'EMI'|| data.payment_type === 'Credit') 
+                                        ?
+                                        (data?.tenure - data.product_list?.discount)  
+                                        :
+                                        (data.product_list?.selling_value - data.product_list?.discount) 
+                                        : ''}</td>
+                                        <td>{data.debit_amount}</td>
                                         <td></td>
                                         <td></td>
                                       </tr>

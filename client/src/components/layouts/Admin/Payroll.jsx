@@ -45,24 +45,38 @@ export default class Payroll extends Component {
   }
 
   componentDidMount = async () => {
+    const today = new Date();
+  // Get the day of the week (0 = Sunday, 1 = Monday, ..., 6 = Saturday)
+  const dayOfWeek = today.getDay();
+  // Calculate how many days to subtract to get to Monday
+  const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+  // Start of the week (Monday)
+  const monday = new Date(today);
+  monday.setDate(today.getDate() - diffToMonday);
+  // End of the week (Sunday)
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  // Format both dates as YYYY-MM-DD
+  const formatDate = (date) => date.toISOString().split('T')[0];
+  const from_date = formatDate(monday);
+  const to_date = formatDate(sunday);
+// Now construct the API URL
+const apiUrl = `${process.env.REACT_APP_API_URL}/api/admin/getProfitLoss?from_date=${from_date}&to_date=${to_date}`;
+
     const itemList = await api.get(
-      process.env.REACT_APP_API_URL + "/api/admin/getDayBook"
+      apiUrl
     );
     console.log("List: ", itemList);
     let total_exp = 0;
     let total_sale = 0;
 
     // 1. Loop through each inventory item
-    itemList.data.forEach((item) => {
+    itemList.data.dayBookData.forEach((item) => {
       // Expense: purchase value (inward)
       if (item.status === "inward" && item.purchase_value) {
         total_exp += parseFloat(item.purchase_value) || 0;
       }
 
-      // Revenue: sale item (if sold)
-      if (item.is_sale && item.selling_value) {
-        total_sale += parseFloat(item.selling_value) || 0;
-      }
 
       // Bonus: If you have a nested product_list, handle it here (optional)
       if (Array.isArray(item.product_list)) {
@@ -71,24 +85,29 @@ export default class Payroll extends Component {
         });
       }
     });
+    console.log("total_expense 1:", total_exp);
+    console.log("total_revenue 1:", total_sale);
 
+    let tot_exp = 0;
+    let tot_sale = 0;    
     // 2. Add additional manual expenses and income
     if (Array.isArray(itemList.data.expenseList)) {
       itemList.data.expenseList.forEach((data) => {
-        if (data.expense === "expense") {
-          total_exp += parseFloat(data.amount || 0);
+        if (data.payment_type === "scheme") {
+          tot_sale += parseFloat(data.credit_amount || 0);
         } else {
-          total_sale += parseFloat(data.amount || 0);
+          tot_exp += parseFloat(data.debit_amount || 0);
         }
       });
     }
 
-    console.log("total_expense:", total_exp);
-    console.log("total_revenue:", total_sale);
+    console.log("total_expense 2:", tot_exp);
+    console.log("total_revenue: 2", tot_sale);
     this.setState({
-      itemList: itemList.data,
-      total_expense: total_exp,
-      total_revenue: total_sale,
+      itemList: itemList.data.dayBookData,
+      expenseList: itemList.data.expenseList,
+      total_expense: total_exp + tot_exp,
+      total_revenue: total_sale + tot_sale,
       loading: false,
     });
   };
@@ -103,7 +122,7 @@ export default class Payroll extends Component {
     try {
       const itemList = await api.get(
         process.env.REACT_APP_API_URL +
-          "/api/admin/getDayBook?from_date=" +
+          "/api/admin/getProfitLoss?from_date=" +
           from_date +
           "&to_date=" +
           to_date +
@@ -114,9 +133,8 @@ export default class Payroll extends Component {
       console.log("List: ", itemList);
       let total_exp = 0;
       let total_sale = 0;
-
       // 1. Loop through each inventory item
-      itemList.data.forEach((item) => {
+      itemList.data.dayBookData.forEach((item) => {
         // Expense: purchase value (inward)
         if (item.status === "inward" && item.purchase_value) {
           total_exp += parseFloat(item.purchase_value) || 0;
@@ -135,24 +153,26 @@ export default class Payroll extends Component {
         }
       });
 
-      // 2. Add additional manual expenses and income
-      if (Array.isArray(itemList.data.expenseList)) {
-        itemList.data.expenseList.forEach((data) => {
-          if (data.expense === "expense") {
-            total_exp += parseFloat(data.amount || 0);
-          } else {
-            total_sale += parseFloat(data.amount || 0);
-          }
-        });
-      }
+    let tot_exp = 0;
+    let tot_sale = 0;
+    // 2. Add additional manual expenses and income
+    if (Array.isArray(itemList.data.expenseList)) {
+      itemList.data.expenseList.forEach((data) => {
+        if (data.payment_type === "scheme") {
+          tot_sale += parseFloat(data.credit_amount || 0);
+        } else {
+          tot_exp += parseFloat(data.debit_amount || 0);
+        }
+      });
+    }
 
       console.log("total_expense:", total_exp);
       console.log("total_revenue:", total_sale);
       this.setState({
         itemList: itemList.data.dayBookData,
         expenseList: itemList.data.expenseList,
-        total_expense: total_exp,
-        total_revenue: total_sale,
+        total_expense: total_exp + tot_exp,
+        total_revenue: total_sale + tot_sale,
         loading: false,
       });
     } catch (err) {
@@ -160,7 +180,109 @@ export default class Payroll extends Component {
     }
   };
 
+  downloadCSV = () => {
+    const headers = [
+      "Date",
+      "Details",
+      "Branch",
+      "Category",
+      "Credit",
+      "Debit",
+      "Profit",
+    ];
+  
+    const rows = [];
+  
+    // Handle itemList (sale + purchase)
+    this.state.itemList.forEach((data) => {
+      const isSale = Array.isArray(data.product_list);
+  
+      const date = data.doi
+        ? moment(data.doi).format("DD MMM")
+        : data.dos
+        ? moment(data.dos).format("DD MMM")
+        : "";
+  
+      const brandDetails = isSale
+        ? data.product_list[0]?.selectionOption?.label || ""
+        : `${data.product?.name || ""} ${data.product?.model || ""} ${
+            data.product?.color || ""
+          }`;
+  
+      const branch = isSale
+        ? data.product_list[0]?.branch || ""
+        : data.branch || "";
+  
+      const category = isSale
+        ? data.product_list[0]?.category || ""
+        : data.product?.category?.name || "";
+  
+      const sellingValue =
+        isSale && data.product_list[0]?.selling_value
+          ? parseFloat(data.product_list[0].selling_value).toFixed(2)
+          : "";
+  
+      const purchaseValue =
+        data.status === "inward"
+          ? parseFloat(data.selling_value).toFixed(2)
+          : "";
+  
+      rows.push([
+        date,
+        brandDetails,
+        branch,
+        category,
+        sellingValue,
+        purchaseValue,
+        "", // Profit not calculated per row
+      ]);
+    });
+  
+    // Handle expenseList
+    this.state.expenseList.forEach((data) => {
+      const date = moment(data?.dol).format("DD MMM");
+  
+      rows.push([
+        date,
+        data?.label || "",
+        data?.branch || "",
+        data?.payment_type || "",
+        data?.payment_type === "scheme" ? data?.credit_amount || "" : "",
+        data?.payment_type === "debit" ? data?.debit_amount || "" : "",
+        "", // Profit not calculated per row
+      ]);
+    });
+  
+    // Add final row with total revenue, expense, profit
+    rows.push([
+      "",
+      "",
+      "",
+      "",
+      parseFloat(this.state.total_revenue).toFixed(2),
+      parseFloat(this.state.total_expense).toFixed(2),
+      (
+        parseFloat(this.state.total_revenue) -
+        parseFloat(this.state.total_expense)
+      ).toFixed(2),
+    ]);
+  
+    const csvContent =
+      "data:text/csv;charset=utf-8," +
+      [headers.join(","), ...rows.map((row) => row.join(","))].join("\n");
+  
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", "profit_lost_report.csv");
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+  
+
   render() {
+    console.log("this.state.itemList", this.state.itemList.length);
     return (
       <Consumer>
         {(value) => {
@@ -229,7 +351,9 @@ export default class Payroll extends Component {
                             </div>
                           </div>
                         </form>
-
+                        <button className="btn btn-success mb-3" onClick={this.downloadCSV}>
+                          Download
+                        </button>
                         {/* branch list */}
                         {this.state.loading ? (
                           <h1 className="text-center">Loading...</h1>
@@ -331,22 +455,24 @@ export default class Payroll extends Component {
                                     <tbody>
                                       <td></td>
                                       <td>
-                                        {moment(data?.doe).format("DD MMM")}
+                                        {moment(data?.dol).format("DD MMM")}
                                       </td>
                                       <td>
                                         {" "}
-                                        {data?.brand} {" - "} {data?.content}{" "}
+                                        {data?.label}
                                       </td>
-                                      <td></td>
-                                      <td>{data?.expense}</td>
                                       <td>
-                                        {data?.expense === "scheme"
-                                          ? data?.amount
+                                      {data?.branch}
+                                      </td>
+                                      <td>{data?.payment_type}</td>
+                                      <td>
+                                        {data?.payment_type === "scheme"
+                                          ? data?.credit_amount
                                           : ""}
                                       </td>
                                       <td>
-                                        {data?.expense === "expense"
-                                          ? data?.amount
+                                        {data?.payment_type === "debit"
+                                          ? data?.debit_amount
                                           : ""}
                                       </td>
                                       <td></td>
