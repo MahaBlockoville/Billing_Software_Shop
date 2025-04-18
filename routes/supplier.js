@@ -3,6 +3,7 @@ const router = require("express").Router();
 let auth = require("../middleware/auth");
 const roleMiddleware = require("../middleware/role");
 const Supplier = require("../models/supplier.model");
+const { Types } = require("mongoose");
 
 // @desc: add supplier by admin
 router.post("/addSupplier", auth, async (req, res) => {
@@ -61,10 +62,10 @@ router.get("/getSupplierList",auth, roleMiddleware, async (req, res) => {
   let supplierList;
   if (Array.isArray(req.userQuery)) {
     supplierList = await Supplier.find({
-      userid: { $in: req.userQuery },
+      userid: { $in: req.userQuery.map((id) => Types.ObjectId(id)) },
     });
   }else {
-    supplierList = await Supplier.find({ userid: req.userQuery });
+    supplierList = await Supplier.find({ userid: Types.ObjectId(req.userQuery) });
   }
   res.send(supplierList);
 });

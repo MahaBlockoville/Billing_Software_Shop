@@ -7,6 +7,7 @@ const Supplier = require("../models/supplier.model");
 const Product = require("../models/product.model");
 const InWard = require("../models/inward.model");
 const roleMiddleware = require("../middleware/role");
+const { Types } = require("mongoose");
 
 // @desc: add product by admin
 router.post("/addProduct", auth, async (req, res) => {
@@ -89,9 +90,9 @@ router.delete("/deleteProduct/:id", async (req, res) => {
 router.get("/getProductList", auth, roleMiddleware, async (req, res) => {
   let search_query = {};
   if (Array.isArray(req.userQuery)) {
-  search_query.userid =  { $in: req.userQuery };
+  search_query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
   }else {
-  search_query.userid = req.userQuery;
+  search_query.userid = Types.ObjectId(req.userQuery);
   }
   const productList = await Product.find(search_query).sort({_id: -1});
   res.send(productList);
@@ -108,9 +109,9 @@ router.get("/getProductListWithPagination", auth, roleMiddleware, async (req, re
   const skip = (page - 1) * limit;
 
   if (Array.isArray(req.userQuery)) {
-    search_query.userid = { $in: req.userQuery };
+    search_query.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
   } else {
-    search_query.userid = req.userQuery;
+    search_query.userid = Types.ObjectId(req.userQuery);
   }
 
   const total = await Product.countDocuments(search_query);
@@ -135,9 +136,9 @@ router.post("/searchProduct",auth, roleMiddleware, async (req, res) => {
   };
   
   if (Array.isArray(req.userQuery)) {
-    filter.userid =  { $in: req.userQuery };
+    filter.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
   }else {
-    filter.userid = req.userQuery;
+    filter.userid = Types.ObjectId(req.userQuery);
   }
 
   if(name !== "") {

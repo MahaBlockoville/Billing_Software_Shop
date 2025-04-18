@@ -3,6 +3,7 @@ let auth = require("../middleware/auth");
 const roleMiddleware = require("../middleware/role");
 let Admin = require("../models/admin.model");
 const Category = require("../models/category.model");
+const { Types } = require("mongoose");
 
 
 // @desc: add category by admin
@@ -60,10 +61,10 @@ router.post("/addCategory", auth, async (req, res) => {
     let categoryList;
       if (Array.isArray(req.userQuery)) {
         categoryList = await Category.find({
-          userid: { $in: req.userQuery },
+          userid: { $in: req.userQuery.map((id) => Types.ObjectId(id)) },
         });
       } else{
-        categoryList = await Category.find({ userid: req.userQuery });
+        categoryList = await Category.find({ userid: Types.ObjectId(req.userQuery) });
       }
     res.json(categoryList);
   });

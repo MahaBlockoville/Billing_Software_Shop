@@ -4,6 +4,7 @@ const roleMiddleware = require("../middleware/role");
 const Admin = require("../models/admin.model");
 const User = require("../models/user.model");
 const bcrypt = require("bcryptjs");
+const { Types } = require("mongoose");
 
 // @desc: get list of all emp
 router.get("/getEmpList", auth, roleMiddleware ,async (req, res) => {
@@ -11,10 +12,10 @@ router.get("/getEmpList", auth, roleMiddleware ,async (req, res) => {
   let empList;
   if (Array.isArray(req.userQuery)) {
     empList = await User.find({
-      adminid: { $in: req.userQuery },
+      adminid: { $in: req.userQuery.map((id) => Types.ObjectId(id)) },
     });
   } else{
-    empList = await User.find({ adminid: req.userQuery });
+    empList = await User.find({ adminid: Types.ObjectId(req.userQuery) });
   }
   res.send(empList);
 });
@@ -108,9 +109,9 @@ router.post("/search", auth, roleMiddleware, async (req, res) => {
   };
 
   if (Array.isArray(req.userQuery)) {   
-    user_query.adminid = { $in: req.userQuery };
+    user_query.adminid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
   } else {
-    user_query.adminid = req.userQuery;
+    user_query.adminid = Types.ObjectId(req.userQuery);
   }
   
   User.find(user_query)

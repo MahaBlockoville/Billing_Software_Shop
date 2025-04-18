@@ -17,8 +17,8 @@ export default class BankLedger extends Component {
   state = {
     itemList: [],
     loading: true,
-    from_date: "",
-    to_date: "",
+    from: "",
+    to: "",
     empReceiptsList: [],
     expenseList: [],
     total_revenue: "",
@@ -46,12 +46,26 @@ export default class BankLedger extends Component {
     this.fetchSalesLedger(this.state.currentPage);
   }
 
+  handleSearch = async () => {
+    const {  from, to } = this.state;
+    const params = new URLSearchParams();
+    if (from) params.append('from', from);
+    if (to) params.append('to', to);
+    console.log('params', params);
+    try {
+      const res = await api.get(`${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList?${params.toString()}`);
+      this.setState({ itemList: res.data.data });
+    } catch (err) {
+      console.error("Search error:", err);
+    }
+  };  
+
   fetchSalesLedger = async (page = 1) => {
     this.setState({ loading: true });
 
     const [salesLedgerRes, branchListRes] = await Promise.all([
       api.get(
-        `${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList?page=${page}&limit=${this.state.limit}`
+        `${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerListWithPagination?page=${page}&limit=${this.state.limit}`
       ),
       api.get(`${process.env.REACT_APP_API_URL}/api/branch/getBranchList`),
     ]);
@@ -85,12 +99,8 @@ export default class BankLedger extends Component {
         date: settleDate,
         debit_amount: selectedLedger.debit_amount
       });
-
-      const itemList = await api.get(
-        `${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`
-      );
+      this.fetchSalesLedger(1);
       this.setState({
-        itemList: itemList.data.data,
         showSettleModal: false,
         selectedLedger: null,
       });
@@ -197,11 +207,8 @@ export default class BankLedger extends Component {
           payload
         );
       }
-
-      const itemList = await api.get(
-        `${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`
-      );
-      this.setState({ itemList: itemList.data.data, addLedgerModal: false });
+      this.fetchSalesLedger(1);
+      this.setState({ addLedgerModal: false });
     } catch (err) {
       console.error("Error adding ledger entry:", err);
     }
@@ -212,10 +219,7 @@ export default class BankLedger extends Component {
       await api.delete(
         `${process.env.REACT_APP_API_URL}/api/sale/deleteLedger/${ledgerId}`
       );
-      const itemList = await api.get(
-        `${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList`
-      );
-      this.setState({ itemList: itemList.data.data });
+      this.fetchSalesLedger(1);
     }
   };
 
@@ -571,31 +575,31 @@ export default class BankLedger extends Component {
 
   handlePageChange = (newPage) => {
     if (newPage > 0 && newPage <= this.state.totalPages) {
-      this.setState({ page: newPage }, () => {
+      this.setState({ currentPage: newPage }, () => {
         this.fetchSalesLedger(newPage);
       });
     }
   };
 
   renderPagination() {
-    const { page, totalPages } = this.state;
+    const { currentPage, totalPages } = this.state;
     return (
       <div>
         <button
           className="btn btn-primary"
-          onClick={() => this.handlePageChange(page - 1)}
-          disabled={page === 1}
+          onClick={() => this.handlePageChange(currentPage - 1)}
+          disabled={currentPage === 1}
         >
           Prev
         </button>
         <span>
           {" "}
-          Page {page} of {totalPages}{" "}
+          Page {currentPage} of {totalPages}{" "}
         </span>
         <button
           className="btn btn-primary"
-          onClick={() => this.handlePageChange(page + 1)}
-          disabled={page === totalPages}
+          onClick={() => this.handlePageChange(currentPage + 1)}
+          disabled={currentPage === totalPages}
         >
           Next
         </button>
@@ -643,9 +647,36 @@ export default class BankLedger extends Component {
                           />
                         </button>
                       </div>
-                      <button className="btn btn-success mb-3" onClick={this.downloadCSV}>
-                        Download
+                      
+                    <div className="d-flex justify-content-between align-items-center my-6">                    
+                      <div>
+                        <label>From:</label>
+                        <input
+                          type="date"
+                          className="form-control"
+                          value={this.state.from}
+                          onChange={(e) => this.setState({ from: e.target.value })}
+                        />
+                      </div>
+
+                      <div>
+                        <label>To:</label>
+                        <input
+                          type="date"
+                          className="form-control"
+                          value={this.state.to}
+                          onChange={(e) => this.setState({ to: e.target.value })}
+                        />
+                      </div>
+                      <button className="btn btn-primary" onClick={this.handleSearch}>
+                        Search
                       </button>
+
+                    <button className="btn btn-success" onClick={this.downloadCSV}>
+                        Download
+                    </button>
+                    </div>
+                    <hr/>
                       {loading ? (
                         <h3 className="text-center">Loading...</h3>
                       ) : itemList.length ? (
