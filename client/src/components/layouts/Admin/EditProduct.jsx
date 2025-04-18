@@ -282,7 +282,7 @@ class EditProduct extends Component {
                                 />
                               </div>
                               <div className="col">
-                                <label>Selling Value</label>
+                                <label>Incentive Value</label>
                                 <input
                                   type="number"
                                   value={this.state.incentive_value}

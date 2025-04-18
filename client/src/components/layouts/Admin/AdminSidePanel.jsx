@@ -198,6 +198,13 @@ export default class SidePanel extends Component {
             </a>
             <div className="collapse" id="submenu3" aria-expanded="false">
               <ul className="flex-column pl-2 nav list-group">
+              {/* <Link to="/quotation" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                <i class="fas fa-cart-plus mr-2"
+                style={{ fontSize: "11px" }}></i>
+                {currLocation === "quotation" ? <b>Quotation</b> : "Quotation"}
+                </li>
+              </Link> */}
                 <Link to="/viewSales/wgst" style={{ textDecoration: "none" }}>
                 <li className="list-group-item text-dark border-0 my-1 myList nav-item">
                 <i class="fas fa-cart-arrow-down mr-4"
@@ -249,21 +256,28 @@ export default class SidePanel extends Component {
               <Link to="/dayBook" style={{ textDecoration: "none" }}>
                 <li className="list-group-item text-dark border-0 my-1 myList nav-item">
                   <i className="fas fa-book mr-3" style={{ fontSize: "13px" }}></i>
-                  {currLocation === "dayBook" ? <b>Day Book Report</b> : "Day Book Report"}
+                  {currLocation === "dayBook" ? <b>Day Close</b> : "Day Close"}
                 </li>
               </Link>
 
               <Link to="/payroll" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                   <i className="fas fa-chart-line mr-3" style={{ fontSize: "13px" }}></i>
-                  {currLocation === "payroll" ? <b>Profit/Loss Report</b> : "Profit/Loss Report"}
+                  {currLocation === "payroll" ? <b>Profit/Loss</b> : "Profit/Loss"}
+                </li>
+              </Link>
+
+              <Link to="/incentiveReport" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                  <i className="fas fa-hand-holding-usd mr-3" style={{ fontSize: "13px" }}></i>
+                  {currLocation === "incentiveReport" ? <b>Incentive</b> : "Incentive"}
                 </li>
               </Link>
 
               <Link to="/creditReport" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                   <i className="fas fa-hand-holding-usd mr-3" style={{ fontSize: "13px" }}></i>
-                  {currLocation === "creditReport" ? <b>Credit Report</b> : "Credit Report"}
+                  {currLocation === "creditReport" ? <b>Credit</b> : "Credit"}
                 </li>
               </Link>
 
@@ -277,14 +291,14 @@ export default class SidePanel extends Component {
               <Link to="/stockReport" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                   <i className="fas fa-boxes mr-3" style={{ fontSize: "13px" }}></i>
-                  {currLocation === "stockReport" ? <b>Stock Report</b> : "Stock Report"}
+                  {currLocation === "stockReport" ? <b>Stock</b> : "Stock"}
                 </li>
               </Link>
 
               <Link to="/saleReport" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                   <i className="fas fa-receipt mr-3" style={{ fontSize: "13px" }}></i>
-                  {currLocation === "saleReport" ? <b>Sale Report</b> : "Sale Report"}
+                  {currLocation === "saleReport" ? <b>Sale</b> : "Sale"}
                 </li>
               </Link>       
               </ul>

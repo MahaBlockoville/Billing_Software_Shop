@@ -29,18 +29,18 @@ export default class SaleReport extends Component {
   
     rawList.forEach((entry) => {
       entry.product_list.forEach((product) => {
-        const labelParts = product.selectionOption.label.split(" - ");
-        const [brand = '', model = '', , , imeiLabel = ''] = labelParts;
-  
+        const labelParts = product.selectionOption.label.split("-");
+        const [brand = '', model = '', variant = '' , color = '', imeiLabel = ''] = labelParts;
+        const discount_amount = product.selling_value - product.discount;
         saleList.push({
           name: brand.trim(),
           model: model.trim(),
-          color: '', // Add logic if color exists somewhere
-          variant: '', // Add logic if variant exists somewhere
+          color: color.trim(), // Add logic if color exists somewhere
+          variant: variant.trim(), // Add logic if variant exists somewhere
           imei_number: product.imei_number || '',
           gst_percentage: product.gst_percentage,
-          purchase_value: '', // If available
-          selling_value: product.selling_value,
+         // discount: product.discount,
+          selling_value: discount_amount,
           type: entry.type,
           doi: entry.dos,
           branch: product.branch || '',
@@ -56,18 +56,19 @@ export default class SaleReport extends Component {
   
     filteredRawList.forEach((entry) => {
       entry.product_list.forEach((product) => {
-        const labelParts = product.selectionOption.label.split(" - ");
-        const [brand = '', model = '', , , imeiLabel = ''] = labelParts;
-  
+        const labelParts = product.selectionOption.label.split("-");
+        const [brand = '', model = '', variant = '' , color = '', imeiLabel = ''] = labelParts;
+        const discount_amount = product.selling_value - product.discount;
+
         saleList.push({
           name: brand.trim(),
           model: model.trim(),
-          color: '', // Add logic if needed
-          variant: '',
+          color: color.trim(), // Add logic if needed
+          variant: variant.trim(),
           imei_number: product.imei_number || '',
           gst_percentage: product.gst_percentage,
-          purchase_value: '',
-          selling_value: product.selling_value,
+         // discount: product.discount,
+          selling_value: discount_amount,
           type: entry.type,
           doi: entry.dos,
           branch: product.branch || '',
@@ -202,12 +203,6 @@ export default class SaleReport extends Component {
           {
             label: 'GST',
             field: 'gst_percentage',
-            sort: 'asc',
-            width: 100
-          },
-          {
-            label: 'Purchase Value',
-            field: 'purchase_value',
             sort: 'asc',
             width: 100
           },

@@ -20,6 +20,8 @@ const Expense = require("../models/expense.model");
 const SaleHistory = require("../models/saleHistory.model");
 const mongoose = require('mongoose');
 const roleMiddleware = require("../middleware/role");
+const Ledger = require("../models/ledger.model");
+const { Types } = require("mongoose");  
 
 // @desc: register a user
 router.post("/register", async (req, res) => {
@@ -411,28 +413,25 @@ router.post("/addExpense", auth, async (req, res) => {
   }
 });
 
-
-
-// @desc: get list of all inward
-router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
+//@desc: get list of all inward
+router.get("/getProfitLoss", auth, roleMiddleware, async (req, res) => {
   let dayBookData;
   console.log(req.query.from_date, moment().format('MMMM'));
   if(req.query.from_date || req.query.to_date) {
     const query = {};
     const sales_query = {};
     const expense_query = {};
-
     if (Array.isArray(req.userQuery)) {
-      query.userid =  { $in: req.userQuery };
-      sales_query.userid =  { $in: req.userQuery };
-      expense_query.userid =  { $in: req.userQuery };
+      query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
+      sales_query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
+      expense_query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
     }else {
-      query.userid = req.userQuery;
-      sales_query.userid = req.userQuery;
-      expense_query.userid = req.userQuery;
+      query.userid = Types.ObjectId(req.userQuery);
+      sales_query.userid = Types.ObjectId(req.userQuery);
+      expense_query.userid = Types.ObjectId(req.userQuery);
     }
     if (req.query.from_date != undefined && req.query.from_date != "") {
-      expense_query.doe = { $gte: moment(req.query.from_date).format('Y-MM-DD') };
+      expense_query.dol = { $gte: moment(req.query.from_date).format('Y-MM-DD') };
 
       sales_query.dos = { $gte: moment(req.query.from_date).format('Y-MM-DD') };
       sales_query.type = {$in: ['wgstReturn', 'wogstReturn']}
@@ -440,7 +439,7 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
       query.doi = { $gte: moment(req.query.from_date).format('Y-MM-DD') };
       query.type = {$in: ['firstPurchase', 'secondPurchase']}
     }else {
-      expense_query.doe = { $gte: moment().format('Y-MM-DD') };
+      expense_query.dol = { $gte: moment().format('Y-MM-DD') };
 
       sales_query.dos = { $gte: moment().format('Y-MM-DD') };
       sales_query.type = {$in: ['wgstReturn', 'wogstReturn']}
@@ -449,24 +448,24 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
       query.type = {$in: ['firstPurchase', 'secondPurchase']}
     }
     if (req.query.to_date != undefined && req.query.to_date != "") {
-      expense_query.doe = { $lte: moment(req.query.to_date).format('Y-MM-DD') };
+      expense_query.dol = { $lte: moment(req.query.to_date).format('Y-MM-DD') };
 
       sales_query.dos = { $lte: moment(req.query.to_date).format('Y-MM-DD') };
-      sales_query.type = {$in: ['wgstReturn', 'wogstReturn']}
+      sales_query.type = {$in: ['wgst', 'wogst']}
 
       query.doi = { $lte: moment(req.query.to_date).format('Y-MM-DD') };
       query.type = {$in: ['firstPurchase', 'secondPurchase']}
     }else {
-      expense_query.doe = { $lte: moment().format('Y-MM-DD') };
+      expense_query.dol = { $lte: moment().format('Y-MM-DD') };
 
       sales_query.dos = { $lte: moment().format('Y-MM-DD') };
-      sales_query.type = {$in: ['wgstReturn', 'wogstReturn']}
+      sales_query.type = {$in: ['wgst', 'wogst']}
 
       query.doi = { $lte: moment().format('Y-MM-DD') };
       query.type = {$in: ['firstPurchase', 'secondPurchase']}
     }
     if (req.query.from_date != undefined && req.query.from_date != "" && req.query.to_date != undefined && req.query.to_date != "") {
-      expense_query.doe = {
+      expense_query.dol = {
         $gte: moment(req.query.from_date).format('YYYY-MM-DD'),
         $lte: moment(req.query.to_date).format('YYYY-MM-DD')
       };
@@ -475,7 +474,7 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
         $gte: moment(req.query.from_date).format('Y-MM-DD'),
         $lte: moment(req.query.to_date).format('YYYY-MM-DD')
       };
-      sales_query.type = {$in: ['wgstReturn', 'wogstReturn']}
+      sales_query.type = {$in: ['wgst', 'wogst']}
 
       query.doi = { 
         $gte: moment(req.query.from_date).format('Y-MM-DD'),
@@ -484,7 +483,7 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
       query.type = {$in: ['firstPurchase', 'secondPurchase']}
     }
     if(req.query.branch) {
-      expense_query.doe = req.query.branch;
+      expense_query.dol = req.query.branch;
 
       sales_query.dos = req.query.branch;
 
@@ -492,45 +491,228 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
     }
     console.log(query);
     const inwardList = await InWard.find(query);
-    //console.log(inwardList);
-
+    console.log(inwardList);
+    console.log(sales_query);
     const salesList = await Sale.find(sales_query);
-    //console.log(salesList);
-
-    const expenseList = await Expense.find(expense_query);
-    //console.log(expenseList);
+    console.log(salesList);
+    expense_query.payment_type = {$in: ['debit', 'scheme']};
+    console.log(expense_query);
+    const expenseList = await Ledger.find(expense_query);
+    console.log(expenseList);
 
     dayBookData = inwardList.concat(salesList);
     res.send({
       dayBookData: dayBookData,
       expenseList: expenseList
     });
-  }else {
+  }
+});
 
-    let sales_query = {
-      dos: moment().format('Y-MM-DD')
-    }
-    let query = {
-      doi: moment().format('Y-MM-DD')
-    }
+// @desc: get list of all inward
+router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
+  const today = moment().format("YYYY-MM-DD");
+  const yesterday = moment().subtract(1, "days").format("YYYY-MM-DD");
 
-    if (Array.isArray(req.userQuery)) {
-      query.userid =  { $in: req.userQuery };
-      sales_query.userid =  { $in: req.userQuery };
+  let userMatch = {};
+  if (Array.isArray(req.userQuery)) {
+    userMatch = { userid: { $in: req.userQuery.map((id) => Types.ObjectId(id)) } };
+  } else {
+    userMatch = { userid: Types.ObjectId(req.userQuery) };
+  }
+
+  // 🔹 Query for today's inward (expenses)
+  const expenseQueryToday = {
+    ...userMatch,
+    dol: today,
+    payment_type: { $in: ["debit"] },
+  };
+
+  // 🔹 Query for yesterday's inward (expenses)
+  const expenseQueryYesterday = {
+    ...userMatch,
+    dol: yesterday,
+    payment_type: { $in: ["debit"] },
+  };
+
+  // 🔹 Get today's expenses (debit)
+  const todayExpenses = await Ledger.find(expenseQueryToday);
+  const totalTodayExpense = todayExpenses.reduce((sum, item) => {
+    return sum + parseFloat(item?.debit_amount || 0);
+  }, 0);
+
+  // 🔹 Get yesterday's expenses (debit)
+  const yesterdayExpenses = await Ledger.find(expenseQueryYesterday);
+  const totalYesterdayExpense = yesterdayExpenses.reduce((sum, item) => {
+    return sum + parseFloat(item?.debit_amount || 0);
+  }, 0);
+
+  // 🔹 Get today's sales
+  const todaySales = await Sale.aggregate([
+    { $match: { ...userMatch, dos: today } },
+    { $unwind: "$product_list" },
+    {
+      $project: {
+        _id: 1,
+        dos: 1,
+        tenure: 1,
+        finance_name: 1,
+        payment_type: 1,
+        "product_list.selling_value": 1,
+        "product_list.discount": 1,
+      },
+    },
+  ]);
+  const totalTodaySale = todaySales.reduce((sum, item) => {
+    if(item.payment_type == 'EMI' || item.payment_type == 'Credit') {
+      return sum + parseFloat((item?.tenure - item.product_list?.discount)|| 0);
     }else {
-      query.userid = req.userQuery;
-      sales_query.userid = req.userQuery;
+      return sum + parseFloat((item.product_list?.selling_value - item.product_list?.discount)|| 0);
     }
+  }, 0);
 
-    if(req.query.branch) {
-      sales_query.dos = req.query.branch;
-      query.doi = req.query.branch;
+  // 🔹 Get yesterday's sales
+  const yesterdaySales = await Sale.aggregate([
+    { $match: { ...userMatch, dos: yesterday } },
+    { $unwind: "$product_list" },
+    {
+      $project: {
+        _id: 1,
+        dos: 1,
+        tenure: 1,
+        finance_name: 1,
+        payment_type: 1,
+        "product_list.selling_value": 1,
+        "product_list.discount": 1,
+      },
+    },
+  ]);
+  
+  const totalYesterdaySale = yesterdaySales.reduce((sum, item) => {
+    if(item.payment_type == 'EMI' || item.payment_type == 'Credit') {
+      return sum + parseFloat((item?.tenure - item.product_list?.discount)|| 0);
+    }else {
+      return sum + parseFloat((item.product_list?.selling_value - item.product_list?.discount)|| 0);
     }
+  }, 0);
+  console.log("totalTodaySale", totalTodaySale);
+  console.log("totalTodayExpense", totalTodayExpense);
+  // 🔹 Calculate balances
+  const opening_balance = (totalYesterdaySale - totalYesterdayExpense).toFixed(2);
+  const closing_balance = (totalTodaySale - totalTodayExpense).toFixed(2);
 
-    const inwardList = await InWard.find(query);
-    const salesList = await Sale.find(sales_query);
-    dayBookData = inwardList.concat(salesList);
-    res.send(dayBookData);
+  // 🔹 Fetch today's Day Book data
+  const salesList = await Sale.aggregate([
+    { $match: { ...userMatch, dos: today } },
+    { $unwind: "$product_list" },
+    {
+      $project: {
+        _id: 1,
+        dos: 1,
+        name: 1,
+        phone: 1,
+        address: 1,
+        sales_person: 1,
+        invoice_id: 1,
+        finance_name: 1,
+        payment_type: 1,
+        tenure: 1,
+        "product_list.selectionOption": 1,
+        "product_list.imei_number": 1,
+        "product_list.branch": 1,
+        "product_list.category": 1,
+        "product_list.discount": 1,
+        "product_list.selling_value": 1,
+        "product_list.gst_percentage": 1,
+      },
+    },
+  ]);
+
+  const inwardList = await Ledger.find(expenseQueryToday);
+
+  const dayBookData = inwardList.concat(salesList);
+
+  // 🔹 Final Response
+  res.send({
+    opening_balance,
+    closing_balance,
+    data: dayBookData,
+  });
+});
+
+router.get('/incentiveReport', auth, roleMiddleware, async (req, res) => {
+  try {
+    const query = {};
+    if (Array.isArray(req.userQuery)) {
+      query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
+    }else {
+      query.userid = Types.ObjectId(req.userQuery);
+    }
+    const report = await Sale.aggregate([
+      { $match: query },  // Step 1: Match records
+      { $unwind: "$product_list" },
+      {
+        $lookup: {
+          from: "products",
+          let: { rawLabel: "$product_list.selectionOption.label" },
+          pipeline: [
+            {
+              $addFields: {
+                trimmedLabel: {
+                  $reduce: {
+                    input: { $slice: [{ $split: ["$$rawLabel", "-"] }, 4] },
+                    initialValue: "",
+                    in: {
+                      $cond: [
+                        { $eq: ["$$value", ""] },
+                        { $trim: { input: "$$this" } },
+                        { $concat: ["$$value", " - ", { $trim: { input: "$$this" } }] }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            {
+              $match: {
+                $expr: {
+                  $eq: [
+                    {
+                      $concat: [
+                        { $trim: { input: "$name" } },
+                        " - ",
+                        { $trim: { input: "$model" } },
+                        " - ",
+                        { $trim: { input: "$variant" } },
+                        " - ",
+                        { $trim: { input: "$color" } }
+                      ]
+                    },
+                    "$trimmedLabel"
+                  ]
+                }
+              }
+            }
+          ],
+          as: "product_info"
+        }
+      },          
+      { $unwind: "$product_info" },
+      {
+        $project: {
+          sales_person: 1,
+          branch: "$product_list.branch",
+          product_name: "$product_list.selectionOption.label",
+          incentive_value: "$product_info.incentive_value",
+          selling_value: "$product_list.selling_value",
+          date: "$created_at"
+        }
+      }
+    ]);
+console.log('incentiveReport', report);
+    res.json({ success: true, data: report });
+  } catch (error) {
+    console.error("Incentive Report Error:", error);
+    res.status(500).json({ success: false, message: "Internal Server Error" });
   }
 });
 

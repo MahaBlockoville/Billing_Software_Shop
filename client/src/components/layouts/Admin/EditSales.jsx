@@ -234,6 +234,8 @@ class EditSales extends Component {
     this.setState({ [e.target.name]: e.target.value });
   };
 
+  onInitialSelect = (initial_amount_type) => this.setState({ initial_amount_type });
+
   onEmpSelect = (sales_person) => this.setState({ sales_person });
 
   onCancel = (e) => {

@@ -56,6 +56,8 @@ import AddSaleProcut from "./components/layouts/AddSaleProcut";
 import CreditReport from "./components/layouts/Admin/Reports/CreditReport";
 import BankLedger from "./components/layouts/Admin/Reports/BankLedger";
 import SaleReport from "./components/layouts/Admin/SaleReport";
+import SalePersonReport from "./components/layouts/Admin/Reports/SalePersonReport";
+import QuotationList from "./components/layouts/Quotation";
 
 export default class App extends Component {
   render() {
@@ -153,6 +155,16 @@ export default class App extends Component {
                 exact
                 path="/viewSalesHistory/:id"
                 component={ViewSaleHistory}
+              />
+              <Route
+                exact
+                path="/incentiveReport"
+                component={SalePersonReport}
+              />
+              <Route
+                exact
+                path="/quotation"
+                component={QuotationList}
               />
               
               <Route component={PageNotFound} />
