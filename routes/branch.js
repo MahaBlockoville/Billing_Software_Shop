@@ -6,6 +6,7 @@ const Branch = require("../models/branch.model");
 const InWard = require("../models/inward.model");
 const Sale = require("../models/sale.model");
 const Supplier = require("../models/supplier.model");
+const { Types } = require("mongoose");
 
 // @desc: get branch a user
 router.get("/getBranchUser/:name", async (req, res) => {
@@ -87,10 +88,10 @@ router.get("/getBranchList", auth, roleMiddleware, async (req, res) => {
   let branchList;
   if (Array.isArray(req.userQuery)) {
     branchList = await Branch.find({
-      adminid: { $in: req.userQuery },
+      adminid: { $in: req.userQuery.map((id) => Types.ObjectId(id)) },
     });
   }else {
-    branchList = await Branch.find({ adminid: req.userQuery });
+    branchList = await Branch.find({ adminid: Types.ObjectId(req.userQuery) });
   }
   res.send(branchList);
 });
@@ -113,9 +114,9 @@ router.get("/getBranchDataByName/:name", auth, roleMiddleware, async (req, res) 
     console.log("filter", filter);
 
     if (Array.isArray(req.userQuery)) {
-      filter.adminid =  { $in: req.userQuery };
+      filter.adminid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
   }else {
-      filter.adminid = req.userQuery;
+      filter.adminid = Types.ObjectId(req.userQuery);
   }
 
   console.log("filter", filter);
@@ -151,9 +152,9 @@ router.post("/searchBranch", auth, roleMiddleware, async (req, res) => {
       };
 
     if (Array.isArray(req.userQuery)) {
-    search_query.adminid =  { $in: req.userQuery };
+    search_query.adminid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
     }else {
-    search_query.adminid = req.userQuery;
+    search_query.adminid = Types.ObjectId(req.userQuery);
     }
 
     Branch.find(search_query)

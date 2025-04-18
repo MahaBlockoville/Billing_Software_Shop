@@ -107,9 +107,9 @@ router.post("/searchInward", auth, roleMiddleware, async (req, res) => {
 router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
     const query = {}
     if (Array.isArray(req.userQuery)) {
-    query.userid =  { $in: req.userQuery };
+    query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
     }else {
-    query.userid = req.userQuery;
+    query.userid = Types.ObjectId(req.userQuery);
     }
     if(req.query.type) {
       query.type = req.query.type
@@ -135,9 +135,9 @@ router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
     const query = {}
     console.log("req.userQuery", req.userQuery);
     if (Array.isArray(req.userQuery)) {
-    query.userid =  { $in: req.userQuery };
+    query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
     }else {
-      query.userid = {$in: req.userQuery};
+      query.userid = {$in: Types.ObjectId(req.userQuery)};
     }
     if(req.query.type) {
       query.type = req.query.type
@@ -222,7 +222,7 @@ router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
           }
         ]);
         
-      console.log('================================', inward_list_data)
+     // console.log('================================', inward_list_data)
       res.json(inward_list_data);
     } catch (err) {
       res.status(500).json({ error: err.message });

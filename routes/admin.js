@@ -490,16 +490,18 @@ router.get("/getProfitLoss", auth, roleMiddleware, async (req, res) => {
       query.doi = req.query.branch;
     }
     console.log(query);
-    const inwardList = await InWard.find(query);
+    const inwardList = await InWard.find(query).sort({ dol: -1 });  // Assuming 'dol' is the date field
     console.log(inwardList);
+    
     console.log(sales_query);
-    const salesList = await Sale.find(sales_query);
+    const salesList = await Sale.find(sales_query).sort({ dos: -1 });  // Assuming 'dos' is the date field
     console.log(salesList);
-    expense_query.payment_type = {$in: ['debit', 'scheme']};
+    
+    expense_query.payment_type = { $in: ['debit', 'scheme'] };
     console.log(expense_query);
-    const expenseList = await Ledger.find(expense_query);
+    const expenseList = await Ledger.find(expense_query).sort({ dol: -1 }); // Assuming 'dol' is the date field
     console.log(expenseList);
-
+    
     dayBookData = inwardList.concat(salesList);
     res.send({
       dayBookData: dayBookData,
@@ -841,9 +843,9 @@ router.get("/getStockTransfer", auth, roleMiddleware, async (req, res) => {
   try {
     let user_query = { status: 'stockTransfer' };
     if (Array.isArray(req.userQuery)) {   
-      user_query.adminid = { $in: req.userQuery };
+      user_query.adminid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
     } else {
-      user_query.adminid = req.userQuery;
+      user_query.adminid = Types.ObjectId(req.userQuery);
     }
     const data = await InWard.find(
       user_query

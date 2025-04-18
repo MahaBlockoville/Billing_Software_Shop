@@ -109,38 +109,36 @@ export default class ViewProduct extends Component {
     }
   };
 
-  onCancel = (e) => {
-    e.preventDefault();
-    this.props.history.push("/viewInWards");
-  };
-
   handlePageChange = (newPage) => {
+    console.log('newpage', newPage);
+    console.log('newpage totalPages', this.state.totalPages);
+
     if (newPage > 0 && newPage <= this.state.totalPages) {
-      this.setState({ page: newPage }, () => {
+      this.setState({ currentPage: newPage }, () => {
         this.fetchProducts(newPage);
       });
     }
   };
 
   renderPagination() {
-    const { page, totalPages } = this.state;
+    const { currentPage, totalPages } = this.state;
     return (
       <div>
         <button
           className="btn btn-primary"
-          onClick={() => this.handlePageChange(page - 1)}
-          disabled={page === 1}
+          onClick={() => this.handlePageChange(currentPage - 1)}
+          disabled={currentPage === 1}
         >
           Prev
         </button>
         <span>
           {" "}
-          Page {page} of {totalPages}{" "}
+          Page {currentPage} of {totalPages}{" "}
         </span>
         <button
           className="btn btn-primary"
-          onClick={() => this.handlePageChange(page + 1)}
-          disabled={page === totalPages}
+          onClick={() => this.handlePageChange(currentPage + 1)}
+          disabled={currentPage === totalPages}
         >
           Next
         </button>

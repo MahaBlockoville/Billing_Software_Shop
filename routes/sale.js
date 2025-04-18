@@ -7,6 +7,7 @@ const Sale = require("../models/sale.model");
 const moment  = require('moment');
 const SaleHistory = require("../models/saleHistory.model");
 const Ledger = require("../models/ledger.model");
+const { Types } = require("mongoose");
 
 // @desc: add addSale by admin
 function formatUsername(username) {  
@@ -128,9 +129,9 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
             'product.name': req.params.name, 'product.model': req.params.model
         }
         if (Array.isArray(req.userQuery)) {
-            filter.userid =  { $in: req.userQuery };
+            filter.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
         }else {
-            filter.userid = req.userQuery;
+            filter.userid = Types.ObjectId(req.userQuery);
         }
 
       const productCount = await InWard.countDocuments(filter)
@@ -161,9 +162,9 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
         type: {$in: ['wgst', 'wogst']}
       }
       if (Array.isArray(req.userQuery)) {
-        filter.userid =  { $in: req.userQuery };
+        filter.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
         }else {
-            filter.userid = req.userQuery;
+            filter.userid = Types.ObjectId(req.userQuery);
         }
       const salesCount = await Sale.countDocuments(filter)
       const invoice_id = process.env.INVOICE_ID + '/00' + (parseInt(salesCount) + 1);       
@@ -206,9 +207,9 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
   router.get("/getSaleCount", auth, roleMiddleware, async (req, res) => {
     let query = {};
     if (Array.isArray(req.userQuery)) {
-        query.userid =  { $in: req.userQuery };
+        query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
     }else {
-        query.userid = req.userQuery;
+        query.userid = Types.ObjectId(req.userQuery);
     }
     console.log('moment', moment().format('Y-MM-DD'));
     query.type = {$in: ['wgst', 'wogst']}
@@ -272,73 +273,134 @@ router.get("/returnSale/:id/:type", async (req, res) => {
   }
 });
 
-
-// @desc: get list of all sales
 router.get("/getSalesLedgerList", auth, roleMiddleware, async (req, res) => {
   try {
-    const { Types } = require("mongoose");  
+    const matchStage = {};
+
+    // Filter by user(s)
+    if (Array.isArray(req.userQuery)) {
+      matchStage.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
+    } else if (req.userQuery) {
+      matchStage.userid = Types.ObjectId(req.userQuery);
+    }
+
+    const { from, to } = req.query;
+    const dateFilterExpr = [];
+
+    if (from) {
+      dateFilterExpr.push({ $gte: [{ $toDate: "$dol" }, new Date(from)] });
+    }
+    if (to) {
+      dateFilterExpr.push({ $lte: [{ $toDate: "$dol" }, new Date(to)] });
+    }
+
+    const groupedResult = await Ledger.aggregate([
+      { $match: matchStage },
+      {
+        $addFields: {
+          dolDate: { $toDate: "$dol" } // convert string to date
+        }
+      },
+      ...(dateFilterExpr.length
+        ? [{ $match: { $expr: { $and: dateFilterExpr } } }]
+        : []
+      ),
+      {
+        $facet: {
+          withLedgerId: [
+            { $match: { ledgerid: { $exists: true, $ne: null } } },
+            { $sort: { created_at: -1 } },
+            {
+              $group: {
+                _id: "$ledgerid",
+                latestEntry: { $first: "$$ROOT" }
+              }
+            },
+            { $replaceRoot: { newRoot: "$latestEntry" } }
+          ],
+          withoutLedgerId: [
+            { $match: { ledgerid: { $exists: false } } },
+            { $sort: { created_at: -1 } }
+          ]
+        }
+      },
+      {
+        $project: {
+          allRecords: {
+            $setUnion: ["$withLedgerId", "$withoutLedgerId"]
+          }
+        }
+      },
+      { $unwind: "$allRecords" },
+      { $replaceRoot: { newRoot: "$allRecords" } },
+      { $sort: { created_at: -1 } }
+    ]);
+
+    res.send({ data: groupedResult });
+
+  } catch (err) {
+    console.error("Error:", err);
+    res.status(500).send({ error: "Server error" });
+  }
+});
+
+
+// @desc: get list of all sales
+router.get("/getSalesLedgerListWithPagination", auth, roleMiddleware, async (req, res) => {
+  try {
     const matchStage = {};  
     if (Array.isArray(req.userQuery)) {  
       matchStage.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };  
     } else if (req.userQuery) {  
       matchStage.userid = Types.ObjectId(req.userQuery);  
     }  
-
-    // Pagination variables  
-    const page = parseInt(req.query.page) || 1;  
-    const limit = parseInt(req.query.limit) || 100;  
-    const skip = (page - 1) * limit;  
-    // Updated aggregation pipeline  
-    const groupedResult = await Ledger.aggregate([  
-      { $match: matchStage },  // Step 1: Match records  
-
-      {  
-        $facet: {  
-          // Facet for records with a ledgerid  
-          withSaleId: [  
-            { $match: { ledgerid: { $exists: true, $ne: null } } },  // Step 2: Match records with ledgerid  
-            { $sort: { created_at: -1 } },                          // Step 3: Sort by created_at  
-            {  
-              $group: {  
-                _id: "$ledgerid",                                   // Step 4: Group by ledgerid  
-                latestEntry: { $first: "$$ROOT" }                // Step 5: Get the latest entry for each ledgerid  
-              }  
-            },  
-            { $replaceRoot: { newRoot: "$latestEntry" } }        // Step 6: Replace the root  
-          ],  
-          // Facet for records without a ledgerid  
-          withoutSaleId: [  
-            { $match: { ledgerid: { $exists: false } } },          // Match records without ledgerid  
-            { $sort: { created_at: -1 } },                       // Sort by created_at  
-            { $skip: skip },                                      // Skip for pagination  
-            { $limit: limit }                                     // Limit the number of records  
-          ]  
-        }  
-      },  
-      // Step 10: Combine the results from both facets.   
-      {  
-        $project: {   
-          allRecords: {  
-            $setUnion: ["$withSaleId", "$withoutSaleId"]  
-          }  
-        }  
-      },  
-      // Step 11: Unwind the combined records  
-      { $unwind: "$allRecords" },  
-      // Step 12: Reshape the output to get all records  
-      { $replaceRoot: { newRoot: "$allRecords" } },   
-      // Step 13: Sort combined records by created_at in descending order  
-      { $sort: { created_at: -1 } }, // Ensure sorting in descending order  
-      // Step 14: Apply pagination after combining  
-      { $skip: skip },   // Skip for pagination  
-      { $limit: limit }  // Limit the number of records  
-    ]);  
-
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const skip = (page - 1) * limit;
+    
+    const groupedResult = await Ledger.aggregate([
+      { $match: matchStage },
+    
+      {
+        $facet: {
+          withLedgerId: [
+            { $match: { ledgerid: { $exists: true, $ne: null } } },
+            { $sort: { created_at: -1 } },
+            {
+              $group: {
+                _id: "$ledgerid",
+                latestEntry: { $first: "$$ROOT" }
+              }
+            },
+            { $replaceRoot: { newRoot: "$latestEntry" } }
+          ],
+          withoutLedgerId: [
+            { $match: { ledgerid: { $exists: false } } },
+            { $sort: { created_at: -1 } }
+          ]
+        }
+      },
+      {
+        $project: {
+          allRecords: {
+            $setUnion: ["$withLedgerId", "$withoutLedgerId"]
+          }
+        }
+      },
+      { $unwind: "$allRecords" },
+      { $replaceRoot: { newRoot: "$allRecords" } },
+      { $sort: { created_at: -1 } },
+      { $skip: skip },
+      { $limit: limit }
+    ]);
+    
     const totalCountAgg = await Ledger.aggregate([
       { $match: matchStage },
-      { $group: { _id: "$ledgerid" } },
+     // { $group: { _id: "$ledgerid" } },
       { $count: "total" }
     ]);
+
+    console.log("totalCountAgg", totalCountAgg);
     
     const totalItems = totalCountAgg[0]?.total || 0;
 
@@ -414,11 +476,13 @@ router.get(
 
 // @desc: get list of all sales
 router.get("/getSalesList", auth, roleMiddleware, async (req, res) => {
-  const query = {}
-  if (Array.isArray(req.userQuery)) {
-    query.userid =  { $in: req.userQuery };
-    }else {
-    query.userid = req.userQuery;
+    const query = {};
+
+    // Handle userQuery
+    if (Array.isArray(req.userQuery)) {
+      query.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
+    } else if (req.userQuery) {
+      query.userid = Types.ObjectId(req.userQuery);
     }
   if(req.query.type) {
     if(req.query.type === 'wgst') {
@@ -448,9 +512,9 @@ router.get("/getSalesList", auth, roleMiddleware, async (req, res) => {
 router.get("/updateSalesList", auth, roleMiddleware, async (req, res) => {
     const query = {}
   if (Array.isArray(req.userQuery)) {
-    query.userid =  { $in: req.userQuery };
+    query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
     }else {
-    query.userid = req.userQuery;
+    query.userid = Types.ObjectId(req.userQuery);
     }
   const salesList = await Sale.find(query).sort({_id: -1});
   salesList.forEach( async (s) => {
@@ -532,9 +596,9 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
   };
 
   if (Array.isArray(req.userQuery)) {
-    filter.$and.push({userid :{ $in: req.userQuery }});
+    filter.$and.push({userid :{ $in: req.userQuery.map((id) => Types.ObjectId(id)) }});
     }else {
-    filter.$and.push({userid:req.userQuery});
+    filter.$and.push({userid: Types.ObjectId(req.userQuery)});
     }
   
   if(branch && branch !== 'All' && branch !== 'Select'){
@@ -568,9 +632,9 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
 router.get("/getSalesCreditReport", auth, roleMiddleware, async (req, res) => {
   const query = {}
   if (Array.isArray(req.userQuery)) {
-  query.userid =  { $in: req.userQuery };
+  query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
   }else {
-  query.userid = req.userQuery;
+  query.userid = Types.ObjectId(req.userQuery);
   }
   console.log(query);
   const page = parseInt(req.query.page) || 1;
