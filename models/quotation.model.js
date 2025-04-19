@@ -3,6 +3,9 @@ const mongoose = require("mongoose");
 const Schema = mongoose.Schema;
 
 const quotationSchema = new Schema({
+  name: {type: String },
+  phone: {type: String },
+  email: {type: String },
   userid: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }, // Added reference to Admin  
   product_list: { type: Array },
   invoice_id: { type: String },

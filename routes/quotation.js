@@ -11,40 +11,53 @@ function formatUsername(username) {
     .replace(/_/g, "");
 }
 
+
+
+// @desc: get a particular sales data
+router.get("/getQuotationData/:id", async (req, res) => {
+  try {
+    const quotation = await Quotation.findById(req.params.id);
+    res.json(quotation);
+  } catch (err) {
+    res.status(500).json(err);
+  }
+});
+
 router.post("/addQuotation", auth, roleMiddleware, async (req, res) => {
   try {
     let {
       productList,
-      tenure,
-      payment_type,
+      name,
+      phone,
       doq,
-      type,
+      address,
+      email,
       gst_number,
-      finance_name,
-      order_no,
-      initial_amount_type,
     } = req.body;
-    if (!payment_type || !doq) {
+    if (!name || !doq) {
       return res.status(400).json({ msg: "Please enter all the fields" });
     }
+    let userMatch = {};
+    if (Array.isArray(req.userQuery)) {
+      userMatch = {
+        userid: { $in: req.userQuery.map((id) => Types.ObjectId(id)) },
+      };
+    } else {
+      userMatch = { userid: Types.ObjectId(req.userQuery) };
+    }
     const quotationsCount = await Quotation.countDocuments({
-      type: { $in: ["wgst", "wogst"] },
+      ...userMatch,
+      type: { $in: ["wgst"] },
     });
     const invoice_id =
       formatUsername(req.userName) + "/00" + (parseInt(quotationsCount) + 1);
     if (!req.body.sale_id) {
       const newQuotationItem = new Quotation({
+        name, phone, email,address,
         gst_number,
         product_list: productList,
-        tenure,
-        payment_type,
-        dos,
-        type,
-        invoice_id,
-        finance_name,
-        order_no,
+        doq,
         userid: req.user,
-        initial_amount_type,
       });
       const savedQuotationItem = await newQuotationItem.save();
       res.json(savedQuotationItem);
@@ -90,6 +103,17 @@ router.get("/getQuotationList", auth, roleMiddleware, async (req, res) => {
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
+  }
+});
+
+
+router.delete("/deleteQuotation/:id", auth, async (req, res) => {
+  try {
+    await Quotation.findByIdAndDelete(req.params.id);
+    res.status(200).json({ success: true, message: "Quotation deleted successfully" });
+  } catch (err) {
+    console.error("Delete error:", err);
+    res.status(500).json({ success: false, message: "Server error" });
   }
 });
 

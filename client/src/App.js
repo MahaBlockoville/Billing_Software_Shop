@@ -58,6 +58,8 @@ import BankLedger from "./components/layouts/Admin/Reports/BankLedger";
 import SaleReport from "./components/layouts/Admin/SaleReport";
 import SalePersonReport from "./components/layouts/Admin/Reports/SalePersonReport";
 import QuotationList from "./components/layouts/Quotation";
+import GenerateQuotationsReport from "./components/layouts/Admin/GenerateQuotationReport";
+import SupplierReport from "./components/layouts/Admin/Reports/SupplierReport";
 
 export default class App extends Component {
   render() {
@@ -158,6 +160,12 @@ export default class App extends Component {
               />
               <Route
                 exact
+                path="/supplierReport"
+                component={SupplierReport}
+              />
+
+              <Route
+                exact
                 path="/incentiveReport"
                 component={SalePersonReport}
               />
@@ -166,6 +174,7 @@ export default class App extends Component {
                 path="/quotation"
                 component={QuotationList}
               />
+              <Route exact path="/quotationBill/:id" component={GenerateQuotationsReport} />
               
               <Route component={PageNotFound} />
             </Switch>

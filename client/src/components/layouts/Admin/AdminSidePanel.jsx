@@ -274,6 +274,13 @@ export default class SidePanel extends Component {
                 </li>
               </Link>
 
+              <Link to="/supplierReport" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                  <i className="fas fa-hand-holding-usd mr-3" style={{ fontSize: "13px" }}></i>
+                  {currLocation === "supplierReport" ? <b>Supplier</b> : "Supplier"}
+                </li>
+              </Link>
+
               <Link to="/creditReport" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                   <i className="fas fa-hand-holding-usd mr-3" style={{ fontSize: "13px" }}></i>

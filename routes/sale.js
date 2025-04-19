@@ -627,30 +627,42 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
 });
 
 
-
-// @desc: get list of all sales
 router.get("/getSalesCreditReport", auth, roleMiddleware, async (req, res) => {
-  const query = {}
+  const query = {};
   if (Array.isArray(req.userQuery)) {
-  query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
-  }else {
-  query.userid = Types.ObjectId(req.userQuery);
+    query.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
+  } else {
+    query.userid = Types.ObjectId(req.userQuery);
   }
-  console.log(query);
+
+  query.payment_type = 'Credit';
+
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
   const skip = (page - 1) * limit;
-  query.payment_type = 'Credit';
-  const salesList = await Sale.find(query)
-    .sort({_id: -1}) 
-    .skip(skip)
-    .limit(limit);
-  const totalItems = await Sale.countDocuments(query);
+
+  // Get all sales with type Credit
+  const salesList = await Sale.find(query).sort({ _id: -1 });
+
+  // Filter valid sales based on latest ledger entry
+  const filteredSales = [];
+
+  for (const sale of salesList) {
+    const lastLedger = await Ledger.findOne({ saleid: sale._id })
+      .sort({ created_at: -1 });
+    console.log('lastLedger',lastLedger);
+    if (lastLedger && lastLedger.debit_amount != 0 && lastLedger.is_settled === false) {
+      filteredSales.push(sale);
+    }
+  }
+
+  const paginatedSales = filteredSales.slice(skip, skip + limit);
+
   res.send({
-  totalItems,
-  totalPages: Math.ceil(totalItems / limit),
-  currentPage: page,
-  data: salesList
+    totalItems: filteredSales.length,
+    totalPages: Math.ceil(filteredSales.length / limit),
+    currentPage: page,
+    data: paginatedSales
   });
 });
 
