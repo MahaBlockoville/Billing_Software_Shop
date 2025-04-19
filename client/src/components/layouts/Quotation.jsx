@@ -250,6 +250,7 @@ export default class QuotationList extends Component {
                             style={{ fontSize: "20px" }}
                           />
                         </button>
+                        
                         <button className="btn btn-primary my-2" onClick={this.downloadCSV}>
                           Download
                         </button> 
