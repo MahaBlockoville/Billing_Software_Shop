@@ -198,13 +198,13 @@ export default class SidePanel extends Component {
             </a>
             <div className="collapse" id="submenu3" aria-expanded="false">
               <ul className="flex-column pl-2 nav list-group">
-              {/* <Link to="/quotation" style={{ textDecoration: "none" }}>
+              <Link to="/quotation" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                 <i class="fas fa-cart-plus mr-2"
                 style={{ fontSize: "11px" }}></i>
                 {currLocation === "quotation" ? <b>Quotation</b> : "Quotation"}
                 </li>
-              </Link> */}
+              </Link>
                 <Link to="/viewSales/wgst" style={{ textDecoration: "none" }}>
                 <li className="list-group-item text-dark border-0 my-1 myList nav-item">
                 <i class="fas fa-cart-arrow-down mr-4"
