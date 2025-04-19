@@ -193,7 +193,8 @@ export default class CreditReport extends Component {
                                         <tr>
                                           <td></td>
                                           <td>{date}</td>
-                                          <td>{brandDetails}</td>
+                                          <td style={{ whiteSpace: 'normal', wordWrap: 'break-word' }}>
+                                          {brandDetails}</td>
                                           <td>{data.name + '-'+ data.phone}</td>
                                           <td>{branch}</td>
                                           <td>{category}</td>

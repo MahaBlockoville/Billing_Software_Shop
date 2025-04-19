@@ -48,7 +48,9 @@ const branchRouter = require("./routes/branch");
 const productRouter = require("./routes/product");
 const inwardRouter = require("./routes/inward");
 const saleRouter = require("./routes/sale");
+const quotationRouter = require("./routes/quotation");
 
+app.use("/api/quotation", quotationRouter);
 app.use("/api/sale", saleRouter);
 app.use("/api/inward", inwardRouter);
 app.use("/api/product", productRouter);
