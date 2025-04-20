@@ -315,74 +315,97 @@ router.post("/addInWard", async (req, res) => {
   try {
     console.log("Please enter", req.body.imei_number);
 
-    let {  imei_number, purchase_value, selling_value, 
-      gst_percentage, branch, product, doi, type, quantity, reference_invoice_number } = req.body;
-    // validation
-    if (
-      !purchase_value||
-      !selling_value ||
-      !branch ||
-      !product ||
-      !doi) {
+    let { imei_number, purchase_value, selling_value, gst_percentage, branch, product, doi, type, quantity, reference_invoice_number, inward_id } = req.body;
+
+    // Validation
+    if (!purchase_value || !selling_value || !branch || !product || !doi) {
       return res.status(400).json({ msg: "Please enter all the fields" });
     }
 
-    const product_value = await Product.findOne({_id: product});
+    const product_value = await Product.findOne({ _id: product });
 
-    if(!req.body.inward_id) {
-    console.log("Please enter", imei_number);
-    imei_number.length > 0 && imei_number.map(async (data) => {
-      const existing = await InWard.findOne({ imei_number: data });
-      console.log(existing, 'existing');
-      if (existing) {
-        const message = existing.product.category.name  === 'Accessories' ? 
-        "The serial_number is already in use by another stock." : 
-        "The imei_number is already in use by another stock.";
-        return res.status(400).json({
-          msg: message,
-        });
-      }
-      const newInward = new InWard({
-        imei_number: data, purchase_value, selling_value, 
-        gst_percentage, branch, product: product_value, doi, type, is_sale: false, reference_invoice_number
-      });
-      const savedInWard = await newInward.save();
-    })
-    res.json({message: 'saved successfully'});
-    /**/
+    if (!inward_id) {
+      console.log("Please enter", imei_number);
 
-    }else {
-      const existing = await InWard.findOne({ 
-        imei_number: imei_number,
-        _id: {$ne: req.body.inward_id}
-      });
-      console.log(existing, 'existing');
-      if (existing) {
-        const message = existing.product.category.name  === 'Accessories' ? 
-        "The serial_number is already in use by another stock." : 
-        "The imei_number is already in use by another stock.";
-        return res.status(400).json({
-          msg: message,
-        });
+      // Ensure imei_number is an array
+      if (!Array.isArray(imei_number) || imei_number.length === 0) {
+        return res.status(400).json({ msg: "IMEI numbers are required" });
       }
-      InWard.findOneAndUpdate(
-        { _id: req.body.inward_id },
-        {
-          imei_number, purchase_value, selling_value, 
-          gst_percentage, branch, product: product_value, doi, is_sale: false, reference_invoice_number
-        },
-        { new: true },
-        function (err, result) {
-          if (err) {
-            res.status(400).json("Error: ", err);
-          } else {
-            res.json(result);
-          }
+
+      // Use Promise.all() to handle async operations inside the loop
+      const errors = [];
+      for (const data of imei_number) {
+        const existing = await InWard.findOne({ imei_number: data });
+        if (existing) {
+          const message =
+            ["Accessories", "ACCESSORIES", "TEMPERGLASS"].includes(existing.product.category.name)
+              ? "The serial_number is already in use by another stock."
+              : "The imei_number is already in use by another stock.";
+          errors.push({ imei: data, msg: message });
         }
+      }
+
+      if (errors.length > 0) {
+        return res.status(400).json({ msg: 'This stock is already exist' });
+      }
+
+      // Save all valid IMEIs
+      const inwardDocs = imei_number.map((data) => ({
+        imei_number: data,
+        purchase_value,
+        selling_value,
+        gst_percentage,
+        branch,
+        product: product_value,
+        doi,
+        type,
+        is_sale: false,
+        reference_invoice_number,
+      }));
+
+      await InWard.insertMany(inwardDocs);
+      return res.json({ message: "Saved successfully" });
+    } else {
+      // Updating existing inward record
+      const existing = await InWard.findOne({
+        imei_number: imei_number,
+        _id: { $ne: inward_id },
+      });
+
+      if (existing) {
+        const message =
+          existing.product.category.name === "Accessories"
+            ? "The serial_number is already in use by another stock."
+            : "The imei_number is already in use by another stock.";
+
+        return res.status(400).json({ msg: message });
+      }
+
+      const updatedInward = await InWard.findOneAndUpdate(
+        { _id: inward_id },
+        {
+          imei_number,
+          purchase_value,
+          selling_value,
+          gst_percentage,
+          branch,
+          product: product_value,
+          doi,
+          is_sale: false,
+          reference_invoice_number,
+        },
+        { new: true }
       );
+
+      if (!updatedInward) {
+        return res.status(404).json({ msg: "Record not found" });
+      }
+
+      return res.json(updatedInward);
     }
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    return res.status(500).json({ error: err.message });
   }
 });
 
@@ -1147,10 +1170,60 @@ router.get("/getSalesListWithPagination", async (req, res) => {
   const limit = parseInt(req.query.limit) || 10;
   const skip = (page - 1) * limit;
 
-  const salesList = await Sale.find(query)
-    .sort({_id: -1}) 
-    .skip(skip)
-    .limit(limit);
+  const salesList = await Sale.aggregate([
+    { $match: query },
+    { $sort: { _id: -1 } },
+    { $skip: skip },
+    { $limit: limit },
+    { $unwind: "$product_list" },
+    {
+      $lookup: {
+        from: "inwards",
+        let: { inwardIdStr: "$product_list.inward_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $eq: [
+                  "$_id",
+                  {
+                    $convert: {
+                      input: "$$inwardIdStr",
+                      to: "objectId",
+                      onError: null,
+                      onNull: null
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        as: "inward_info"
+      }
+    },        
+    {
+      $addFields: {
+        "product_list.purchase_value": {
+          $ifNull: [{ $arrayElemAt: ["$inward_info.purchase_value", 0] }, ""]
+        }
+      }
+    },
+    {
+      $group: {
+        _id: "$_id",
+        doc: { $first: "$$ROOT" },
+        product_list: { $push: "$product_list" }
+      }
+    },
+    {
+      $replaceRoot: {
+        newRoot: {
+          $mergeObjects: ["$doc", { product_list: "$product_list" }]
+        }
+      }
+    }
+  ]);  
   const totalItems = await Sale.countDocuments(query);
   res.send({
   totalItems,
@@ -1200,8 +1273,58 @@ router.get("/getSalesList", async (req, res) => {
   }
   console.log(query);
 
-  const salesList = await Sale.find(query)
-    .sort({_id: -1});
+  const salesList = await Sale.aggregate([
+    { $match: query },
+    { $sort: { _id: -1 } },
+    { $unwind: "$product_list" },
+    {
+      $lookup: {
+        from: "inwards",
+        let: { inwardIdStr: "$product_list.inward_id" },
+        pipeline: [
+          {
+            $match: {
+              $expr: {
+                $eq: [
+                  "$_id",
+                  {
+                    $convert: {
+                      input: "$$inwardIdStr",
+                      to: "objectId",
+                      onError: null,
+                      onNull: null
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        ],
+        as: "inward_info"
+      }
+    },        
+    {
+      $addFields: {
+        "product_list.purchase_value": {
+          $ifNull: [{ $arrayElemAt: ["$inward_info.purchase_value", 0] }, ""]
+        }
+      }
+    },
+    {
+      $group: {
+        _id: "$_id",
+        doc: { $first: "$$ROOT" },
+        product_list: { $push: "$product_list" }
+      }
+    },
+    {
+      $replaceRoot: {
+        newRoot: {
+          $mergeObjects: ["$doc", { product_list: "$product_list" }]
+        }
+      }
+    }
+  ]);
   res.send(salesList);
 });
 
@@ -1572,43 +1695,103 @@ router.post("/searchInward", async (req, res) => {
 
 // @desc: search sale component
 router.post("/searchSale", async (req, res) => {
-  let name = req.body.name;
-  let dos = req.body.dos;
-  let category = req.body.category;
-  let type = req.body.type;
-  let branch = req.body.branch;
+  let { name, from_date: from, to_date: to, category, type, branch } = req.body;
 
-  if (dos === "") dos = new RegExp(/.+/s);
-  if(branch === "" )branch = new RegExp(/.+/s);
-  let filter = {
-    $and: [
-      { dos: new RegExp(dos, "i") }
-    ]
-  };
-  
-  if(branch && branch !== 'All' && branch !== 'Select'){
-    filter.$and.push({branch: branch});
+  let filter = { $and: [] };
+
+  // Date filter
+  if (from && to) {
+    filter.$and.push({ dos: { $gte: from, $lte: to } });
+  } else if (from) {
+    filter.$and.push({ dos: { $gte: from } });
+  } else if (to) {
+    filter.$and.push({ dos: { $lte: to } });
   }
 
-  if(name !== "") {
-    filter.$or =  [ 
+  // Branch
+  if (branch && branch !== 'All' && branch !== 'Select') {
+    filter.$and.push({ branch: branch });
+  }
+
+  // Name
+  if (name && name !== "") {
+    filter.$or = [
       { 'product_list': { $elemMatch: { "selectionOption.label": new RegExp(name, "i") } } },
       { name: new RegExp(name, "i") },
       { phone: new RegExp(name, "i") }
     ];
   }
-  if(category && category !== 'All' && category !== 'Select'){
+
+  // Category
+  if (category && category !== 'All' && category !== 'Select') {
     filter.$and.push({ 'product_list': { $elemMatch: { "category": category } } });
   }
-  if(type){
-    filter.$and.push({type: type});
+
+  // Type
+  if (type) {
+    filter.$and.push({ type: type });
   }
-  console.log(filter);
-  Sale.find(filter).sort({_id: -1})
-    .then((emp) => {
-      res.json(emp);
-    })
-    .catch((err) => res.status(400).json("Error: " + err));
+
+  if (filter.$and.length === 0) delete filter.$and;
+
+  try {
+    const result = await Sale.aggregate([
+      { $match: filter },
+      { $sort: { _id: -1 } },
+      { $unwind: "$product_list" },
+      {
+        $lookup: {
+          from: "inwards",
+          let: { inwardIdStr: "$product_list.inward_id" },
+          pipeline: [
+            {
+              $match: {
+                $expr: {
+                  $eq: [
+                    "$_id",
+                    {
+                      $convert: {
+                        input: "$$inwardIdStr",
+                        to: "objectId",
+                        onError: null,
+                        onNull: null
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ],
+          as: "inward_info"
+        }
+      },            
+      {
+        $addFields: {
+          "product_list.purchase_value": {
+            $ifNull: [{ $arrayElemAt: ["$inward_info.purchase_value", 0] }, ""]
+          }
+        }
+      },
+      {
+        $group: {
+          _id: "$_id",
+          doc: { $first: "$$ROOT" },
+          product_list: { $push: "$product_list" }
+        }
+      },
+      {
+        $replaceRoot: {
+          newRoot: {
+            $mergeObjects: ["$doc", { product_list: "$product_list" }]
+          }
+        }
+      }
+    ]);
+
+    res.json(result);
+  } catch (err) {
+    res.status(400).json("Error: " + err);
+  }
 });
 
 // ************************** SALARY PART: START ***********************************

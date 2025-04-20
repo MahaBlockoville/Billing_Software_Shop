@@ -136,6 +136,86 @@ export default class SaleCard extends Component {
     // Download Excel file
     XLSX.writeFile(workbook, currentdate);
   };
+
+  handleSaleReportDownload = () => {
+    // Parse JSON data
+    const data = this.props.salesList.map((item) => ({
+      name: item.name,
+      phone: item.phone,
+      brand: item.product_list[0]?.selectionOption?.label || '',
+      payment_type: item.payment_type,
+      discount: item.product_list[0]?.discount,
+      purchase_value: item.product_list[0]?.purchase_value,
+      selling_value: item.product_list[0]?.discount ? item.product_list[0]?.selling_value - item.product_list[0]?.discount : item.product_list[0]?.selling_value,
+      dos: this.onGetDate(item.dos),
+      remark: item.payment_type === 'Other' ? 'Cash-' + item.finance_name + ' Card-' + item.order_no + ' Gpay/QR-' + item.tenure
+      : ''
+    }));
+  
+    console.log('Parsed Data:', data);
+  
+    // Prepare Excel workbook and initial sheet data
+    const workbook = XLSX.utils.book_new();
+    let rows = [];
+    let rowCount = 0;
+    let sheetIndex = 1;
+  
+    // Add headers as the first row
+    const headers = [
+      'Name',
+      'Phone',
+      'Brand Details',
+      'Payment Type',
+      'Discount',
+      'Purchase Value',
+      'Selling Value',
+      'Profit',
+      'Date',
+      'Remark'
+    ];
+    rows.push(headers);
+  
+    const addNewSheet = () => {
+      const worksheet = XLSX.utils.aoa_to_sheet(rows);
+      XLSX.utils.book_append_sheet(workbook, worksheet, `Sheet${sheetIndex}`);
+      rows = [headers]; // Reset rows and include headers for new sheet
+      rowCount = 0;
+      sheetIndex += 1;
+    };
+  
+    // Populate rows with data
+    data.forEach((item) => {
+      const row = [
+        item.name,
+        item.phone,
+        item.brand,
+        item.payment_type,
+        item.discount,
+        item.purchase_value,
+        item.selling_value,
+        ((item.selling_value - item.discount) - item.purchase_value),
+        item.dos,
+        item.remark
+      ];
+  
+      rows.push(row);
+      rowCount += 1;
+  
+      // If row count exceeds 35, create a new sheet
+      if (rowCount >= 35) {
+        addNewSheet();
+      }
+    });
+  
+    // Add the final sheet if there are remaining rows
+    if (rows.length > 1) {
+      addNewSheet();
+    }
+    const currentdate = "sales " + this.props.type  + ' '+ new Date().toISOString().split('T')[0] +'.xlsx';
+
+    // Download Excel file
+    XLSX.writeFile(workbook, currentdate);
+  };
   
   
   productDetails = async (data) => {
@@ -148,7 +228,8 @@ export default class SaleCard extends Component {
     return (        
         <div className="table table-striped sortable">
           <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.15.5/xlsx.full.min.js"></script>
-
+        <button className="btn btn-primary me-3" onClick={this.handleSaleReportDownload}>
+          Download Sale Report</button>
         <button className={"btn btn-primary"} onClick={this.handleDownload}>Download Report</button>
          <table className="inputTable searchable sortable" id="table-to-xlsx" ref={this.exportTableRef}>
            <tr>
