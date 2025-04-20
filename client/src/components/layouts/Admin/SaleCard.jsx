@@ -72,6 +72,7 @@ export default class SaleCard extends Component {
       phone: item.phone,
       brand: item.product_list[0]?.selectionOption?.label || '',
       payment_type: item.payment_type,
+      gst_value:  parseFloat((item.product_list[0].selling_value - (item.product_list[0].selling_value / (1 + item.product_list[0].gst_percentage / 100)))).toFixed(2),
       selling_value: item.product_list[0]?.discount ? item.product_list[0]?.selling_value - item.product_list[0]?.discount : item.product_list[0]?.selling_value,
       dos: this.onGetDate(item.dos),
     }));
@@ -90,6 +91,7 @@ export default class SaleCard extends Component {
       'Phone',
       'Brand Details',
       'Payment Type',
+      'GST',
       'Selling Value',
       'Date',
     ];
@@ -105,11 +107,13 @@ export default class SaleCard extends Component {
   
     // Populate rows with data
     data.forEach((item) => {
+      console.log("gst value", item);
       const row = [
         item.name,
         item.phone,
         item.brand,
         item.payment_type,
+        item.gst_value,
         item.selling_value,
         item.dos,
       ];

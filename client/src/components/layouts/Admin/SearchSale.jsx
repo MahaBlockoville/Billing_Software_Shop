@@ -19,7 +19,8 @@ export default class SearchSale extends Component {
       branchList: [],
       categoryList: [],
       name: "",
-      dos: "",
+      from_date: "",
+      to_date: "",
       dopCheck: false,
       type: this.props !== undefined && this.props.type ? this.props.type : "",
     };
@@ -61,12 +62,13 @@ export default class SearchSale extends Component {
   onSubmit = async (e) => {
     e.preventDefault();
 
-    let { name, dos, category, branch } = this.state;
+    let { name, from_date, to_date, category, branch } = this.state;
 
     try {
       const res = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/searchSale", {
         name,
-        dos,
+        from_date,
+        to_date,
         branch, 
         category, 
         type: this.props.type
@@ -140,13 +142,26 @@ export default class SearchSale extends Component {
               </div>
             </div>
             <div className="col">
-              <label htmlFor="doj">Date</label>
+              <label htmlFor="doj">From</label>
               <div className="form-group">
                 <input
                   placeholder="Date"
-                  name="dos"
+                  name="from_date"
                   type="date"
-                  id="dos"
+                  id="from_date"
+                  className="form-control"
+                  onChange={this.onChange}
+                />
+              </div>
+            </div>
+            <div className="col">
+              <label htmlFor="doj">To</label>
+              <div className="form-group">
+                <input
+                  placeholder="Date"
+                  name="to_date"
+                  type="date"
+                  id="to_date"
                   className="form-control"
                   onChange={this.onChange}
                 />
