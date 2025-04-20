@@ -1596,18 +1596,19 @@ router.post("/searchInward", async (req, res) => {
 // @desc: search sale component
 router.post("/searchSale", async (req, res) => {
   let name = req.body.name;
-  let dos = req.body.dos;
+  let from = req.body.from_date;
+  let to = req.body.to_date;
   let category = req.body.category;
   let type = req.body.type;
   let branch = req.body.branch;
 
-  if (dos === "") dos = new RegExp(/.+/s);
   if(branch === "" )branch = new RegExp(/.+/s);
-  let filter = {
-    $and: [
-      { dos: new RegExp(dos, "i") }
-    ]
-  };
+  let filter = { $and: [] };
+
+  // Date filter only if both from and to are provided
+  if (from && to) {
+    filter.$and.push({ dos: { $gte: from, $lte: to } });
+  }
   
   if(branch && branch !== 'All' && branch !== 'Select'){
     filter.$and.push({branch: branch});
