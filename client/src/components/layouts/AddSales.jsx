@@ -170,10 +170,23 @@ class AddSales extends Component {
       salesCount: salesCount.data,
     });
   };
-  onBranchSelect = (branch) => this.setState({ branch });
-  onEmpSelect = (sales_person) => this.setState({ sales_person });
+  onBranchSelect = (branch) => {
+    this.setState({
+      disabled: false,
+    });
+    this.setState({ branch });
+  }
+  onEmpSelect = (sales_person) => {
+    this.setState({
+      disabled: false,
+    });
+    this.setState({ sales_person });
+  }
 
   onNumberSelect = (imei_number) => {
+    this.setState({
+      disabled: false,
+    });
     const currentInward = this.state.inwardList.filter(
       (inward) => inward.imei_number === imei_number
     );
@@ -201,9 +214,19 @@ class AddSales extends Component {
     });
   };
 
-  onPaymentSelect = (payment_type) => this.setState({ payment_type });
+  onPaymentSelect = (payment_type) => {
+    this.setState({
+      disabled: false,
+    });
+    this.setState({ payment_type });
+  }
 
-  onInitialSelect = (initial_amount_type) => this.setState({ initial_amount_type });
+  onInitialSelect = (initial_amount_type) => {
+    this.setState({
+      disabled: false,
+    });
+    this.setState({ initial_amount_type });
+  }
 
 
   onSubmit = async (dispatch, e) => {
@@ -288,6 +311,9 @@ class AddSales extends Component {
   };
 
   onChange = (e) => {
+    this.setState({
+      disabled: false,
+    });
     this.setState({ [e.target.name]: e.target.value });
   };
 
@@ -297,6 +323,9 @@ class AddSales extends Component {
   };
 
   handleList = (index, field, value) => {
+    this.setState({
+      disabled: false,
+    });
     const updatedExtras = [...this.state.productList];
     if (field === "imei_number") {
       const currentInward = this.state.inwardList.filter(

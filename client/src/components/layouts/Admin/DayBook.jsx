@@ -64,12 +64,18 @@ export default class DayBook extends Component {
       if (isSale) {
         const discount = parseFloat(data.product_list?.discount || 0);
         const sellingValue = parseFloat(data.product_list?.selling_value || 0);
+        const tenure = parseFloat(data?.tenure || 0);
+        const financeName = parseFloat(data?.finance_name || 0);
+      
         if (data.payment_type === "EMI" || data.payment_type === "Credit") {
-          credit = (parseFloat(data?.tenure || 0) - discount).toFixed(2);
+          credit = (tenure - discount).toFixed(2);
+        } else if (data.payment_type === "Other") {
+          credit = (financeName > 0 ? financeName : 0) - discount;
+          credit = credit.toFixed(2);
         } else {
           credit = (sellingValue - discount).toFixed(2);
         }
-      }
+      }      
   
       const debit = data.debit_amount || "";
   
@@ -184,8 +190,14 @@ export default class DayBook extends Component {
                                         (data.payment_type === 'EMI'|| data.payment_type === 'Credit') 
                                         ?
                                         (data?.tenure - data.product_list?.discount)  
-                                        :
-                                        (data.product_list?.selling_value - data.product_list?.discount) 
+                                        : (data.payment_type === 'Other') ? 
+                                        (
+                                          (
+                                            (parseFloat(data.finance_name) > 0 ? parseFloat(data.finance_name) : 0) 
+                                          ) - 
+                                          (parseFloat(data.product_list?.discount) || 0)
+                                        )                                      
+                                        : (data.product_list?.selling_value - data.product_list?.discount) 
                                         : ''}</td>
                                         <td>{data.debit_amount}</td>
                                         <td></td>

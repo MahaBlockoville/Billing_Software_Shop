@@ -240,7 +240,8 @@ export default class SupplierReport extends Component {
             <td>{item.data}</td>
             <td>{group._id.supplier}</td>
             <td>{item.product_name}</td>
-            <td>{item.model}</td>
+            <td style={{ whiteSpace: 'normal', wordWrap: 'break-word' }}>
+            {item.model}</td>
             <td>{item.imei_number}</td>
             <td>{item.purchase_value}</td>
             <td>{item.selling_value}</td>

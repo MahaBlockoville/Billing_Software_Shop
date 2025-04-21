@@ -55,7 +55,7 @@ export default class SidePanel extends Component {
 
         <ul className="nav flex-column flex-nowrap">
           {
-            this.state.admin && (this.state.admin.role === "admin" || this.state.admin.role === "branch") && 
+            this.state.admin && (this.state.admin.role === "admin") && 
             <li className="nav-item">
             <a className="nav-link list-group-item text-dark border-0 my-1 myList collapsed" href="#submenu1" data-toggle="collapse" data-target="#submenu1">
             <i
@@ -66,12 +66,7 @@ export default class SidePanel extends Component {
             </a>
             <div className="collapse" id="submenu1" aria-expanded="false">
               <ul className="flex-column pl-2 nav list-group">
-              
-
-                {
-                  this.state.admin.role === "admin" && 
-                  <>
-                                <Link to="/viewBranches" style={{ textDecoration: "none" }}>
+              <Link to="/viewBranches" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                 <i class="fas fa-code-branch mr-4"
                 style={{ fontSize: "20px" }}></i>
@@ -88,28 +83,21 @@ export default class SidePanel extends Component {
                       "Employee"
                     )}
                   </li>
-                </Link>
-                
+                </Link>                
                 <Link to="/viewSupplier" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                 <i class="fas fa-industry mr-4"
                 style={{ fontSize: "20px" }}></i>
                 {currLocation === "viewSupplier" ? <b>Supplier</b> : "Supplier"}
                 </li>
-              </Link>
-              </>
-                }
-              {
-                this.state.admin.role === "admin" &&
+              </Link>              
                 <Link to="/viewCategory" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                 <i class="fas fa-clipboard mr-4"
                 style={{ fontSize: "20px" }} aria-hidden="true"></i>
                   {currLocation === "/viewCategory" ? <b>Category</b> : "Category"}
                 </li>
-              </Link>
-              
-              }
+              </Link>                            
               <Link to="/viewProduct" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                 <i class="fa fa-product-hunt mr-4"
@@ -117,19 +105,13 @@ export default class SidePanel extends Component {
                   {currLocation === "viewProduct" ? <b>Product</b> : "Product"}
                 </li>
               </Link>
-              {
-                this.state.admin.role === "admin" &&
               <Link to="/viewStockTransfer" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                 <i class="fas fa-clipboard mr-4"
                 style={{ fontSize: "20px" }} aria-hidden="true"></i>
                   {currLocation === "/viewStockTransfer" ? <b>Stock Transfer</b> : "Stock Transfer"}
                 </li>
-              </Link>
-              
-              }
-
-             
+              </Link>                                         
               </ul>
             </div>
           </li>
@@ -259,28 +241,33 @@ export default class SidePanel extends Component {
                   {currLocation === "dayBook" ? <b>Day Close</b> : "Day Close"}
                 </li>
               </Link>
-
+              {
+            this.state.admin && (this.state.admin.role === "admin") && 
               <Link to="/payroll" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                   <i className="fas fa-chart-line mr-3" style={{ fontSize: "13px" }}></i>
                   {currLocation === "payroll" ? <b>Profit/Loss</b> : "Profit/Loss"}
                 </li>
               </Link>
-
+              }
+              {
+            this.state.admin && (this.state.admin.role === "admin") && 
               <Link to="/incentiveReport" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                   <i className="fas fa-hand-holding-usd mr-3" style={{ fontSize: "13px" }}></i>
                   {currLocation === "incentiveReport" ? <b>Incentive</b> : "Incentive"}
                 </li>
               </Link>
-
+              }
+              {
+            this.state.admin && (this.state.admin.role === "admin") && 
               <Link to="/supplierReport" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                   <i className="fas fa-hand-holding-usd mr-3" style={{ fontSize: "13px" }}></i>
                   {currLocation === "supplierReport" ? <b>Supplier</b> : "Supplier"}
                 </li>
               </Link>
-
+            }
               <Link to="/creditReport" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                   <i className="fas fa-hand-holding-usd mr-3" style={{ fontSize: "13px" }}></i>

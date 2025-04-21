@@ -514,6 +514,7 @@ router.get("/getProfitLoss", auth, roleMiddleware, async (req, res) => {
 router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
   const today = moment().format("YYYY-MM-DD");
   const yesterday = moment().subtract(1, "days").format("YYYY-MM-DD");
+  const day_before_yesterday = moment().subtract(2, "days").format("YYYY-MM-DD");
 
   let userMatch = {};
   if (Array.isArray(req.userQuery)) {
@@ -536,99 +537,254 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
     payment_type: { $in: ["debit"] },
   };
 
+  // 🔹 Query for day before yesterday's inward (expenses)
+  const expenseQueryDayBeforeYesterday = {
+    ...userMatch,
+    dol: day_before_yesterday,
+    payment_type: { $in: ["debit"] },
+  };
+
   // 🔹 Get today's expenses (debit)
   const todayExpenses = await Ledger.find(expenseQueryToday);
   const totalTodayExpense = todayExpenses.reduce((sum, item) => {
     return sum + parseFloat(item?.debit_amount || 0);
   }, 0);
+  
+   // 🔹 Get yesterday's expenses (debit)
+   const yesterdayExpenses = await Ledger.find(expenseQueryYesterday);
+   const totalYesterdayExpense = yesterdayExpenses.reduce((sum, item) => {
+     return sum + parseFloat(item?.debit_amount || 0);
+   }, 0);
 
-  // 🔹 Get yesterday's expenses (debit)
-  const yesterdayExpenses = await Ledger.find(expenseQueryYesterday);
-  const totalYesterdayExpense = yesterdayExpenses.reduce((sum, item) => {
+  // 🔹 Get day before yesterday's expenses (debit)
+  const dayBeforeYesterdayExpenses = await Ledger.find(expenseQueryDayBeforeYesterday);
+  const totalDayBeforeYesterdayExpense = yesterdayExpenses.reduce((sum, item) => {
     return sum + parseFloat(item?.debit_amount || 0);
   }, 0);
 
+
+  const orQuery = [
+    { payment_type: 'Cash' },
+    { initial_amount_type: 'Cash' },
+    {
+      $and: [
+        { payment_type: { $in: ['Other', 'EMI', 'Credit'] } },
+        {
+          $expr: {
+            $gt: [
+              {
+                $convert: {
+                  input: { $arrayElemAt: ["$product_list.selling_value", 0] },
+                  to: "double",
+                  onError: 0,
+                  onNull: 0
+                }
+              },
+              0
+            ]
+          }
+        },
+        {
+          $or: [
+            {
+              $expr: {
+                $gt: [
+                  {
+                    $convert: {
+                      input: "$finance_name",
+                      to: "double",
+                      onError: 0,
+                      onNull: 0
+                    }
+                  },
+                  0
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ];
+  const projectQuery = {
+    _id: 1,
+    dos: 1,
+    name: 1,
+    phone: 1,
+    address: 1,
+    sales_person: 1,
+    invoice_id: 1,
+    finance_name: 1,
+    payment_type: 1,
+    tenure: 1,
+    order_no: 1,
+    "product_list.selectionOption": 1,
+    "product_list.imei_number": 1,
+    "product_list.branch": 1,
+    "product_list.category": 1,
+    "product_list.discount": 1,
+    "product_list.selling_value": 1,
+    "product_list.gst_percentage": 1
+  };
   // 🔹 Get today's sales
   const todaySales = await Sale.aggregate([
-    { $match: { ...userMatch, dos: today } },
+    {
+      $match: {
+        ...userMatch,
+        dos: today,
+        $or: orQuery
+      }
+    },
+    {
+      $addFields: {
+        product_list: {
+          $cond: {
+            if: { $in: ["$payment_type", ["Other", "EMI", "Credit"]] },
+            then: { $slice: ["$product_list", 1] }, // 0th index only
+            else: "$product_list"
+          }
+        }
+      }
+    },
     { $unwind: "$product_list" },
     {
-      $project: {
-        _id: 1,
-        dos: 1,
-        tenure: 1,
-        finance_name: 1,
-        payment_type: 1,
-        "product_list.selling_value": 1,
-        "product_list.discount": 1,
-      },
-    },
+      $project: projectQuery
+    }
   ]);
   const totalTodaySale = todaySales.reduce((sum, item) => {
-    if(item.payment_type == 'EMI' || item.payment_type == 'Credit') {
-      return sum + parseFloat((item?.tenure - item.product_list?.discount)|| 0);
-    }else {
-      return sum + parseFloat((item.product_list?.selling_value - item.product_list?.discount)|| 0);
+    let discount = parseFloat(item.product_list?.discount || 0);
+    let saleAmount = 0;
+  
+    if (item.payment_type === 'EMI' || item.payment_type === 'Credit') {
+      saleAmount = parseFloat(item.tenure || 0);
+    } else if (item.payment_type === 'Other') {
+      saleAmount =
+        parseFloat(item.finance_name || 0);
+    } else {
+      saleAmount = parseFloat(item.product_list?.selling_value || 0);
     }
+  
+    return sum + (saleAmount - discount);
   }, 0);
-
+  
   // 🔹 Get yesterday's sales
   const yesterdaySales = await Sale.aggregate([
-    { $match: { ...userMatch, dos: yesterday } },
+    {
+      $match: {
+        ...userMatch,
+        dos: yesterday,
+        $or: orQuery
+      }
+    },
+    {
+      $addFields: {
+        product_list: {
+          $cond: {
+            if: { $in: ["$payment_type", ["Other", "EMI", "Credit"]] },
+            then: { $slice: ["$product_list", 1] }, // 0th index only
+            else: "$product_list"
+          }
+        }
+      }
+    },
     { $unwind: "$product_list" },
     {
-      $project: {
-        _id: 1,
-        dos: 1,
-        tenure: 1,
-        finance_name: 1,
-        payment_type: 1,
-        "product_list.selling_value": 1,
-        "product_list.discount": 1,
-      },
+      $project: projectQuery
+    }
+  ]);
+
+  const totalYesterdaySale  = yesterdaySales.reduce((sum, item) => {
+    let discount = parseFloat(item.product_list?.discount || 0);
+    let saleAmount = 0;
+  
+    if (item.payment_type === 'EMI' || item.payment_type === 'Credit') {
+      saleAmount = parseFloat(item.tenure || 0);
+    } else if (item.payment_type === 'Other') {
+      saleAmount =
+        parseFloat(item.finance_name || 0);
+    } else {
+      saleAmount = parseFloat(item.product_list?.selling_value || 0);
+    }
+    return sum + (saleAmount - discount);
+  }, 0);
+
+  // 🔹 Get day before yesterday's sales
+  const dayBeforeYesterdaySales = await Sale.aggregate([
+    {
+      $match: {
+        ...userMatch,
+        dos: day_before_yesterday,
+        $or: orQuery
+      }
     },
+    {
+      $addFields: {
+        product_list: {
+          $cond: {
+            if: { $in: ["$payment_type", ["Other", "EMI", "Credit"]] },
+            then: { $slice: ["$product_list", 1] }, // 0th index only
+            else: "$product_list"
+          }
+        }
+      }
+    },
+    { $unwind: "$product_list" },
+    {
+      $project: projectQuery
+    }
   ]);
   
-  const totalYesterdaySale = yesterdaySales.reduce((sum, item) => {
-    if(item.payment_type == 'EMI' || item.payment_type == 'Credit') {
-      return sum + parseFloat((item?.tenure - item.product_list?.discount)|| 0);
-    }else {
-      return sum + parseFloat((item.product_list?.selling_value - item.product_list?.discount)|| 0);
+  const totalDayBeforeYesterdaySale  = dayBeforeYesterdaySales.reduce((sum, item) => {
+    let discount = parseFloat(item.product_list?.discount || 0);
+    let saleAmount = 0;
+  
+    if (item.payment_type === 'EMI' || item.payment_type === 'Credit') {
+      saleAmount = parseFloat(item.tenure || 0);
+    } else if (item.payment_type === 'Other') {
+      saleAmount =
+        parseFloat(item.finance_name || 0);
+    } else {
+      saleAmount = parseFloat(item.product_list?.selling_value || 0);
     }
+    return sum + (saleAmount - discount);
   }, 0);
-  console.log("totalTodaySale", totalTodaySale);
-  console.log("totalTodayExpense", totalTodayExpense);
-  // 🔹 Calculate balances
-  const opening_balance = (totalYesterdaySale - totalYesterdayExpense).toFixed(2);
-  const closing_balance = (totalTodaySale - totalTodayExpense).toFixed(2);
 
+  // 🔹 Calculate balances
+  const day_before_closing_balance = (totalDayBeforeYesterdaySale - totalDayBeforeYesterdayExpense).toFixed(2);
+  const opening_balance = (totalYesterdaySale - totalYesterdayExpense 
+  //  + parseFloat(day_before_closing_balance)
+  ).toFixed(2);
+  const closing_balance = (totalTodaySale - totalTodayExpense 
+  //  +  parseFloat(opening_balance)
+  ).toFixed(2);
+  console.log("day_before_closing_balance", day_before_closing_balance);
+  console.log("opening_balance", opening_balance);
+  console.log("closing_balance", closing_balance);
   // 🔹 Fetch today's Day Book data
   const salesList = await Sale.aggregate([
-    { $match: { ...userMatch, dos: today } },
+    {
+      $match: {
+        ...userMatch,
+        dos: today,
+        $or: orQuery
+      }
+    },
+    {
+      $addFields: {
+        product_list: {
+          $cond: {
+            if: { $in: ["$payment_type", ["Other", "EMI", "Credit"]] },
+            then: { $slice: ["$product_list", 1] }, // 0th index only
+            else: "$product_list"
+          }
+        }
+      }
+    },
     { $unwind: "$product_list" },
     {
-      $project: {
-        _id: 1,
-        dos: 1,
-        name: 1,
-        phone: 1,
-        address: 1,
-        sales_person: 1,
-        invoice_id: 1,
-        finance_name: 1,
-        payment_type: 1,
-        tenure: 1,
-        "product_list.selectionOption": 1,
-        "product_list.imei_number": 1,
-        "product_list.branch": 1,
-        "product_list.category": 1,
-        "product_list.discount": 1,
-        "product_list.selling_value": 1,
-        "product_list.gst_percentage": 1,
-      },
-    },
-  ]);
-
+      $project: projectQuery
+    }
+  ]);    
   const inwardList = await Ledger.find(expenseQueryToday);
 
   const dayBookData = inwardList.concat(salesList);
