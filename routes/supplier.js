@@ -105,6 +105,7 @@ router.get('/supplierReport', auth, roleMiddleware, async (req, res) => {
     // search filter
     const matchSearch = {
       $or: [
+        { "product.supplier.company_name": { $regex: search, $options: "i" } },
         { "product.name": { $regex: search, $options: "i" } },
         { "product.model": { $regex: search, $options: "i" } },
         { imei_number: { $regex: search, $options: "i" } }

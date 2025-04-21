@@ -145,11 +145,19 @@ class EditSales extends Component {
     });
   };
   onBranchSelect = (branch) => {
+    this.setState({
+      disabled: false,
+    });
     console.log("onBranchSelect", branch);
     this.setState({ branch });
   };
 
-  onPaymentSelect = (payment_type) => this.setState({ payment_type });
+  onPaymentSelect = (payment_type) => {
+    this.setState({
+      disabled: false,
+    });
+    this.setState({ payment_type })
+  };
 
   onSubmit = async (dispatch, e) => {
     e.preventDefault();
@@ -231,12 +239,25 @@ class EditSales extends Component {
 
   onChange = (e) => {
     console.log("onChange", e.target);
+    this.setState({
+      disabled: false,
+    });
     this.setState({ [e.target.name]: e.target.value });
   };
 
-  onInitialSelect = (initial_amount_type) => this.setState({ initial_amount_type });
+  onInitialSelect = (initial_amount_type) => {
+    this.setState({
+      disabled: false,
+    });
+    this.setState({ initial_amount_type })
+  };
 
-  onEmpSelect = (sales_person) => this.setState({ sales_person });
+  onEmpSelect = (sales_person) => {
+    this.setState({
+      disabled: false,
+    });
+    this.setState({ sales_person });
+  }
 
   onCancel = (e) => {
     e.preventDefault();
@@ -245,6 +266,9 @@ class EditSales extends Component {
 
   handleList = (index, field, value) => {
     if (field === "imei_number") {
+      this.setState({
+        disabled: false,
+      });
       let updatedExtras = [...this.state.oldProductList];
       //updatedExtras[index]['is_gift'] = false;
       console.log('oldProductList after', updatedExtras)

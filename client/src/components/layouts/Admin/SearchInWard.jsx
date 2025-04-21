@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import "../../../assets/search-emp/searchEmp.css";
 import { createHashHistory } from 'history'
 import api from "../../../api";
+import axios from "axios";
 export const history = createHashHistory()
 
 export default class SearchInWard extends Component {
@@ -25,6 +26,7 @@ export default class SearchInWard extends Component {
       category: "",
       dopCheck: false,
       type: this.props !== undefined && this.props.type ? this.props.type : "",
+      admin: undefined,
     };
   }
 
@@ -36,6 +38,14 @@ export default class SearchInWard extends Component {
     this.setState({
       branchList: updatedData,
       categoryList: [...categoryList.data, ...this.state.categoryList]
+    });
+    const token = localStorage.getItem("auth-token");
+    const adminRes = await axios.get(process.env.REACT_APP_API_URL +"/api/admin", {
+      headers: { "x-auth-token": token },
+    });
+    console.log("admin profile: ", adminRes.data.user);
+    this.setState({
+      admin: adminRes.data.user,
     });
   };
 
@@ -185,6 +195,7 @@ export default class SearchInWard extends Component {
                 </button>
                 <br/>
                 {
+                  this.state.admin && (this.state.admin.role === "admin") && 
                   (this.props.type === 'firstPurchase' || 
                   this.props.type === 'secondPurchase') &&
                 <button className="btn btn-primary" onClick={this.onClickAdd} style={{marginTop: '12px'}}>
