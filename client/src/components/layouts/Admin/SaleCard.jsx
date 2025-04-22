@@ -193,7 +193,7 @@ export default class SaleCard extends Component {
         item.discount,
         item.purchase_value,
         item.selling_value,
-        ((item.selling_value - item.discount) - item.purchase_value),
+        ((item.selling_value) - item.purchase_value),
         item.dos,
         item.remark
       ];
@@ -233,8 +233,7 @@ export default class SaleCard extends Component {
         <button className={"btn btn-primary"} onClick={this.handleDownload}>Download Report</button>
          <table className="inputTable searchable sortable" id="table-to-xlsx" ref={this.exportTableRef}>
            <tr>
-            <th>Name</th>
-            <th>Phone</th>
+            <th>Customer Details</th>
              <th>Brand Details </th>
              <th>Payment Type</th>
              <th>Discount</th>
@@ -249,8 +248,7 @@ export default class SaleCard extends Component {
            </tr>
         {salesList.map((data, index) => (
           <tr>
-               <td>{data.name}</td>
-               <td>{data.phone}</td>
+               <td>{data.name} {data.phone}</td>
                {
                 data.is_product !== true &&
                 <td>{data.product_list[0]?.selectionOption?.label}</td>

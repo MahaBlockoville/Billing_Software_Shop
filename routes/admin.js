@@ -1222,7 +1222,7 @@ router.get("/getSalesListWithPagination", async (req, res) => {
           $mergeObjects: ["$doc", { product_list: "$product_list" }]
         }
       }
-    }
+    },
   ]);  
   const totalItems = await Sale.countDocuments(query);
   res.send({
@@ -1275,7 +1275,6 @@ router.get("/getSalesList", async (req, res) => {
 
   const salesList = await Sale.aggregate([
     { $match: query },
-    { $sort: { _id: -1 } },
     { $unwind: "$product_list" },
     {
       $lookup: {
@@ -1323,7 +1322,8 @@ router.get("/getSalesList", async (req, res) => {
           $mergeObjects: ["$doc", { product_list: "$product_list" }]
         }
       }
-    }
+    },
+    { $sort: { dos: -1 } },
   ]);
   res.send(salesList);
 });
@@ -1737,7 +1737,6 @@ router.post("/searchSale", async (req, res) => {
   try {
     const result = await Sale.aggregate([
       { $match: filter },
-      { $sort: { _id: -1 } },
       { $unwind: "$product_list" },
       {
         $lookup: {
@@ -1785,7 +1784,8 @@ router.post("/searchSale", async (req, res) => {
             $mergeObjects: ["$doc", { product_list: "$product_list" }]
           }
         }
-      }
+      },
+      { $sort: { dos: -1 } }
     ]);
 
     res.json(result);
