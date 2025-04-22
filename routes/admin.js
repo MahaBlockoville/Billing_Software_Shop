@@ -751,11 +751,9 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
 
   // 🔹 Calculate balances
   const day_before_closing_balance = (totalDayBeforeYesterdaySale - totalDayBeforeYesterdayExpense).toFixed(2);
-  const opening_balance = (totalYesterdaySale - totalYesterdayExpense 
-  //  + parseFloat(day_before_closing_balance)
+  const opening_balance = (totalYesterdaySale - totalYesterdayExpense + parseFloat(day_before_closing_balance)
   ).toFixed(2);
-  const closing_balance = (totalTodaySale - totalTodayExpense 
-  //  +  parseFloat(opening_balance)
+  const closing_balance = (totalTodaySale - totalTodayExpense  +  parseFloat(opening_balance)
   ).toFixed(2);
   console.log("day_before_closing_balance", day_before_closing_balance);
   console.log("opening_balance", opening_balance);
