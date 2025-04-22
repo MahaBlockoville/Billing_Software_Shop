@@ -26,6 +26,7 @@ class GenerateSalesReport extends Component {
     const salesCount = await api.get(process.env.REACT_APP_API_URL +`/api/sale/getSaleCount`);
     console.log(branchData, 'Sales');
     this.setState({
+      branchAdminId: branchData.data?.adminid,
       branchName: branchData.data?.name,
       branchGst: branchData.data?.gst_number,
       branchAddress: branchData.data?.address,
