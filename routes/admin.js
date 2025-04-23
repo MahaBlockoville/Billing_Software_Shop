@@ -1163,7 +1163,7 @@ router.get("/getSalesListWithPagination", async (req, res) => {
     }
   }
   if(req.query.branch) {
-    query.branch = req.query.branch;
+    query["product_list.branch"] = req.query.branch;
   }
   console.log(query);
   const page = parseInt(req.query.page) || 1;
@@ -1175,54 +1175,6 @@ router.get("/getSalesListWithPagination", async (req, res) => {
     { $sort: { _id: -1 } },
     { $skip: skip },
     { $limit: limit },
-    { $unwind: "$product_list" },
-    {
-      $lookup: {
-        from: "inwards",
-        let: { inwardIdStr: "$product_list.inward_id" },
-        pipeline: [
-          {
-            $match: {
-              $expr: {
-                $eq: [
-                  "$_id",
-                  {
-                    $convert: {
-                      input: "$$inwardIdStr",
-                      to: "objectId",
-                      onError: null,
-                      onNull: null
-                    }
-                  }
-                ]
-              }
-            }
-          }
-        ],
-        as: "inward_info"
-      }
-    },        
-    {
-      $addFields: {
-        "product_list.purchase_value": {
-          $ifNull: [{ $arrayElemAt: ["$inward_info.purchase_value", 0] }, ""]
-        }
-      }
-    },
-    {
-      $group: {
-        _id: "$_id",
-        doc: { $first: "$$ROOT" },
-        product_list: { $push: "$product_list" }
-      }
-    },
-    {
-      $replaceRoot: {
-        newRoot: {
-          $mergeObjects: ["$doc", { product_list: "$product_list" }]
-        }
-      }
-    }
   ]);  
   const totalItems = await Sale.countDocuments(query);
   res.send({
@@ -1255,7 +1207,7 @@ router.get("/getInWardList", async (req, res) => {
 });
 
 // @desc: get list of all sales
-router.get("/getSalesList", async (req, res) => {
+router.get("/getSalesListReport", async (req, res) => {
   const query = {}
   if(req.query.type) {
     if(req.query.type === 'wgst') {
@@ -1269,7 +1221,7 @@ router.get("/getSalesList", async (req, res) => {
     }
   }
   if(req.query.branch) {
-    query.branch = req.query.branch;
+    query["product_list.branch"] = req.query.branch;
   }
   console.log(query);
 
@@ -1324,6 +1276,32 @@ router.get("/getSalesList", async (req, res) => {
         }
       }
     }
+  ]);
+  res.send(salesList);
+});
+
+// @desc: get list of all sales
+router.get("/getSalesList", async (req, res) => {
+  const query = {}
+  if(req.query.type) {
+    if(req.query.type === 'wgst') {
+      query.type = 'wgst'
+    }
+    if(req.query.type === 'wogst') {
+      query.type = 'wogst'
+    }
+    if(req.query.type === 'return') {
+      query.type = {$in: ['wgstReturn', 'wogstReturn']}
+    }
+  }
+  if(req.query.branch) {
+    query["product_list.branch"] = req.query.branch;
+  }
+  console.log(query);
+
+  const salesList = await Sale.aggregate([
+    { $match: query },
+    { $sort: { _id: -1 } },
   ]);
   res.send(salesList);
 });

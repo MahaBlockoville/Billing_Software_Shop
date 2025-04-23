@@ -53,6 +53,7 @@ import AddStockTransfer from "./components/layouts/Admin/AddStockTransfer";
 import ViewStockTransfer from "./components/layouts/Admin/ViewStockTransfer";
 import ViewSaleHistory from "./components/layouts/Admin/View Requests/ViewSaleHistory";
 import AddSaleProcut from "./components/layouts/AddSaleProcut";
+import SaleReport from "./components/layouts/Admin/SaleReport";
 
 export default class App extends Component {
   render() {
@@ -148,6 +149,11 @@ export default class App extends Component {
                 component={ViewSaleHistory}
               />
               
+              <Route
+                exact
+                path="/saleReport"
+                component={SaleReport}
+              />
               <Route component={PageNotFound} />
             </Switch>
           </div>

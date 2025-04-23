@@ -264,6 +264,14 @@ export default class SidePanel extends Component {
                 {currLocation === "payroll" ? <b>Profit/Loss Report</b> : "Profit/Loss Report"}
                 </li>
               </Link>
+              <Link to="/saleReport" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                <i class="fas fa-cart-plus mr-1"
+                style={{ fontSize: "10px" }}></i>
+                {currLocation === "payroll" ? <b>SaleReport</b> : "SaleReport"}
+                </li>
+              </Link>
+              
               </ul>
             </div>
           </li>
