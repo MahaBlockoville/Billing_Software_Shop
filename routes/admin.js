@@ -22,6 +22,7 @@ const mongoose = require('mongoose');
 const roleMiddleware = require("../middleware/role");
 const Ledger = require("../models/ledger.model");
 const { Types } = require("mongoose");  
+const DayCloseReport = require("../models/dayCloseReport.model");
 
 // @desc: register a user
 router.post("/register", async (req, res) => {
@@ -512,10 +513,18 @@ router.get("/getProfitLoss", auth, roleMiddleware, async (req, res) => {
 
 // @desc: get list of all inward
 router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
-  const today = moment().format("YYYY-MM-DD");
-  const yesterday = moment().subtract(1, "days").format("YYYY-MM-DD");
-  const day_before_yesterday = moment().subtract(2, "days").format("YYYY-MM-DD");
+    const fromDate = req.query.from
+    ? moment(req.query.from, "YYYY-MM-DD")
+    : moment();
 
+  const today = fromDate.format("YYYY-MM-DD");
+  const yesterday = fromDate.clone().subtract(1, "days").format("YYYY-MM-DD");
+  const day_before_yesterday = fromDate.clone().subtract(2, "days").format("YYYY-MM-DD");
+  console.log("req user:", req.user);
+
+  console.log("Today:", today);
+  console.log("Yesterday:", yesterday);
+  console.log("Day before yesterday:", day_before_yesterday);
   let userMatch = {};
   if (Array.isArray(req.userQuery)) {
     userMatch = { userid: { $in: req.userQuery.map((id) => Types.ObjectId(id)) } };
@@ -530,38 +539,11 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
     payment_type: { $in: ["debit"] },
   };
 
-  // 🔹 Query for yesterday's inward (expenses)
-  const expenseQueryYesterday = {
-    ...userMatch,
-    dol: yesterday,
-    payment_type: { $in: ["debit"] },
-  };
-
-  // 🔹 Query for day before yesterday's inward (expenses)
-  const expenseQueryDayBeforeYesterday = {
-    ...userMatch,
-    dol: day_before_yesterday,
-    payment_type: { $in: ["debit"] },
-  };
-
   // 🔹 Get today's expenses (debit)
   const todayExpenses = await Ledger.find(expenseQueryToday);
   const totalTodayExpense = todayExpenses.reduce((sum, item) => {
     return sum + parseFloat(item?.debit_amount || 0);
   }, 0);
-  
-   // 🔹 Get yesterday's expenses (debit)
-   const yesterdayExpenses = await Ledger.find(expenseQueryYesterday);
-   const totalYesterdayExpense = yesterdayExpenses.reduce((sum, item) => {
-     return sum + parseFloat(item?.debit_amount || 0);
-   }, 0);
-
-  // 🔹 Get day before yesterday's expenses (debit)
-  const dayBeforeYesterdayExpenses = await Ledger.find(expenseQueryDayBeforeYesterday);
-  const totalDayBeforeYesterdayExpense = yesterdayExpenses.reduce((sum, item) => {
-    return sum + parseFloat(item?.debit_amount || 0);
-  }, 0);
-
 
   const orQuery = [
     { payment_type: 'Cash' },
@@ -663,101 +645,34 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
     } else {
       saleAmount = parseFloat(item.product_list?.selling_value || 0);
     }
-  
     return sum + (saleAmount - discount);
   }, 0);
-  
-  // 🔹 Get yesterday's sales
-  const yesterdaySales = await Sale.aggregate([
-    {
-      $match: {
-        ...userMatch,
-        dos: yesterday,
-        $or: orQuery
-      }
-    },
-    {
-      $addFields: {
-        product_list: {
-          $cond: {
-            if: { $in: ["$payment_type", ["Other", "EMI", "Credit"]] },
-            then: { $slice: ["$product_list", 1] }, // 0th index only
-            else: "$product_list"
-          }
-        }
-      }
-    },
-    { $unwind: "$product_list" },
-    {
-      $project: projectQuery
-    }
-  ]);
-
-  const totalYesterdaySale  = yesterdaySales.reduce((sum, item) => {
-    let discount = parseFloat(item.product_list?.discount || 0);
-    let saleAmount = 0;
-  
-    if (item.payment_type === 'EMI' || item.payment_type === 'Credit') {
-      saleAmount = parseFloat(item.tenure || 0);
-    } else if (item.payment_type === 'Other') {
-      saleAmount =
-        parseFloat(item.finance_name || 0);
-    } else {
-      saleAmount = parseFloat(item.product_list?.selling_value || 0);
-    }
-    return sum + (saleAmount - discount);
-  }, 0);
-
-  // 🔹 Get day before yesterday's sales
-  const dayBeforeYesterdaySales = await Sale.aggregate([
-    {
-      $match: {
-        ...userMatch,
-        dos: day_before_yesterday,
-        $or: orQuery
-      }
-    },
-    {
-      $addFields: {
-        product_list: {
-          $cond: {
-            if: { $in: ["$payment_type", ["Other", "EMI", "Credit"]] },
-            then: { $slice: ["$product_list", 1] }, // 0th index only
-            else: "$product_list"
-          }
-        }
-      }
-    },
-    { $unwind: "$product_list" },
-    {
-      $project: projectQuery
-    }
-  ]);
-  
-  const totalDayBeforeYesterdaySale  = dayBeforeYesterdaySales.reduce((sum, item) => {
-    let discount = parseFloat(item.product_list?.discount || 0);
-    let saleAmount = 0;
-  
-    if (item.payment_type === 'EMI' || item.payment_type === 'Credit') {
-      saleAmount = parseFloat(item.tenure || 0);
-    } else if (item.payment_type === 'Other') {
-      saleAmount =
-        parseFloat(item.finance_name || 0);
-    } else {
-      saleAmount = parseFloat(item.product_list?.selling_value || 0);
-    }
-    return sum + (saleAmount - discount);
-  }, 0);
-
-  // 🔹 Calculate balances
-  const day_before_closing_balance = (totalDayBeforeYesterdaySale - totalDayBeforeYesterdayExpense).toFixed(2);
-  const opening_balance = (totalYesterdaySale - totalYesterdayExpense + parseFloat(day_before_closing_balance)
-  ).toFixed(2);
+  const yesterdayDayCloseReport = await DayCloseReport.findOne({date: yesterday, userid: req.user});
+  const yesterdayClosingBalance = yesterdayDayCloseReport ? yesterdayDayCloseReport.closing_balance : 0;
+  const opening_balance = parseFloat(yesterdayClosingBalance).toFixed(2);
+  console.log("opening_balance", opening_balance);
+  console.log("totalTodaySale", totalTodaySale);
+  console.log("totalTodayExpense", totalTodayExpense);
   const closing_balance = (totalTodaySale - totalTodayExpense  +  parseFloat(opening_balance)
   ).toFixed(2);
-  console.log("day_before_closing_balance", day_before_closing_balance);
-  console.log("opening_balance", opening_balance);
   console.log("closing_balance", closing_balance);
+
+
+  const todayDayCloseReport = await DayCloseReport.findOne({date: today, userid: req.user});
+  if(todayDayCloseReport) {
+      await DayCloseReport.findOneAndUpdate({date: today,userid: req.user}, {
+            opening_balance: yesterdayClosingBalance,
+            closing_balance: closing_balance + opening_balance
+      });
+  }else {
+    await DayCloseReport.create({
+      userid: req.user,
+      opening_balance: yesterdayClosingBalance,
+      closing_balance: closing_balance + opening_balance,
+      date: today
+    });
+  }
+  
   // 🔹 Fetch today's Day Book data
   const salesList = await Sale.aggregate([
     {

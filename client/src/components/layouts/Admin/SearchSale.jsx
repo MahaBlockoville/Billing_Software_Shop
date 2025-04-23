@@ -2,6 +2,7 @@ import React, { Component } from "react";
 import "../../../assets/search-emp/searchEmp.css";
 import { createHashHistory } from 'history'
 import api from "../../../api";
+import axios from "axios";
 export const history = createHashHistory()
 
 export default class SearchSale extends Component {
@@ -28,7 +29,23 @@ export default class SearchSale extends Component {
   componentDidMount = async () => {
     const branchList = await api.get(process.env.REACT_APP_API_URL +"/api/branch/getBranchList");
     const updatedData = [...this.state.branchList, ...branchList.data];
-    const salesList = await api.get(process.env.REACT_APP_API_URL +"/api/sale/getSalesList?type="+ this.props.type);
+
+    const token = localStorage.getItem("auth-token");
+    const adminRes = await axios.get(
+      process.env.REACT_APP_API_URL + "/api/admin",
+      {
+        headers: { "x-auth-token": token },
+      }
+    );
+    let salesList;
+    if (adminRes.data.user && adminRes.data.user.role === "branch") {
+      salesList = await api.get(process.env.REACT_APP_API_URL + "/api/sale/getSalesList?type="+ this.props.type +
+        "&branch=" +
+        adminRes.data.user.name
+    );
+    }else {
+      salesList = await api.get(process.env.REACT_APP_API_URL +"/api/sale/getSalesList?type="+ this.props.type);
+    }
     const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/category/getCategoryList");
 
     this.setState({

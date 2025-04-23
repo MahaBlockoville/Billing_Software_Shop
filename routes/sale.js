@@ -445,8 +445,8 @@ router.get(
     }
     // Handle branch filter
     if (req.query.branch) {
-      query.branch = req.query.branch;
-    }
+      query["product_list.branch"] = req.query.branch;
+    }  
 
     // Pagination setup
     const page = parseInt(req.query.page) || 1;
@@ -498,8 +498,8 @@ router.get("/getSalesList", auth, roleMiddleware, async (req, res) => {
   if(req.query.stock) {
     query.type = {$in: req.query.stock.split(",")};
   }
-  if(req.query.branch) {
-    query.branch = req.query.branch;
+  if (req.query.branch) {
+    query["product_list.branch"] = req.query.branch;
   }
   console.log(query);
 
