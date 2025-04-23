@@ -20,6 +20,7 @@ export default class DayBook extends Component {
       opening_balance: 0,
       closing_balance: 0,
       loading: true,
+      from: ''
     };
   }
 
@@ -100,6 +101,24 @@ export default class DayBook extends Component {
     document.body.removeChild(link);
   };  
 
+
+  handleSearch = async () => {
+    const {  from } = this.state;
+    const params = new URLSearchParams();
+    if (from) params.append('from', from);
+    console.log('params', params);
+    try {
+      const res = await api.get(`${process.env.REACT_APP_API_URL}/api/admin/getDayBook?${params.toString()}`);
+      this.setState({
+         itemList: res.data.data,
+          opening_balance: res.data.opening_balance,
+          closing_balance: res.data.closing_balance,
+      });
+    } catch (err) {
+      console.error("Search error:", err);
+    }
+  };  
+
   render() {
     return (
       <Consumer>
@@ -125,10 +144,28 @@ export default class DayBook extends Component {
                     <div className="col " style={props}>
                       <h3>Day Close Report</h3>
                       <hr />
+
+                      <div className="d-flex align-items-center my-6">                    
+                      <div>
+                        <label>Date:</label>
+                        <input
+                          type="date"
+                          className="form-control"
+                          value={this.state.from}
+                          onChange={(e) => this.setState({ from: e.target.value })}
+                        />
+                      </div>
+                      {'\u00A0\u00A0'}
+
+                      <button className="btn btn-primary my-2" onClick={this.handleSearch}>
+                        Search
+                      </button>
+                      {'\u00A0\u00A0'}
                       
                     <button className="btn btn-primary my-2" onClick={this.downloadCSV}>
                       Download
                     </button>
+                    </div>
                       <div className="row">
                         <div className="col">
                           <span>

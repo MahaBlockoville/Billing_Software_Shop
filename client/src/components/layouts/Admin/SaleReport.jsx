@@ -8,6 +8,7 @@ import SearchStockReport from "./SearchStockReport";
 import { MDBDataTable } from "mdbreact";
 import api from "../../../api";
 import SearchSaleReport from "./SearchSaleReport";
+import axios from "axios";
 
 export default class SaleReport extends Component {
   constructor() {
@@ -21,9 +22,25 @@ export default class SaleReport extends Component {
   }
 
   componentDidMount = async () => {
+    const token = localStorage.getItem("auth-token");
+    const adminRes = await axios.get(
+      process.env.REACT_APP_API_URL + "/api/admin",
+      {
+        headers: { "x-auth-token": token },
+      }
+    );
     const stock = ['wgst', 'wogst'];
-    const response = await api.get(process.env.REACT_APP_API_URL + "/api/sale/getSalesList?stock=" + stock);
-    const rawList = response.data;
+    let rawList;
+    if (adminRes.data.user && adminRes.data.user.role === "branch") {
+      const response = await api.get(process.env.REACT_APP_API_URL + "/api/sale/getSalesList?stock=" + stock +
+        "&branch=" +
+        adminRes.data.user.name
+    );
+      rawList = response.data;
+    }else {
+      const response = await api.get(process.env.REACT_APP_API_URL + "/api/sale/getSalesList?stock=" + stock);
+      rawList = response.data;
+    }
   
     const saleList = [];
   
@@ -33,8 +50,10 @@ export default class SaleReport extends Component {
         const [brand = '', model = '', variant = '' , color = '', imeiLabel = ''] = labelParts;
         const discount_amount = product.selling_value - product.discount;
         saleList.push({
+          label: product.selectionOption.label,
           name: brand.trim(),
           model: model.trim(),
+          branch: product.branch,
           color: color.trim(), // Add logic if color exists somewhere
           variant: variant.trim(), // Add logic if variant exists somewhere
           imei_number: product.imei_number || '',
@@ -59,8 +78,9 @@ export default class SaleReport extends Component {
         const labelParts = product.selectionOption.label.split("-");
         const [brand = '', model = '', variant = '' , color = '', imeiLabel = ''] = labelParts;
         const discount_amount = product.selling_value - product.discount;
-
+        console.log("saleList  product.selectionOption.label",  product.selectionOption.label);
         saleList.push({
+          label: product.selectionOption.label,
           name: brand.trim(),
           model: model.trim(),
           color: color.trim(), // Add logic if needed
@@ -73,9 +93,10 @@ export default class SaleReport extends Component {
           doi: entry.dos,
           branch: product.branch || '',
         });
+        console.log("saleList  product.selectionOption.label",  saleList);
       });
     });
-  
+  console.log("saleList", saleList);
     this.setState({ saleList });
   };
   
@@ -171,34 +192,16 @@ export default class SaleReport extends Component {
     const data = {
         columns: [
           {
-            label: 'Brand Name',
-            field: 'name',
+            label: 'Brand Details',
+            field: 'label',
             sort: 'asc',
             width: 150
           },
           {
-            label: 'Variant',
-            field: 'variant',
-            sort: 'asc',
-            width: 200
-          },
-          {
-            label: 'Model',
-            field: 'model',
+            label: 'Branch',
+            field: 'branch',
             sort: 'asc',
             width: 100
-          },
-          {
-            label: 'Color',
-            field: 'color',
-            sort: 'asc',
-            width: 100
-          },
-          {
-            label: 'IMEI/Serial Number',
-            field: 'imei_number',
-            sort: 'asc',
-            width: 270
           },
           {
             label: 'GST',
@@ -211,12 +214,6 @@ export default class SaleReport extends Component {
             field: 'selling_value',
             sort: 'asc',
             width: 100
-          },
-          {
-            label: 'Type',
-            field: 'type',
-            sort: 'asc',
-            width: 270
           },
           {
             label: 'Date',
