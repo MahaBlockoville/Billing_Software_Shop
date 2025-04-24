@@ -28,6 +28,7 @@ class AddStockTransfer extends Component {
   componentDidMount = async () => {
     const inWardId = this.props.match.params.id;
     const inwardIds = inWardId.split(',');
+    console.log("inwardIds", inwardIds);
     if(inwardIds.length >0) {
       this.setState({ inwardIds: inwardIds});
     }
@@ -67,14 +68,13 @@ class AddStockTransfer extends Component {
     this.setState({
       disabled: true,
     });
-    if(this.state.inwardIds.length > 0) { 
+    if(this.state.inwardIds.length > 1) { 
       this.handleStockTransfer()
     } else {
       const {
-        inward_id,
-        branch,
+        branch
       } = this.state;
-
+      const inward_id =  this.state.inwardIds[0];
       try {
         const newUser = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/updateStockTransfer", {
           inward_id, branch

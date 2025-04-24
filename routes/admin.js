@@ -519,17 +519,21 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
 
   const today = fromDate.format("YYYY-MM-DD");
   const yesterday = fromDate.clone().subtract(1, "days").format("YYYY-MM-DD");
-  const day_before_yesterday = fromDate.clone().subtract(2, "days").format("YYYY-MM-DD");
-  console.log("req user:", req.user);
-
-  console.log("Today:", today);
-  console.log("Yesterday:", yesterday);
-  console.log("Day before yesterday:", day_before_yesterday);
   let userMatch = {};
-  if (Array.isArray(req.userQuery)) {
-    userMatch = { userid: { $in: req.userQuery.map((id) => Types.ObjectId(id)) } };
-  } else {
-    userMatch = { userid: Types.ObjectId(req.userQuery) };
+  if(req.query.branch) {
+    userMatch = {};
+  }else {
+    if (Array.isArray(req.userQuery)) {
+      userMatch = { userid: { $in: req.userQuery.map((id) => Types.ObjectId(id)) } };
+    } else {
+      userMatch = { userid: Types.ObjectId(req.userQuery) };
+    }
+  }
+  console.log("Day before userMatch:", userMatch);
+
+  let branchMatch = {};
+  if (req.query.branch && req.query.branch !== 'All' && req.query.branch !== 'None') {
+    branchMatch = { 'product_list': { $elemMatch: { "branch": req.query.branch } } };
   }
 
   // 🔹 Query for today's inward (expenses)
@@ -537,6 +541,7 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
     ...userMatch,
     dol: today,
     payment_type: { $in: ["debit"] },
+    ...branchMatch
   };
 
   // 🔹 Get today's expenses (debit)
@@ -608,14 +613,18 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
     "product_list.selling_value": 1,
     "product_list.gst_percentage": 1
   };
+
+  const matchQuery = {
+    ...userMatch,
+    ...branchMatch,
+    dos: today,
+    $or: orQuery
+  };
+  console.log("matchQuery", matchQuery);
   // 🔹 Get today's sales
   const todaySales = await Sale.aggregate([
     {
-      $match: {
-        ...userMatch,
-        dos: today,
-        $or: orQuery
-      }
+      $match: matchQuery
     },
     {
       $addFields: {
@@ -672,35 +681,10 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
       date: today
     });
   }
-  
-  // 🔹 Fetch today's Day Book data
-  const salesList = await Sale.aggregate([
-    {
-      $match: {
-        ...userMatch,
-        dos: today,
-        $or: orQuery
-      }
-    },
-    {
-      $addFields: {
-        product_list: {
-          $cond: {
-            if: { $in: ["$payment_type", ["Other", "EMI", "Credit"]] },
-            then: { $slice: ["$product_list", 1] }, // 0th index only
-            else: "$product_list"
-          }
-        }
-      }
-    },
-    { $unwind: "$product_list" },
-    {
-      $project: projectQuery
-    }
-  ]);    
+    
   const inwardList = await Ledger.find(expenseQueryToday);
 
-  const dayBookData = inwardList.concat(salesList);
+  const dayBookData = inwardList.concat(todaySales);
 
   // 🔹 Final Response
   res.send({
@@ -912,9 +896,9 @@ router.get("/getStockTransfer", auth, roleMiddleware, async (req, res) => {
   try {
     let user_query = { status: 'stockTransfer' };
     if (Array.isArray(req.userQuery)) {   
-      user_query.adminid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
+      user_query.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
     } else {
-      user_query.adminid = Types.ObjectId(req.userQuery);
+      user_query.userid = Types.ObjectId(req.userQuery);
     }
     const data = await InWard.find(
       user_query
