@@ -7,6 +7,7 @@ import noEmp from "../../../assets/images/noEmp.png";
 import "toasted-notes/src/styles.css";
 import { createHashHistory } from "history";
 import api from "../../../api";
+import axios from "axios";
 export const history = createHashHistory();
 
 //import "../../../assets/add-category/addCategory.css";
@@ -25,9 +26,29 @@ export default class DayBook extends Component {
   }
 
   componentDidMount = async () => {    
-    const itemList = await api.get(
-      process.env.REACT_APP_API_URL + "/api/admin/getDayBook"
+    const token = localStorage.getItem("auth-token");
+    const adminRes = await axios.get(
+      process.env.REACT_APP_API_URL + "/api/admin",
+      {
+        headers: { "x-auth-token": token },
+      }
     );
+    console.log("admin profile: ", adminRes.data.user);
+
+    this.setState({
+      admin: adminRes.data.user,
+    });
+    let itemList;
+    if (adminRes.data.user && adminRes.data.user.role === "branch") {
+      itemList = await api.get(
+        process.env.REACT_APP_API_URL + "/api/admin/getDayBook?branch=" +
+        adminRes.data.user.name
+      );
+    }else {
+      itemList = await api.get(
+        process.env.REACT_APP_API_URL + "/api/admin/getDayBook"
+      );
+    }
     console.log("List: ", itemList);
     this.setState({
       itemList: itemList.data.data,
