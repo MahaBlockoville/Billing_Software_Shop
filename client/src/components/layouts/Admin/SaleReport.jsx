@@ -61,6 +61,7 @@ export default class SaleReport extends Component {
           variant: variant.trim(),
           imei_number: product.imei_number || '',
           gst_percentage: product.gst_percentage,
+          category: product.category || '',
           branch: product.branch || '',
           purchase_value: purchase,
           discount: discount,
@@ -95,6 +96,7 @@ export default class SaleReport extends Component {
           variant: variant.trim(),
           imei_number: product.imei_number || '',
           gst_percentage: product.gst_percentage,
+          category: product.category || '',
           branch: product.branch || '',
           purchase_value: purchase,
           discount: discount,
@@ -116,6 +118,7 @@ export default class SaleReport extends Component {
       "Model",
       "Color",
       "IMEI/Serial Number",
+      "Category",
       "Purchase Value",
       "Discount",
       "Selling Value",
@@ -130,6 +133,7 @@ export default class SaleReport extends Component {
       row.model,
       row.color,
       row.imei_number,
+      row.category,
       row.purchase_value,
       row.discount,
       row.selling_value,
@@ -156,13 +160,14 @@ export default class SaleReport extends Component {
   render() {
     const data = {
       columns: [
-        { label: 'Brand Details', field: 'label', sort: 'asc', width: 150 },
-        { label: 'Branch', field: 'branch', sort: 'asc', width: 100 },
-        { label: 'Discount', field: 'discount', sort: 'asc', width: 100 },
-        { label: 'Selling Value', field: 'selling_value', sort: 'asc', width: 100 },
-        { label: 'Purchase Value', field: 'purchase_value', sort: 'asc', width: 100 },
-        { label: 'Profit', field: 'profit', sort: 'asc', width: 100 },
-        { label: 'Date', field: 'doi', sort: 'asc', width: 150 },
+        { label: 'Brand Details', field: 'label', width: 150 },
+        { label: 'Branch', field: 'branch', width: 50 },
+        { label: 'Category', field: 'category', width: 50 },
+        { label: 'Discount', field: 'discount', width: 50 },
+        { label: 'Selling Value', field: 'selling_value', width: 50 },
+        { label: 'Purchase Value', field: 'purchase_value', width: 50 },
+        { label: 'Profit', field: 'profit', width: 50 },
+        { label: 'Date', field: 'doi', sort: 'dsc', width: 100 },
       ],
       rows: this.state.saleList
     };
@@ -190,7 +195,7 @@ export default class SaleReport extends Component {
                       <h1 className="text-center">Loading...</h1>
                     ) : this.state.saleList.length ? (
                       <div className="container">
-                        <div className="row" style={{ display: "flex" }}>
+                        <div className="row" style={{ display: "flex", fontSize: '12px' }}>
                           <MDBDataTable
                             striped
                             bordered

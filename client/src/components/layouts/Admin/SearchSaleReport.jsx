@@ -17,10 +17,9 @@ export default class SearchSaleReport extends Component {
       accessory: 'All',
       branch: 'All',
       branchList: [],
-      categoryList: [],
       name: "",
-      doi: "",
-      category: "",
+      from: "",
+      to: "",
       dopCheck: false,
       type: this.props !== undefined && this.props.type ? this.props.type : "",
     };
@@ -30,18 +29,12 @@ export default class SearchSaleReport extends Component {
 
     const branchList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getBranchList");
     const updatedData = [...this.state.branchList, ...branchList.data];
-    const categoryList = await axios.get(process.env.REACT_APP_API_URL +"/api/admin/getCategoryList");
     this.setState({
       branchList: updatedData,
-      categoryList: [...categoryList.data, ...this.state.categoryList]
     });
   };
 
   onBranchSelect = (branch) => this.setState({ branch });
-
-  onCategorySelect = (category) => {
-    this.setState({ category });
-  }
 
   toggleDateRange = () => this.setState({ dopCheck: !this.state.dopCheck });
 
@@ -51,17 +44,16 @@ export default class SearchSaleReport extends Component {
   onSubmit = async (e) => {
     e.preventDefault();
 
-    let { name, doi, category, branch } = this.state;
+    let { from, to, branch } = this.state;
+    const stock = ['wgst', 'wogst'];
+    const params = new URLSearchParams();
+    params.append('stock', stock.join(',')); // Convert array to comma-separated string
+    if (from) params.append('from', from);
+    if (to) params.append('to', to);
+    if (branch) params.append('branch', branch);
 
     try {
-      const res = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/searchSale", {
-        name,
-        doi,
-        category, 
-        branch, 
-        stock: ['wgst', 'wogst']
-      });
-
+      const res = await axios.get(`${process.env.REACT_APP_API_URL}/api/admin/getSalesListReport?${params.toString()}`);
       this.props.onFilter(res.data);
       console.log(res.data);
     } catch (err) {
@@ -91,41 +83,26 @@ export default class SearchSaleReport extends Component {
             </select>
             </div>
             <div className="col">
-            <label htmlFor="name">Category</label>
-            <select className="form-control"
-            value={this.state.category}
-            onChange={(e) =>
-                      this.onCategorySelect(e.target.value)
-                    }>
-            <option value={"All"}>All</option>
-            {this.state.categoryList.map((data) => (
-                <option value={data.name}>{data.name}</option>
-            ))
-            }
-            <option value={"None"}>None</option>
-            </select>
-            </div>
-            <div className="col">
-              <label htmlFor="doj">Search</label>
+              <label htmlFor="doj">From</label>
               <div className="form-group">
                 <input
-                  placeholder="Enter text"
-                  name="name"
-                  type="text"
-                  id="name"
+                  placeholder="Date"
+                  name="from"
+                  type="date"
+                  id="from"
                   className="form-control"
                   onChange={this.onChange}
                 />
               </div>
             </div>
             <div className="col">
-              <label htmlFor="doj">Date</label>
+              <label htmlFor="doj">To</label>
               <div className="form-group">
                 <input
                   placeholder="Date"
-                  name="doi"
+                  name="to"
                   type="date"
-                  id="doi"
+                  id="to"
                   className="form-control"
                   onChange={this.onChange}
                 />
