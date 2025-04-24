@@ -1220,7 +1220,22 @@ router.get("/getSalesListReport", async (req, res) => {
       query.type = {$in: ['wgstReturn', 'wogstReturn']}
     }
   }
-  if(req.query.branch) {
+
+  // Date filter
+  if (req.query.from && req.query.to) {
+    query.dos =  { $gte: req.query.from, $lte: req.query.to };
+  } else if (req.query.from) {
+    query.dos =  { $gte: req.query.from };
+  } else if (req.query.to) {
+    query.dos = { $lte: req.query.to };
+  }
+
+  // Category
+  if (req.query.category && req.query.category !== 'All' && req.query.category !== 'Select') {
+    query["product_list.category"] = req.query.category;
+  }
+
+  if (req.query.category && req.query.category !== 'All' && req.query.category !== 'None') {
     query["product_list.branch"] = req.query.branch;
   }
   console.log(query);
@@ -1229,6 +1244,16 @@ router.get("/getSalesListReport", async (req, res) => {
     { $match: query },
     { $sort: { _id: -1 } },
     { $unwind: "$product_list" },
+    {
+      $match: {
+        ...(req.query.category && req.query.category !== 'All' && req.query.category !== 'Select' && {
+          "product_list.category": req.query.category
+        }),
+        ...(req.query.branch && req.query.branch !== 'All' && req.query.branch !== 'Select' && {
+          "product_list.branch": req.query.branch
+        })
+      }
+    },
     {
       $lookup: {
         from: "inwards",
@@ -1688,7 +1713,7 @@ router.post("/searchSale", async (req, res) => {
 
   // Branch
   if (branch && branch !== 'All' && branch !== 'Select') {
-    filter.$and.push({ branch: branch });
+    filter.$and.push({ 'product_list.branch': branch });
   }
 
   // Name
@@ -1716,55 +1741,7 @@ router.post("/searchSale", async (req, res) => {
     const result = await Sale.aggregate([
       { $match: filter },
       { $sort: { _id: -1 } },
-      { $unwind: "$product_list" },
-      {
-        $lookup: {
-          from: "inwards",
-          let: { inwardIdStr: "$product_list.inward_id" },
-          pipeline: [
-            {
-              $match: {
-                $expr: {
-                  $eq: [
-                    "$_id",
-                    {
-                      $convert: {
-                        input: "$$inwardIdStr",
-                        to: "objectId",
-                        onError: null,
-                        onNull: null
-                      }
-                    }
-                  ]
-                }
-              }
-            }
-          ],
-          as: "inward_info"
-        }
-      },            
-      {
-        $addFields: {
-          "product_list.purchase_value": {
-            $ifNull: [{ $arrayElemAt: ["$inward_info.purchase_value", 0] }, ""]
-          }
-        }
-      },
-      {
-        $group: {
-          _id: "$_id",
-          doc: { $first: "$$ROOT" },
-          product_list: { $push: "$product_list" }
-        }
-      },
-      {
-        $replaceRoot: {
-          newRoot: {
-            $mergeObjects: ["$doc", { product_list: "$product_list" }]
-          }
-        }
-      }
-    ]);
+     ]);
 
     res.json(result);
   } catch (err) {
