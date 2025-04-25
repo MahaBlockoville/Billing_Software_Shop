@@ -21,7 +21,8 @@ export default class DayBook extends Component {
       opening_balance: 0,
       closing_balance: 0,
       loading: true,
-      from: ''
+      from: '',
+      branch: ''
     };
   }
 
@@ -40,6 +41,9 @@ export default class DayBook extends Component {
     });
     let itemList;
     if (adminRes.data.user && adminRes.data.user.role === "branch") {
+      this.setState({
+        branch: adminRes.data.user.name
+      });
       itemList = await api.get(
         process.env.REACT_APP_API_URL + "/api/admin/getDayBook?branch=" +
         adminRes.data.user.name
@@ -124,9 +128,10 @@ export default class DayBook extends Component {
 
 
   handleSearch = async () => {
-    const {  from } = this.state;
+    const {  from, branch } = this.state;
     const params = new URLSearchParams();
     if (from) params.append('from', from);
+    if(branch) params.append('branch', branch);
     console.log('params', params);
     try {
       const res = await api.get(`${process.env.REACT_APP_API_URL}/api/admin/getDayBook?${params.toString()}`);

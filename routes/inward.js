@@ -182,11 +182,11 @@ router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
   });
   
 
-  router.get('/inwardCount/:type', auth, roleMiddleware, async (req, res) => {
+  router.get('/inwardCount', auth, roleMiddleware, async (req, res) => {
     try {
         let filter = {
             is_sale: false,
-            type: req.params.type
+            type: req.query.type
           };
         
         if (Array.isArray(req.userQuery)) {
@@ -194,6 +194,9 @@ router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
         } else {
           filter.userid = Types.ObjectId(req.userQuery);
         }          
+        if (req.query.branch && req.query.branch !== 'All' && req.query.branch !== 'None') {
+          filter.branch = req.query.branch;
+        }
         const inward_list_data = await InWard.aggregate([
           {
             $match: filter

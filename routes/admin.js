@@ -537,12 +537,16 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
   }
 
   // 🔹 Query for today's inward (expenses)
-  const expenseQueryToday = {
+  let expenseQueryToday = {
     ...userMatch,
     dol: today,
     payment_type: { $in: ["debit"] },
-    ...branchMatch
   };
+  if (req.query.branch && req.query.branch !== 'All' && req.query.branch !== 'None') {
+    expenseQueryToday.branch = req.query.branch;
+  }
+
+  console.log("expenseQueryToday", expenseQueryToday);
 
   // 🔹 Get today's expenses (debit)
   const todayExpenses = await Ledger.find(expenseQueryToday);

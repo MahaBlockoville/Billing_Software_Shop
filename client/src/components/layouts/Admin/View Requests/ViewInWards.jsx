@@ -21,7 +21,8 @@ export default class ViewInWards extends Component {
       page: 1,
       limit: 15,
       totalPages: 0,
-      totalItems: 0
+      totalItems: 0,
+      countData: [],
     };
   }
 
@@ -77,6 +78,11 @@ export default class ViewInWards extends Component {
     const type = this.props.match.params.type;
     this.setState({type: type});
     this.fetchInWardList();
+    const inwardCount = await api.get(process.env.REACT_APP_API_URL + "/api/inward/inwardCount?type=" + this.props.match.params.type);
+    console.log(inwardCount.data, 'inwardCount');
+    this.setState({
+      countData: inwardCount.data
+    });
   };
 
   componentDidUpdate = async (prevProps, prevState) => {
@@ -94,7 +100,14 @@ export default class ViewInWards extends Component {
     }
   }
   // to filter data according to search criteria
-  onFilter = (inwardList) => {
+  onFilter = async (inwardList, branch) =>  {
+    if(branch && branch !== 'All' && branch !== 'None') {
+      const inwardCount = await api.get(process.env.REACT_APP_API_URL + "/api/inward/inwardCount?type=" + this.props.match.params.type + '&branch=' + branch);
+      console.log(inwardCount.data, 'inwardCount');
+      this.setState({
+        countData: inwardCount.data
+      });
+    }
     this.setState({ inwardList });
   };
 
@@ -145,7 +158,13 @@ export default class ViewInWards extends Component {
                               display: "flex",
                             }}
                           >
-                            <InWardCard inwardList={this.state.inwardList} allInwardList={this.state.allInwardList} type={this.state.type} parentCallback={this.handleCallback} />
+                            <InWardCard 
+                             countData={this.state.countData}
+                              inwardList={this.state.inwardList}
+                             allInwardList={this.state.allInwardList} 
+                             type={this.state.type} 
+                             parentCallback={this.handleCallback} 
+                            />
                             <div className="right">
                           {this.renderPagination()}
                           </div>

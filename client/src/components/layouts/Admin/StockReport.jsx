@@ -47,6 +47,7 @@ export default class StockReport extends Component {
 
   exportToCSV = () => {
     const rows = this.state.inwardList;
+    console.log("exportToCSV rows", rows);
     const csvHeaders = [
       "Brand Name",
       "Variant",
@@ -60,7 +61,7 @@ export default class StockReport extends Component {
       row.variant,
       row.model,
       row.color,
-      row.imei_number,
+      `'${row.imei_number.toString()}'`, // <-- key change here
     ]);
   
     const csvContent = [

@@ -30,8 +30,7 @@ export default class SearchInWard extends Component {
     };
   }
 
-  componentDidMount = async () => {
-
+  componentDidMount = async () => {     
     const branchList = await api.get(process.env.REACT_APP_API_URL +"/api/branch/getBranchList");
     const updatedData = [...this.state.branchList, ...branchList.data];
     const categoryList = await api.get(process.env.REACT_APP_API_URL +"/api/category/getCategoryList");
@@ -81,7 +80,7 @@ export default class SearchInWard extends Component {
         type: this.props.type
       });
 
-      this.props.onFilter(res.data);
+      this.props.onFilter(res.data, branch);
       console.log(res.data);
     } catch (err) {
       console.log("Error: ", err.response.data);
