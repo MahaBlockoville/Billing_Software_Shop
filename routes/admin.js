@@ -274,14 +274,22 @@ router.post("/addEmployee", async (req, res) => {
   }
 });
 
-router.get('/inwardCount/:type', async (req, res) => {
+router.get('/inwardCount', async (req, res) => {
   try {
+    const match_query =  {
+      is_sale: false,
+      type: req.query.type, 
+      ...(req.query.branch && req.query.branch !== 'All' && req.query.branch !== 'Select' && {
+        "branch": req.query.branch
+      }),
+      ...(req.query.category && req.query.category !== 'All' && req.query.category !== 'Select' && {
+        "product.category.name": req.query.category
+      })
+    };
+    console.log("match_query", match_query);
     const inward_list_data = await InWard.aggregate([
       {
-        $match: {
-          is_sale: false,
-          type: req.params.type
-        }
+        $match: match_query
       },
       {
         $group: {

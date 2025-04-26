@@ -71,7 +71,7 @@ export default class SearchInWard extends Component {
         type: this.props.type
       });
 
-      this.props.onFilter(res.data);
+      this.props.onFilter(res.data, branch, category);
       console.log(res.data);
     } catch (err) {
       console.log("Error: ", err.response.data);

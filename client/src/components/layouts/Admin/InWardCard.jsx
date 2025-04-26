@@ -18,7 +18,6 @@ import ReactDOM from 'react-dom';
   constructor() {
     super();
     this.state = {
-      countData: [],
       inwardIds: [],
       type: this.props !== undefined && this.props.type ? this.props.type : "",
     };
@@ -28,11 +27,6 @@ import ReactDOM from 'react-dom';
   }
 
   componentDidMount = async () => {
-    const inwardCount = await axios.get(process.env.REACT_APP_API_URL + "/api/admin/inwardCount/" + this.props.type);
-    console.log(inwardCount.data, 'inwardCount');
-    this.setState({
-      countData: inwardCount.data
-    })
     const token = localStorage.getItem("auth-token");
     const tokenRes = await axios.post(process.env.REACT_APP_API_URL +"/api/admin/tokenIsValid", null, {
       headers: { "x-auth-token": token },
@@ -124,7 +118,7 @@ import ReactDOM from 'react-dom';
   handleDownload = () => {
     // Parse JSON data
     
-    const data = this.state.countData.map(item => ({
+    const data = this.props.countData.map(item => ({
       name: item.name,
       model: item.model,
       count: item.count,
