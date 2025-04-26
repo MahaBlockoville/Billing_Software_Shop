@@ -656,9 +656,9 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
       saleAmount =
         parseFloat(item.finance_name || 0);
     } else {
-      saleAmount = parseFloat(item.product_list?.selling_value || 0);
+      saleAmount = parseFloat(item.product_list?.selling_value || 0) - discount;
     }
-    return sum + (saleAmount - discount);
+    return sum + (saleAmount);
   }, 0);
   const yesterdayDayCloseReport = await DayCloseReport.findOne({date: yesterday, userid: req.user});
   const yesterdayClosingBalance = yesterdayDayCloseReport ? yesterdayDayCloseReport.closing_balance : 0;

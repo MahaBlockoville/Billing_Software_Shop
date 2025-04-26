@@ -252,7 +252,7 @@ export default class DayBook extends Component {
                                         <td>{data.product_list ? 
                                         (data.payment_type === 'EMI'|| data.payment_type === 'Credit') 
                                         ?
-                                        (data?.tenure - data.product_list?.discount)  
+                                        (data?.tenure)  
                                         : (data.payment_type === 'Other') ? 
                                         (
                                           (
