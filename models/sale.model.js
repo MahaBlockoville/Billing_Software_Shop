@@ -15,7 +15,8 @@ const saleSchema = new Schema({
   gst_number: {type: String },
   payment_type: { type: String },
   tenure: { type: String }, // initial_amount
-  initial_amount_type: {type: String}, // initial_amount_type
+  emi_card: {type: String}, // emi_card
+  emi_gpay: {type: String}, // emi_gpay
   dos: { type: String },
   sales_person: { type: String },
   finance_name: { type: String },

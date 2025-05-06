@@ -7,6 +7,7 @@ import noEmp from "../../../assets/images/noEmp.png";
 import SearchStockReport from "./SearchStockReport";
 import { MDBDataTable } from "mdbreact";
 import api from "../../../api";
+import '../../../App.css';
 import SearchSaleReport from "./SearchSaleReport";
 import axios from "axios";
 
@@ -46,6 +47,10 @@ export default class SaleReport extends Component {
   
     rawList.forEach((entry) => {
       entry.product_list.forEach((product) => {
+        if (!product.selectionOption || !product.selectionOption.label) {
+          console.warn("Missing selectionOption or label for product:", product);
+          return; // Skip this product
+        }    
         const labelParts = product.selectionOption.label.split("-");
         const [brand = '', model = '', variant = '' , color = '', imeiLabel = ''] = labelParts;
         const discount_amount = product.selling_value - product.discount;
@@ -53,7 +58,6 @@ export default class SaleReport extends Component {
           label: product.selectionOption.label,
           name: brand.trim(),
           model: model.trim(),
-          branch: product.branch,
           color: color.trim(), // Add logic if color exists somewhere
           variant: variant.trim(), // Add logic if variant exists somewhere
           imei_number: product.imei_number || '',
@@ -75,6 +79,10 @@ export default class SaleReport extends Component {
   
     filteredRawList.forEach((entry) => {
       entry.product_list.forEach((product) => {
+        if (!product.selectionOption || !product.selectionOption.label) {
+          console.warn("Missing selectionOption or label for product:", product);
+          return; // Skip this product
+        }    
         const labelParts = product.selectionOption.label.split("-");
         const [brand = '', model = '', variant = '' , color = '', imeiLabel = ''] = labelParts;
         const discount_amount = product.selling_value - product.discount;
@@ -189,13 +197,29 @@ export default class SaleReport extends Component {
     
 
   render() {
+    <style>
+  {`
+    .text-wrap {
+      white-space: normal !important;
+      word-wrap: break-word;
+    }
+  `}
+</style>
+
     const data = {
         columns: [
           {
             label: 'Brand Details',
             field: 'label',
             sort: 'asc',
-            width: 150
+            width: 150,
+            attributes: {
+              'aria-controls': 'DataTable',
+              'aria-label': 'Brand Details'
+            },
+            // custom cell styling to enable wrap
+            tdClassName: 'text-wrap',
+            columnClassName: 'text-wrap'      
           },
           {
             label: 'Branch',
@@ -284,6 +308,7 @@ export default class SaleReport extends Component {
                             hover
                             exportToCSV
                             data={data}
+                            className="custom-table-style"
                             />
                           </div>
                         </div>

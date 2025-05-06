@@ -27,6 +27,8 @@ class EditSales extends Component {
       email: "",
       selling_value: "",
       tenure: "",
+      emi_card: '',
+      emi_gpay: '',
       dos: "",
       gst_number: "",
       gst_percentage: "",
@@ -184,7 +186,7 @@ class EditSales extends Component {
       shipping_name,
       shipping_email,
       shipping_phone,
-      initial_amount_type
+      emi_card, emi_gpay
     } = this.state;
     // disable signup btn
     this.setState({
@@ -216,7 +218,7 @@ class EditSales extends Component {
           shipping_name,
           shipping_email,
           shipping_phone,
-          initial_amount_type
+          emi_card, emi_gpay
         }
       );
 
@@ -595,24 +597,31 @@ class EditSales extends Component {
                                       onChange={this.onChange}
                                       required
                                     />
+                                  </div>                                  
+                                  <div className="col">
+                                    <label htmlFor="doj">EMI Card</label>
+                                    <input
+                                      type="number"
+                                      name="emi_card"
+                                      value={this.state.emi_card}
+                                      className="form-control mb-3 "
+                                      placeholder="Type value"
+                                      onChange={this.onChange}
+                                      required
+                                    />
                                   </div>
                                   <div className="col">
-                                <label htmlFor="team">Initial Payment Type</label>
-                                <select
-                                  className="form-control"
-                                  value={this.state.initial_amount_type}
-                                  onChange={(e) =>
-                                    this.onInitialSelect(e.target.value)
-                                  }
-                                >
-                                  <option>Select</option>
-                                  {this.state.initial_amount_types.map((data) => (
-                                    <option value={data.name}>
-                                      {data.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
+                                    <label htmlFor="doj">EMI Gpay</label>
+                                    <input
+                                      type="number"
+                                      name="emi_gpay"
+                                      value={this.state.emi_gpay}
+                                      className="form-control mb-3 "
+                                      placeholder="Type value"
+                                      onChange={this.onChange}
+                                      required
+                                    />
+                                  </div>
                                 </>
                               )}
                               {this.state.payment_type === "Credit" && (
@@ -630,22 +639,29 @@ class EditSales extends Component {
                                 />
                               </div>
                               <div className="col">
-                                <label htmlFor="team">Initial Payment Type</label>
-                                <select
-                                  className="form-control"
-                                  value={this.state.initial_amount_type}
-                                  onChange={(e) =>
-                                    this.onInitialSelect(e.target.value)
-                                  }
-                                >
-                                  <option>Select</option>
-                                  {this.state.initial_amount_types.map((data) => (
-                                    <option value={data.name}>
-                                      {data.name}
-                                    </option>
-                                  ))}
-                                </select>
-                              </div>
+                                    <label htmlFor="doj">EMI Card</label>
+                                    <input
+                                      type="number"
+                                      name="emi_card"
+                                      value={this.state.emi_card}
+                                      className="form-control mb-3 "
+                                      placeholder="Type value"
+                                      onChange={this.onChange}
+                                      required
+                                    />
+                                  </div>
+                                  <div className="col">
+                                    <label htmlFor="doj">EMI Gpay</label>
+                                    <input
+                                      type="number"
+                                      name="emi_gpay"
+                                      value={this.state.emi_gpay}
+                                      className="form-control mb-3 "
+                                      placeholder="Type value"
+                                      onChange={this.onChange}
+                                      required
+                                    />
+                                  </div>
                               </>
                               )}
                               {this.state.payment_type === "Other" && (

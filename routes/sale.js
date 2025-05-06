@@ -22,7 +22,7 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
     try {
       let {name, phone, address, email, productList,
         tenure, payment_type, dos, type, sales_person, gst_number,
-        finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone, initial_amount_type} = req.body;
+        finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone,  emi_card, emi_gpay} = req.body;
       // validation
       if (
         !name ||
@@ -44,7 +44,7 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
         name, phone, address, email, gst_number, product_list: productList,
         tenure, payment_type, dos, type, sales_person, invoice_id,
         finance_name, order_no, shipping_address, 
-        shipping_name, shipping_email, shipping_phone, userid: req.user, initial_amount_type
+        shipping_name, shipping_email, shipping_phone, userid: req.user,  emi_card, emi_gpay
       });
       const savedSaleItem = await newSaleItem.save();
       productList.map(async (data, i) => {
@@ -591,7 +591,6 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
   if(branch === "" )branch = new RegExp(/.+/s);
   let filter = {
     $and: [
-      { dos: new RegExp(dos, "i") }
     ]
   };
 
@@ -617,6 +616,12 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
   }
   if(type){
     filter.$and.push({type: type});
+  }
+  if (req.body.from != undefined && req.body.from != "" && req.body.to != undefined && req.body.to != "") {
+    filter.$and.push({dos : { 
+      $gte: moment(req.body.from).format('Y-MM-DD'),
+      $lte: moment(req.body.to).format('YYYY-MM-DD')
+    }});
   }
   console.log(filter);
   Sale.find(filter).sort({_id: -1})

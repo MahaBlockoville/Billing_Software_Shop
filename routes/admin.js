@@ -556,10 +556,8 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
 
   const orQuery = [
     { payment_type: 'Cash' },
-    { initial_amount_type: 'Cash' },
     {
       $and: [
-        { payment_type: { $in: ['Other', 'EMI', 'Credit'] } },
         {
           $expr: {
             $gt: [
@@ -578,25 +576,51 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
         {
           $or: [
             {
-              $expr: {
-                $gt: [
-                  {
-                    $convert: {
-                      input: "$finance_name",
-                      to: "double",
-                      onError: 0,
-                      onNull: 0
-                    }
-                  },
-                  0
-                ]
+              $and: [
+                { payment_type: 'Other' },
+                {
+                  $expr: {
+                  $gt: [
+                    {
+                      $convert: {
+                        input: "$finance_name",
+                        to: "double",
+                        onError: 0,
+                        onNull: 0
+                      }
+                    },
+                    0
+                  ]
+                }
               }
+            ],
+            },
+            // 👇 New condition: if payment_type is EMI, tenure must be > 0
+            {
+              $and: [
+                { payment_type: { $in: [ 'EMI', 'Credit'] } },
+                {
+                  $expr: {
+                    $gt: [
+                      {
+                        $convert: {
+                          input: "$tenure",
+                          to: "int",
+                          onError: 0,
+                          onNull: 0
+                        }
+                      },
+                      0
+                    ]
+                  }
+                }
+              ]
             }
           ]
         }
       ]
     }
-  ];
+  ];  
   const projectQuery = {
     _id: 1,
     dos: 1,

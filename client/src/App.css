@@ -2,3 +2,13 @@ body {
   /* background-color: #eceff1 !important; */
   /* background-color: #eeeeee !important; */
 }
+
+.custom-table-style table {
+  font-size: 12px; /* or smaller like 10px if needed */
+}
+
+.custom-table-style th,
+.custom-table-style td {
+  white-space: normal; /* to wrap long text */
+  word-break: break-word;
+}
