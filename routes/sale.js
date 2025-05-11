@@ -22,7 +22,7 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
     try {
       let {name, phone, address, email, productList,
         tenure, payment_type, dos, type, sales_person, gst_number,
-        finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone,  emi_card, emi_gpay} = req.body;
+        finance_name, order_no, shipping_address, shipping_name, shipping_email, shipping_phone,  emi_card, emi_gpay, note} = req.body;
       // validation
       if (
         !name ||
@@ -105,7 +105,7 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
           {
             name, phone, address, email, gst_number, product_list: productList,
             tenure, payment_type, dos,sales_person, finance_name, order_no, 
-            shipping_address, shipping_name, shipping_email, shipping_phone
+            shipping_address, shipping_name, shipping_email, shipping_phone, note
           },
           { new: true },
           function (err, result) {
@@ -261,11 +261,20 @@ router.get("/returnSale/:id/:type", async (req, res) => {
     if(req.params.type === 'wogst') {
       var type = 'wogstReturn'
     }
+    console.log(type, 'req.params');
+
     const sale = await Sale.findOneAndUpdate(
       { _id: req.params.id },
       { type: type  },
     );
-    await InWard.findOneAndUpdate({_id: sale.inward._id}, {is_sale: false});
+    console.log(sale, 'req.params');
+
+    for (const product of sale.product_list) {
+      await InWard.findOneAndUpdate(
+        { _id: product.inward_id },
+        { is_sale: false }
+      );
+    }    
     console.log(sale);
     res.json(sale);
   } catch (err) {
@@ -633,41 +642,60 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
 
 
 router.get("/getSalesCreditReport", auth, roleMiddleware, async (req, res) => {
-  const query = {};
+  const matchStage = {
+    payment_type: 'Credit',
+    is_settled: false
+  };
   if (Array.isArray(req.userQuery)) {
-    query.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
+    matchStage.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
   } else {
-    query.userid = Types.ObjectId(req.userQuery);
+    matchStage.userid = Types.ObjectId(req.userQuery);
   }
-
-  query.payment_type = 'Credit';
-
   const page = parseInt(req.query.page) || 1;
   const limit = parseInt(req.query.limit) || 10;
   const skip = (page - 1) * limit;
+  console.log('matchStage', matchStage);
+  const totalCount = await Ledger.countDocuments(matchStage);
+  console.log('totalCount', totalCount);
 
-  // Get all sales with type Credit
-  const salesList = await Sale.find(query).sort({ _id: -1 });
-
-  // Filter valid sales based on latest ledger entry
-  const filteredSales = [];
-
-  for (const sale of salesList) {
-    const lastLedger = await Ledger.findOne({ saleid: sale._id })
-      .sort({ created_at: -1 });
-    console.log('lastLedger',lastLedger);
-    if (lastLedger && lastLedger.debit_amount != 0 && lastLedger.is_settled === false) {
-      filteredSales.push(sale);
+  const salesList = await Ledger.aggregate([
+    { $match: matchStage },
+    {
+      $addFields: {
+        saleid: { $toObjectId: "$saleid" },
+        debit_amount_num: { $toDouble: "$debit_amount" },
+      }
+    },
+    {
+      $match: {
+        debit_amount_num: { $gt: 0 }
+      }
+    },
+    { $sort: { created_at: -1 } },
+    { $skip: skip },
+    { $limit: limit },
+    {
+      $lookup: {
+        from: 'sales',
+        localField: 'saleid',
+        foreignField: '_id',
+        as: 'saleDetails'
+      }
+    },
+    {
+      $unwind: {
+        path: '$saleDetails',
+        preserveNullAndEmptyArrays: true
+      }
     }
-  }
-
-  const paginatedSales = filteredSales.slice(skip, skip + limit);
+  ]);
+  console.log('salesList', salesList);
 
   res.send({
-    totalItems: filteredSales.length,
-    totalPages: Math.ceil(filteredSales.length / limit),
+    totalItems: totalCount,
+    totalPages: Math.ceil(totalCount / limit),
     currentPage: page,
-    data: paginatedSales
+    data: salesList
   });
 });
 
@@ -721,7 +749,7 @@ router.post("/addLedgerEntry", auth, async (req, res) => {
 
 router.post("/updateLedger", async (req, res) => {
   try {
-    const { ledgerId, amount, date , debit_amount} = req.body;
+    const { ledgerId, amount, date , debit_amount, cash_type} = req.body;
     console.log("updatedLedger", req.body);
     if ( !amount || !date) {
       return res.status(400).json({ success: false, message: "Missing required fields" });
@@ -737,6 +765,7 @@ router.post("/updateLedger", async (req, res) => {
         ledgerid: ledger._id,
         saleid: ledger.saleid,
         userid: ledger.userid,
+        cash_type: cash_type,
         dol: date,
         label: ledger.label,
         branch: ledger.branch,

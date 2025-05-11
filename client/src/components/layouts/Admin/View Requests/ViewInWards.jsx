@@ -155,6 +155,7 @@ export default class ViewInWards extends Component {
                           <div
                             className="row"
                             style={{
+                              fontSize: 12,
                               display: "flex",
                             }}
                           >

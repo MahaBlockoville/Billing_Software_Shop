@@ -61,6 +61,7 @@ class EditSales extends Component {
           gst_number: "",
         },
       ],
+      note: '',
       // error
       error: "",
     };
@@ -186,7 +187,7 @@ class EditSales extends Component {
       shipping_name,
       shipping_email,
       shipping_phone,
-      emi_card, emi_gpay
+      emi_card, emi_gpay, note
     } = this.state;
     // disable signup btn
     this.setState({
@@ -218,7 +219,7 @@ class EditSales extends Component {
           shipping_name,
           shipping_email,
           shipping_phone,
-          emi_card, emi_gpay
+          emi_card, emi_gpay, note
         }
       );
 
@@ -786,6 +787,20 @@ class EditSales extends Component {
                                   placeholder="Type value"
                                   onChange={this.onChange}
                                   readOnly={this.state.is_same}
+                                />
+                              </div>
+                            </div>
+                            <div className="row">
+                            <div className="col">
+                                <label>Remark</label>
+                                <input
+                                  type="text"
+                                  name="note"
+                                  value={this.state.note}
+                                  className="form-control mb-3 "
+                                  placeholder="Type Remark"
+                                  onChange={this.onChange}
+                                  required
                                 />
                               </div>
                             </div>

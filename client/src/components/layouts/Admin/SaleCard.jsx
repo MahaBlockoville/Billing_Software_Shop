@@ -55,7 +55,7 @@ export default class SaleCard extends Component {
   onClickReturn = async (e, inward_id, type) => {
     e.preventDefault();
     try {
-      await axios.get(process.env.REACT_APP_API_URL +"/api/sake/returnSale/"+ inward_id+ '/' + type);
+      await axios.get(process.env.REACT_APP_API_URL +"/api/sale/returnSale/"+ inward_id+ '/' + type);
       toast.notify("Changed to return status", {
         position: "top-right",
       });
@@ -155,6 +155,7 @@ export default class SaleCard extends Component {
              <th>Discount</th>
              <th>Selling Value</th>
              <th>Date</th>
+             <th>Note</th>
             <th>
             </th>
             <th></th>
@@ -192,6 +193,7 @@ export default class SaleCard extends Component {
                 <td>{data.procut_list[0]?.selling_value}</td>
                }
                <td>{this.onGetDate(data.dos)}</td>
+               <td>{data.note}</td>
                {
                 data.is_product !== true &&
                <td>

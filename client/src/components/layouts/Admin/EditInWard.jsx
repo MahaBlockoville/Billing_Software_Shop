@@ -28,6 +28,7 @@ export default class EditInWard extends Component {
       selectionOption: {},
       options: [],
       reference_invoice_number: "",
+      note: "",
       // error
       error: "",
     };
@@ -157,7 +158,8 @@ export default class EditInWard extends Component {
       product,
       doi,
       inward_id,
-      reference_invoice_number
+      reference_invoice_number,
+      note
     } = this.state;
             // disable signup btn
       this.setState({
@@ -175,7 +177,8 @@ export default class EditInWard extends Component {
             product,
             doi,
             inward_id,
-            reference_invoice_number
+            reference_invoice_number,
+            note
           }
         );
 
@@ -475,6 +478,20 @@ export default class EditInWard extends Component {
                                   value={this.state.selling_value}
                                   className="form-control mb-3 "
                                   placeholder="Type selling value"
+                                  onChange={this.onChange}
+                                  required
+                                />
+                              </div>
+                            </div>
+                            <div className="row">
+                            <div className="col">
+                                <label>Remark</label>
+                                <input
+                                  type="text"
+                                  name="note"
+                                  value={this.state.note}
+                                  className="form-control mb-3 "
+                                  placeholder="Type Remark"
                                   onChange={this.onChange}
                                   required
                                 />

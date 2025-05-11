@@ -664,12 +664,68 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
           }
         }
       }
-    },
+    },    
     { $unwind: "$product_list" },
     {
       $project: projectQuery
     }
   ]);
+
+  const startOfDay = moment(today, "YYYY-MM-DD").startOf('day').toDate();
+  const endOfDay = moment(today, "YYYY-MM-DD").endOf('day').toDate();
+  const matchStage = {
+    payment_type: 'Credit',
+    cash_type: 'Cash',
+    is_settled: false,
+    created_at: {
+      $gte: startOfDay,
+      $lte: endOfDay
+    }  
+  };
+  if (Array.isArray(req.userQuery)) {
+    matchStage.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
+  } else {
+    matchStage.userid = Types.ObjectId(req.userQuery);
+  }
+
+  const todayLedgerCredits =  await Ledger.aggregate([
+    { $match: matchStage },
+    {
+      $addFields: {        
+        saleid: { $toObjectId: "$saleid" },
+        debit_amount_num: { $toDouble: "$debit_amount" },
+      }
+    },
+    {
+      $match: {
+        debit_amount_num: { $gt: 0 }
+      }
+    },
+    { $sort: { created_at: -1 } },
+    {
+      $lookup: {
+        from: 'sales',
+        localField: 'saleid',
+        foreignField: '_id',
+        as: 'saleDetails'
+      }
+    },
+    {
+      $unwind: {
+        path: '$saleDetails',
+        preserveNullAndEmptyArrays: true
+      }
+    }
+  ]);
+
+
+  const totalTodayLedger = todayLedgerCredits.reduce((sum, item) => {
+    let saleAmount = parseFloat(item.credit_amount || 0);
+    return sum + (saleAmount);
+  }, 0);
+  console.log('totalTodayLedger', totalTodayLedger);
+
+
   const totalTodaySale = todaySales.reduce((sum, item) => {
     let discount = parseFloat(item.product_list?.discount || 0);
     let saleAmount = 0;
@@ -690,7 +746,7 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
   console.log("opening_balance", opening_balance);
   console.log("totalTodaySale", totalTodaySale);
   console.log("totalTodayExpense", totalTodayExpense);
-  const closing_balance = (totalTodaySale - totalTodayExpense  +  parseFloat(opening_balance)
+  const closing_balance = ((totalTodaySale + totalTodayLedger) - totalTodayExpense  +  parseFloat(opening_balance)
   ).toFixed(2);
   console.log("closing_balance", closing_balance);
 
@@ -719,6 +775,7 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
     opening_balance,
     closing_balance,
     data: dayBookData,
+    ledgerData: todayLedgerCredits
   });
 });
 

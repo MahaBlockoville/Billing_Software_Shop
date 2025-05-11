@@ -17,6 +17,7 @@ export default class DayBook extends Component {
     super();
 
     this.state = {
+      ledgerList: [],
       itemList: [],
       opening_balance: 0,
       closing_balance: 0,
@@ -56,6 +57,7 @@ export default class DayBook extends Component {
     console.log("List: ", itemList);
     this.setState({
       itemList: itemList.data.data,
+      ledgerList: itemList.data.ledgerData,
       opening_balance: itemList.data.opening_balance,
       closing_balance: itemList.data.closing_balance,
       loading: false,
@@ -68,7 +70,7 @@ export default class DayBook extends Component {
   };
 
   downloadCSV = () => {
-    const { opening_balance, closing_balance, itemList } = this.state;
+    const { opening_balance, closing_balance, itemList, ledgerList } = this.state;
     const csvRows = [];
     // ✅ First row with Opening and Closing balance
     csvRows.push(`Opening Balance:,${opening_balance},Closing Balance:,${closing_balance}`);
@@ -114,6 +116,17 @@ export default class DayBook extends Component {
         debit
       ].join(","));
     });
+
+    ledgerList.forEach((data) => {
+      csvRows.push([
+        data.created_at,
+        `"${data.label}"`,
+        data.branch,
+        data.payment_type || "",
+        data.credit_amount,
+        data.debit_amount
+      ].join(","));
+    });
   
     // ✅ Convert to CSV and trigger download
     const csvString = csvRows.join("\n");
@@ -137,6 +150,7 @@ export default class DayBook extends Component {
       const res = await api.get(`${process.env.REACT_APP_API_URL}/api/admin/getDayBook?${params.toString()}`);
       this.setState({
          itemList: res.data.data,
+         ledgerList: res.data.ledgerData,
           opening_balance: res.data.opening_balance,
           closing_balance: res.data.closing_balance,
       });
@@ -260,7 +274,8 @@ export default class DayBook extends Component {
                                           ) - 
                                           (parseFloat(data.product_list?.discount) || 0)
                                         )                                      
-                                        : (data.product_list?.selling_value - data.product_list?.discount) 
+                                        : data.payment_type === 'Credit' ? data.credit_amount :
+                                        (data.product_list?.selling_value - data.product_list?.discount) 
                                         : ''}</td>
                                         <td>{data.debit_amount}</td>
                                         <td></td>
@@ -268,6 +283,25 @@ export default class DayBook extends Component {
                                       </tr>
                                     );
                                   })}
+
+                                {this.state.ledgerList.map((data, index) => {            
+                                    return (
+                                      <tr key={index}>
+                                        <td>{data.created_at}</td>
+                                        <td style={{ wordWrap: 'break-word', whiteSpace: 'normal', maxWidth: '400px' }}>  
+                                          {data.label}  
+                                        </td>  
+                                        <td>{data.branch}</td>
+                                        <td>{data.payment_type}</td>
+
+                                        <td>{data.credit_amount}</td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                      </tr>
+                                    );
+                                  })}
+                             
                                 </tbody>
                               </table>
                             </div>

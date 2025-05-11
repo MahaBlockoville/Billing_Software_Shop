@@ -30,6 +30,7 @@ const saleSchema = new Schema({
   is_product: false,
   procut_list: { type: Array },
   userid: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }, // Added reference to Admin  
+  note: { type: String, default: ''},
   created_at: {
     type: Date,
     default: Date.now,
