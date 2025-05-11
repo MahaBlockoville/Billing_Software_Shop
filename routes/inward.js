@@ -238,7 +238,7 @@ router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
       console.log("Please enter", req.body.imei_number);
   
       let {  imei_number, purchase_value, selling_value, 
-        gst_percentage, branch, product, doi, type, quantity, reference_invoice_number } = req.body;
+        gst_percentage, branch, product, doi, type, quantity, reference_invoice_number, note } = req.body;
       // validation
       if (
         !purchase_value||
@@ -291,7 +291,7 @@ router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
           { _id: req.body.inward_id },
           {
             imei_number, purchase_value, selling_value, 
-            gst_percentage, branch, product: product_value, doi, is_sale: false, reference_invoice_number
+            gst_percentage, branch, product: product_value, doi, is_sale: false, reference_invoice_number, note
           },
           { new: true },
           function (err, result) {

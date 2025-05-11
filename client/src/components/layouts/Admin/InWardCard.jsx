@@ -367,6 +367,7 @@ import api from "../../../api";
               <th>Purchase Value / Selling Value</th>
               <th>Reference Invoice Number</th>
               <th>Date</th>
+              <th>Remark</th>
              <th>
              </th>
              <th></th>
@@ -407,6 +408,7 @@ import api from "../../../api";
                     }
                   </span>
                 </td>
+                <td>{data.note}</td>
                 <td>
                   <Link
                      to={`/editInWard/${data._id}`}

@@ -17,6 +17,8 @@ export default class BankLedger extends Component {
   state = {
     itemList: [],
     loading: true,
+    cash_types: [{ name: "Cash" }, { name: "Card" }, {name: "Gpay"}],
+    cash_type: 'Select..',
     from: "",
     to: "",
     empReceiptsList: [],
@@ -45,6 +47,14 @@ export default class BankLedger extends Component {
   async componentDidMount() {
     this.fetchSalesLedger(this.state.currentPage);
   }
+
+  onInitialSelect = (cash_type) => {
+    this.setState({
+      disabled: false,
+    });
+    this.setState({ cash_type });
+  }
+
 
   handleSearch = async () => {
     const {  from, to } = this.state;
@@ -84,7 +94,7 @@ export default class BankLedger extends Component {
   };
 
   handleSettleSubmit = async () => {
-    const { selectedLedger, settleAmount, settleDate } = this.state;
+    const { selectedLedger, settleAmount, settleDate, cash_type } = this.state;
     let selectedLedgerId;
     if(selectedLedger.ledgerid) {
       selectedLedgerId = selectedLedger.ledgerid;
@@ -97,6 +107,7 @@ export default class BankLedger extends Component {
         ledgerId: selectedLedgerId,
         amount: settleAmount,
         date: settleDate,
+        cash_type: cash_type,
         debit_amount: selectedLedger.debit_amount
       });
       this.fetchSalesLedger(1);
@@ -361,6 +372,22 @@ export default class BankLedger extends Component {
                   onChange={this.handleSettleChange}
                 />
               </div>
+              <div className="form-group">
+              <label htmlFor="team">Cash Type</label>
+              <select
+                className="form-control"
+                onChange={(e) =>
+                  this.onInitialSelect(e.target.value)
+                }
+              >
+                <option>Select</option>
+                {this.state.cash_types.map((data) => (
+                  <option value={data.name}>
+                    {data.name}
+                  </option>
+                ))}
+              </select>
+            </div>
               <div className="form-group">
                 <label>Date</label>
                 <input

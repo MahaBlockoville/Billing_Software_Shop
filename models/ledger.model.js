@@ -7,6 +7,7 @@ const ledgerSchema = new Schema({
   dol: { type: String },
   label: { type: String },
   payment_type: { type: String },
+  cash_type: {type: String, default: 'Cash'},
   credit_amount: {type: String},
   debit_amount: { type: String },
   branch: { type: String }, // Added reference to Admin  

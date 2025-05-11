@@ -56,27 +56,22 @@ export default class CreditReport extends Component {
     this.state.itemList.forEach((data) => {
       if (!data) return;
   
-      const isSale = Array.isArray(data.product_list); // Check for sale entry
+      const isSale = data.saleDetails && Array.isArray(data.saleDetails.product_list);
   
-      const date = data.dos ? moment(data.dos).format("DD MMM") : "";
+      const date = data.created_at ? moment(data.created_at).format("DD MMM") : "";
   
       const brandDetails = isSale
-        ? data.product_list[0]?.selectionOption?.label
+        ? data.saleDetails.product_list[0]?.selectionOption?.label
         : `${data.product?.name || ""} ${data.product?.model || ""} ${data.product?.color || ""}`;
-  
-      const branch = isSale ? data.product_list[0]?.branch || "" : data.branch || "";
-  
-      const category = isSale ? data.product_list[0]?.category || "" : data.product?.category?.name || "";
-  
-      const sellingValue =
-        isSale && data.product_list[0]?.selling_value
-          ? parseFloat(data.product_list[0].selling_value).toFixed(2)
-          : !isSale && data.selling_value
-          ? parseFloat(data.selling_value).toFixed(2)
-          : "";
-  
-      const customer = `${data.name || ""} - ${data.phone || ""}`;
-  
+
+      const branch = isSale ? data.saleDetails.product_list[0]?.branch || "" : data.branch || "";
+
+      const category = isSale ? data.saleDetails.product_list[0]?.category || "" : data.product?.category?.name || "";
+
+      const sellingValue = data.debit_amount;
+
+      const customer = `${data.saleDetails?.name || ""} - ${data.saleDetails?.phone || ""}`;
+ 
       rows.push([date, brandDetails, customer, branch, category, sellingValue]);
     });
   
@@ -153,41 +148,22 @@ export default class CreditReport extends Component {
                                   {this.state.itemList.map((data, index) => {
                                     if (!data) return null;
 
-                                    const isSale = Array.isArray(
-                                      data.product_list
-                                    ); // For sale entry
+                                    const isSale = data.saleDetails && Array.isArray(data.saleDetails.product_list);
 
-                                    const date = data.dos
-                                      ? moment(data.dos).format("DD MMM")
-                                      : "";
-
+                                    const date = data.created_at ? moment(data.created_at).format("DD MMM") : "";
+  
                                     const brandDetails = isSale
-                                      ? data.product_list[0]?.selectionOption
-                                          ?.label
-                                      : `${data.product?.name || ""} ${
-                                          data.product?.model || ""
-                                        } ${data.product?.color || ""}`;
-
-                                    const branch = isSale
-                                      ? data.product_list[0]?.branch || ""
-                                      : data.branch || "";
-
-                                    const category = isSale
-                                      ? data.product_list[0]?.category || ""
-                                      : data.product?.category?.name || "";
-
-                                    const sellingValue =
-                                      isSale &&
-                                      data.product_list[0]?.selling_value
-                                        ? parseFloat(
-                                            data.product_list[0].selling_value
-                                          ).toFixed(2)
-                                        : !isSale && data.selling_value
-                                        ? parseFloat(
-                                            data.selling_value
-                                          ).toFixed(2)
-                                        : "";
-
+                                      ? data.saleDetails.product_list[0]?.selectionOption?.label
+                                      : `${data.product?.name || ""} ${data.product?.model || ""} ${data.product?.color || ""}`;
+                              
+                                    const branch = isSale ? data.saleDetails.product_list[0]?.branch || "" : data.branch || "";
+                              
+                                    const category = isSale ? data.saleDetails.product_list[0]?.category || "" : data.product?.category?.name || "";
+                              
+                                    const sellingValue = data.debit_amount;
+                              
+                                    const customer = `${data.saleDetails?.name || ""} - ${data.saleDetails?.phone || ""}`;
+                               
                                     return (
                                       <tbody key={index}>
                                         <tr>
@@ -195,7 +171,7 @@ export default class CreditReport extends Component {
                                           <td>{date}</td>
                                           <td style={{ whiteSpace: 'normal', wordWrap: 'break-word' }}>
                                           {brandDetails}</td>
-                                          <td>{data.name + '-'+ data.phone}</td>
+                                          <td>{customer}</td>
                                           <td>{branch}</td>
                                           <td>{category}</td>
                                           <td>{sellingValue}</td>
