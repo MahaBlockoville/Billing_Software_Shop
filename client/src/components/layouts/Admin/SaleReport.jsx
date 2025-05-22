@@ -157,10 +157,12 @@ export default class SaleReport extends Component {
           brand: brandName,
           model: modelName,
           branch: branchName,
-          quantity: 1
+          quantity: 1,
+          selling_value: item.selling_value || 0
         };
       } else {
         brandMap[key].quantity += 1;
+        brandMap[key].selling_value += item.selling_value || 0;
       }
     });
   
@@ -171,12 +173,13 @@ export default class SaleReport extends Component {
   exportBrandReportToCSV = () => {
     const brandGrouped = this.groupByBrand(this.state.saleList);
   
-    const csvHeaders = ["Brand Name", 'Model', "Branch", "Quantity"];
+    const csvHeaders = ["Brand Name", 'Model', "Branch", "Quantity", "Selling Value"];
     const csvRows = brandGrouped.map(row => [
       row.brand,
       row.model,
       row.branch,
       row.quantity,
+      row.selling_value
     ]);
   
     const csvContent = [

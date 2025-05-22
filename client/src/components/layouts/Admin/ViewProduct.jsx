@@ -62,7 +62,7 @@ export default class ViewProduct extends Component {
 
   groupByCategory = (data) => {
     return data.reduce((acc, item) => {
-      const categoryName = item.category.name;
+      const categoryName = item?.category?.name;
       if (!acc[categoryName]) {
         acc[categoryName] = {
           category: categoryName,
