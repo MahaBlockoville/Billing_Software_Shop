@@ -105,7 +105,7 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
           {
             name, phone, address, email, gst_number, product_list: productList,
             tenure, payment_type, dos,sales_person, finance_name, order_no, 
-            shipping_address, shipping_name, shipping_email, shipping_phone, note
+            shipping_address, shipping_name, shipping_email, shipping_phone, note,  emi_card, emi_gpay
           },
           { new: true },
           function (err, result) {
@@ -631,6 +631,9 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
       $gte: moment(req.body.from).format('Y-MM-DD'),
       $lte: moment(req.body.to).format('YYYY-MM-DD')
     }});
+  }
+  if (req.body.dos != undefined && req.body.dos != "") {
+    filter.$and.push({dos :  moment(req.body.from).format('Y-MM-DD')});
   }
   console.log(filter);
   Sale.find(filter).sort({_id: -1})
