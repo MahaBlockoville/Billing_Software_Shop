@@ -228,7 +228,7 @@ export default class DayBook extends Component {
                         <h1 className="text-center">Loading...</h1>
                       ) : this.state.itemList.length ? (
                         <div className="container">
-                          <div className="row" style={{ display: "flex" }}>
+                          <div className="row" style={{ display: "flex", fontSize: '12px' }}>
                             <div className="table table-striped sortable">
                               <table className="inputTable searchable sortable">
                                 <thead>
@@ -271,8 +271,7 @@ export default class DayBook extends Component {
                                         (
                                           (
                                             (parseFloat(data.finance_name) > 0 ? parseFloat(data.finance_name) : 0) 
-                                          ) - 
-                                          (parseFloat(data.product_list?.discount) || 0)
+                                          )
                                         )                                      
                                         : data.payment_type === 'Credit' ? data.credit_amount :
                                         (data.product_list?.selling_value - data.product_list?.discount) 
