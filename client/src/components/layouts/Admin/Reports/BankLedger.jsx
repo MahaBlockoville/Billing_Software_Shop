@@ -263,7 +263,7 @@ export default class BankLedger extends Component {
     const { itemList } = this.state;
 
     return (
-      <table className="inputTable searchable sortable table table-striped">
+      <table className="inputTable searchable sortable table table-striped" style={{fontSize: '12px'}}>
         <thead>
           <tr>
             <th></th>

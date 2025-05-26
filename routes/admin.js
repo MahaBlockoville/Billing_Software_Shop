@@ -718,6 +718,8 @@ router.get("/getDayBook", auth, roleMiddleware, async (req, res) => {
     }
   ]);
 
+  console.log("Ledger", todayLedgerCredits);
+
 
   const totalTodayLedger = todayLedgerCredits.reduce((sum, item) => {
     let saleAmount = parseFloat(item.credit_amount || 0);
