@@ -58,7 +58,7 @@ import api from "../../../api";
   onClickDelete = async (e, inward_id) => {
     e.preventDefault();
     try {
-      await axios.delete(process.env.REACT_APP_API_URL +"/api/admin/deleteStock/"+ inward_id);
+      await axios.delete(process.env.REACT_APP_API_URL +"/api/inward/deleteStock/"+ inward_id);
       toast.notify("Deleted new product", {
         position: "top-right",
       });
@@ -452,7 +452,7 @@ import api from "../../../api";
                   }
                 </td>
                 {
-                   (data.type === 'firstPurchase' || 
+                  this.state.admin && this.state.admin.role === "admin" && (data.type === 'firstPurchase' || 
                    data.type === 'secondPurchase') && 
                    <td>
                    <Link

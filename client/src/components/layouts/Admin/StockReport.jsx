@@ -61,7 +61,7 @@ export default class StockReport extends Component {
       row.variant,
       row.model,
       row.color,
-      `'${row.imei_number.toString()}'`, // <-- key change here
+      `="${row.imei_number}"`, // Prevent scientific notation
     ]);
   
     const csvContent = [
@@ -245,6 +245,7 @@ export default class StockReport extends Component {
                             className="row"
                             style={{
                               display: "flex",
+                              fontSize: '13px'
                             }}
                           >
                             <MDBDataTable
