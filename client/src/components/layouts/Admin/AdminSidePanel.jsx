@@ -148,20 +148,20 @@ export default class SidePanel extends Component {
                 {currLocation === "viewInWards/secondPurchase" ? <b>Second Purchase</b> : "Second Purchase"}
                 </li>
               </Link>
-              <Link to="/viewInWards/purchaseReturn?page=1" style={{ textDecoration: "none" }} >
-                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
-                <i class="fas fa-undo mr-2"
-                style={{ fontSize: "11px" }} ></i>
-                  {currLocation === "viewInWards/purchaseReturn" ? <b>Purchase Return</b> : "Purchase Return"}
-                </li>
-              </Link>
-              <Link to="/viewInWards/secondReturn?page=1" style={{ textDecoration: "none" }} >
-                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
-                <i class="fa fa-undo mr-4"
-                style={{ fontSize: "13px" }} aria-hidden="true"></i>
-                  {currLocation === "viewInWards/secondReturn" ? <b>Second Return</b> : "Second Return"}
-                </li>
-              </Link>
+                <Link to="/viewInWards/purchaseReturn?page=1" style={{ textDecoration: "none" }} >
+                  <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                    <i class="fas fa-undo mr-2"
+                      style={{ fontSize: "11px" }} ></i>
+                    {currLocation === "viewInWards/purchaseReturn" ? <b>Purchase Return</b> : "Purchase Return"}
+                  </li>
+                </Link>
+                <Link to="/viewInWards/secondReturn?page=1" style={{ textDecoration: "none" }} >
+                  <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                    <i class="fa fa-undo mr-4"
+                      style={{ fontSize: "13px" }} aria-hidden="true"></i>
+                    {currLocation === "viewInWards/secondReturn" ? <b>Second Return</b> : "Second Return"}
+                  </li>
+                </Link>
               </ul>
             </div>
           </li>
