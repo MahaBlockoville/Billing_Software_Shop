@@ -17,6 +17,7 @@ export default class SupplierReport extends Component {
     this.state = {
         incentiveList: [],
         filteredList: [],
+        filteredAllList: [],
         loading: true,
         total_revenue: "",
         total_expense: "",
@@ -50,8 +51,20 @@ export default class SupplierReport extends Component {
           }
         }
       );
+
+      const supplier_res = await api.get(
+        `${process.env.REACT_APP_API_URL}/api/supplier/supplierReportWithoutPagination`,
+        {
+          params: {
+            search,
+            fromDate,
+            toDate
+          }
+        }
+      );
   
       this.setState({
+        filteredAllList: supplier_res.data.data,
         totalPages: res.data.totalPages,
         incentiveList: res.data.data,
         filteredList: res.data.data,
@@ -112,7 +125,7 @@ export default class SupplierReport extends Component {
   
     const rows = [];
   
-    this.state.filteredList.forEach(group => {
+    this.state.filteredAllList.forEach(group => {
       group.items.forEach(item => {
         rows.push([
           item.data,
@@ -206,7 +219,7 @@ export default class SupplierReport extends Component {
                             >
                               <div
                                 className="table table-striped sortable"
-                                style={{ padding: "0.5rem" }}
+                                style={{ padding: "0.5rem", fontSize: '12px' }}
                               >
                                 <table className="inputTable searchable sortable">
   <thead>
