@@ -6,6 +6,7 @@ const InWard = require("../models/inward.model");
 const roleMiddleware = require("../middleware/role");
 const Admin = require("../models/admin.model");
 const { Types } = require('mongoose');
+const moment  = require('moment');
 
 // @desc: search searchInward component
 router.post("/searchInward", auth, roleMiddleware, async (req, res) => {

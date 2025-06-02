@@ -376,7 +376,8 @@ const apiUrl = `${process.env.REACT_APP_API_URL}/api/admin/getProfitLoss?from_da
                               }}
                             >
                               <div
-                               className="table table-striped sortable"
+                               className="table table-striped sortable" 
+                               style={{fontSize: '11px'}}
                               >
                               <table className="inputTable searchable sortable">
                                   <thead>
