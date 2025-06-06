@@ -60,17 +60,21 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
           credit_amount = i == 0 ? tenure : 0,
           debit_amount = discount_amount;
         }
-        const ledger = new Ledger({
-           saleid: savedSaleItem._id,
-           dol: dos,
-           label: data.selectionOption.label,
-           branch: data.branch,
-           payment_type: payment_type,
-           is_settled: (payment_type == 'Cash' || payment_type == 'Other') ? true : false,
-           credit_amount: credit_amount,
-           debit_amount: debit_amount,
-           userid: req.user
-        })
+        let ledger_data = {
+          saleid: savedSaleItem._id,
+          dol: dos,
+          label: data.selectionOption.label,
+          branch: data.branch,
+          payment_type: payment_type,
+          is_settled: (payment_type == 'Cash' || payment_type == 'Other') ? true : false,
+          credit_amount: credit_amount,
+          debit_amount: debit_amount,
+          userid: req.user
+       };
+        if(payment_type == 'Credit') {
+          ledger_data.cash_type = 'Credit';
+        }
+        const ledger = new Ledger(ledger_data);
         await ledger.save();
         console.log('ledger', ledger);
       })
