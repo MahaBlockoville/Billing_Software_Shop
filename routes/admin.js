@@ -1043,6 +1043,7 @@ router.post("/rejectStockTransfer/:id", async (req, res) => {
 // @desc: update stock transfer
 router.post("/updateStockTransfer", async (req, res) => {
   try {
+    console.log('req.body', req.body);
     const inward_id = req.body.inward_id;
     const branch = req.body.branch;
     const data = await InWard.findOneAndUpdate(
@@ -1050,8 +1051,10 @@ router.post("/updateStockTransfer", async (req, res) => {
       {
         to_branch: branch,
         status: 'stockTransfer'
-      }
+      },
+      { new: true } // Add this line
     );
+    console.log(data, 'updateStockTransfer');
     res.json(data);
   } catch (e) {
     res.status(500).json({ err: err.message });
