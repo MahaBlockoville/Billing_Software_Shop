@@ -45,7 +45,7 @@ export default class ViewStockTransfer extends Component {
   onClickApprove = async (e, _id) => {
     e.preventDefault();
     try {
-      await axios.post(process.env.REACT_APP_API_URL +"/api/admin/approveStockTransfer/"+ _id);
+      await api.post(process.env.REACT_APP_API_URL +"/api/admin/approveStockTransfer/"+ _id);
       this.getData()
       toast.notify("approve the stock transfer", {
         position: "top-right",
@@ -59,7 +59,7 @@ export default class ViewStockTransfer extends Component {
   onClickReject = async (e, _id) => {
     e.preventDefault();
     try {
-      await axios.post(process.env.REACT_APP_API_URL +"/api/admin/rejectStockTransfer/"+ _id);
+      await api.post(process.env.REACT_APP_API_URL +"/api/admin/rejectStockTransfer/"+ _id);
       this.getData()
       toast.notify("rejected the stock transfer", {
         position: "top-right",

@@ -1,4 +1,5 @@
 const Admin = require("../models/admin.model");
+const { ObjectId } = require('mongodb');
 
 const roleMiddleware = async (req, res, next) => {
   try {
@@ -24,7 +25,8 @@ const roleMiddleware = async (req, res, next) => {
       const branchManagerIdsOnly = branchManagerIds.map(user => user._id.toString()); // Convert ObjectId to string if needed
       // Now merge with req.user
       user_query = [req.user.toString(), ...branchManagerIdsOnly];
-      console.log('Admin and branchId', user_query);
+      const objectIds = user_query.map(id => new ObjectId(id));
+      console.log('Admin and branchId', objectIds);
     } else {
       return res.status(403).json({ msg: "Unauthorized role" });
     }

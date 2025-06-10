@@ -134,7 +134,7 @@ router.get("/getInWardList", auth, roleMiddleware, async (req, res) => {
   // @desc: get list of all inward
   router.get("/getInWardListWithPagination", auth, roleMiddleware, async (req, res) => {
     const query = {}
-    console.log("req.userQuery", req.userQuery);
+   
     if (Array.isArray(req.userQuery)) {
     query.userid =  { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
     }else {

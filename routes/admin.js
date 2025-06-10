@@ -998,16 +998,18 @@ router.get("/getStockTransfer", auth, roleMiddleware, async (req, res) => {
 
 
 // @desc: approve stock transfer
-router.post("/approveStockTransfer/:id", async (req, res) => {
+router.post("/approveStockTransfer/:id", auth, async (req, res) => {
   try {
     const inward_id = req.params.id;
     const inward_data = await InWard.findOne({_id: inward_id});
+    console.log("loggedInUser adminIds",req.user);
     console.log("inward_data", inward_data)
     const data = await InWard.findOneAndUpdate(
       { _id: inward_id },
       {
         to_branch: '',
         branch: inward_data.to_branch,
+        userid: req.user,
         status: 'inward'
       }
     );
@@ -1019,15 +1021,17 @@ router.post("/approveStockTransfer/:id", async (req, res) => {
 });
 
 // @desc: reject stock transfer
-router.post("/rejectStockTransfer/:id", async (req, res) => {
+router.post("/rejectStockTransfer/:id", auth, async (req, res) => {
   try {
     const inward_id = req.params.id;
+    console.log("loggedInUser adminIds",req.user);
     const inward_data = await InWard.findOne({_id: inward_id});
     const data = await InWard.findOneAndUpdate(
       { _id: inward_id },
       {
         to_branch: '',
         branch: inward_data.branch,
+        userid: req.user,
         status: 'inward'
       }
     );
