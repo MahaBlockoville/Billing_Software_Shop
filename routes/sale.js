@@ -49,15 +49,21 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
       const savedSaleItem = await newSaleItem.save();
       productList.map(async (data, i) => {
         let discount_amount = data.selling_value - data.discount;
-        if((payment_type == 'EMI' || payment_type == 'Credit') && i == 0) {
-          discount_amount = discount_amount - tenure;
+        if((payment_type == 'EMI') && i == 0) {
+          discount_amount = discount_amount - (tenure + emi_card + emi_gpay);
+        }else if((payment_type == 'Credit') && i == 0) {
+          discount_amount = discount_amount - (tenure + emi_card + emi_gpay);
         }
         let credit_amount = 0;
         let debit_amount = 0;
         if(payment_type == 'Cash' || payment_type == 'Other') {
           credit_amount = discount_amount
         }else {
-          credit_amount = i == 0 ? tenure : 0,
+          if((payment_type == 'Credit') && i == 0) {
+            credit_amount = i == 0 ? data.selling_value - discount_amount : 0;
+          }else {
+            credit_amount = i == 0 ? tenure : 0;
+          }
           debit_amount = discount_amount;
         }
         let ledger_data = {
