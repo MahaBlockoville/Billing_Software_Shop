@@ -222,9 +222,9 @@ class AddInWard extends Component {
     const temp = this.state.imei_number;
     let val = e.target.value;
     if(this.state.category !== 'ACCESSORIES') {
-      if (val?.length > 15) {
-        val = val.substring(0, 15)
-        alert('Only allow 15 characters')
+      if (val?.length > 20) {
+        val = val.substring(0, 20)
+        alert('Only allow 20 characters')
       }
     }
     temp[i] = val;
