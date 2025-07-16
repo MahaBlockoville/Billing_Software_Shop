@@ -48,11 +48,11 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
       });
       const savedSaleItem = await newSaleItem.save();
       productList.map(async (data, i) => {
-        let discount_amount = data.selling_value - data.discount;
+        let discount_amount = parseInt(data.selling_value) - parseInt(data.discount);
         if((payment_type == 'EMI') && i == 0) {
-          discount_amount = discount_amount - (tenure + emi_card + emi_gpay);
+          discount_amount = parseInt(discount_amount) - (parseInt(tenure) + parseInt(emi_card) + parseInt(emi_gpay));
         }else if((payment_type == 'Credit') && i == 0) {
-          discount_amount = discount_amount - (tenure + emi_card + emi_gpay);
+          discount_amount = parseInt(discount_amount) - (parseInt(tenure) + parseInt(emi_card) + parseInt(emi_gpay));
         }
         let credit_amount = 0;
         let debit_amount = 0;
@@ -60,7 +60,7 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
           credit_amount = discount_amount
         }else {
           if((payment_type == 'Credit') && i == 0) {
-            credit_amount = i == 0 ? data.selling_value - discount_amount : 0;
+            credit_amount = i == 0 ? parseInt(data.selling_value) - discount_amount : 0;
           }else {
             credit_amount = i == 0 ? tenure : 0;
           }
@@ -80,6 +80,7 @@ router.post("/addSale", auth, roleMiddleware, async (req, res) => {
         if(payment_type == 'Credit') {
           ledger_data.cash_type = 'Credit';
         }
+        console.log("ledger_data", ledger_data);
         const ledger = new Ledger(ledger_data);
         await ledger.save();
         console.log('ledger', ledger);

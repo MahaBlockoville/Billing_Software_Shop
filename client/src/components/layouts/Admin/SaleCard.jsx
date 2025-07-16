@@ -72,7 +72,13 @@ export default class SaleCard extends Component {
       phone: item.phone,
       brand: item.product_list[0]?.selectionOption?.label || '',
       payment_type: item.payment_type,
-      selling_value: item.product_list[0]?.discount ? item.product_list[0]?.selling_value - item.product_list[0]?.discount : item.product_list[0]?.selling_value,
+      invoice_id: item.invoice_id,
+      gst_value:  item.product_list[0]?.discount ? 
+        parseFloat(((item.product_list[0].selling_value - item.product_list[0]?.discount) - ((item.product_list[0].selling_value - item.product_list[0]?.discount) / (1 + item.product_list[0].gst_percentage / 100)))).toFixed(2) :
+        parseFloat((item.product_list[0].selling_value - (item.product_list[0].selling_value / (1 + item.product_list[0].gst_percentage / 100)))).toFixed(2),
+      selling_value: item.product_list[0]?.discount ? 
+        parseFloat((item.product_list[0].selling_value - item.product_list[0]?.discount) - ((item.product_list[0].selling_value - item.product_list[0]?.discount) - ((item.product_list[0].selling_value - item.product_list[0]?.discount) / (1 + item.product_list[0].gst_percentage / 100)))).toFixed(2) : 
+        parseFloat(item.product_list[0].selling_value - (item.product_list[0].selling_value - (item.product_list[0].selling_value / (1 + item.product_list[0].gst_percentage / 100)))).toFixed(2),
       dos: this.onGetDate(item.dos),
     }));
   
@@ -90,6 +96,8 @@ export default class SaleCard extends Component {
       'Phone',
       'Brand Details',
       'Payment Type',
+      'Invoice Number',
+      'GST',
       'Selling Value',
       'Date',
     ];
@@ -110,6 +118,8 @@ export default class SaleCard extends Component {
         item.phone,
         item.brand,
         item.payment_type,
+        item.invoice_id,
+        item.gst_value,
         item.selling_value,
         item.dos,
       ];
