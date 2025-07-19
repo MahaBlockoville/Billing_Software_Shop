@@ -73,6 +73,7 @@ export default class SaleCard extends Component {
       brand: item.product_list[0]?.selectionOption?.label || '',
       payment_type: item.payment_type,
       invoice_id: item.invoice_id,
+      hsn: item.inward_info?.product?.hsn || '',
       gst_value:  item.product_list[0]?.discount ? 
         parseFloat(((item.product_list[0].selling_value - item.product_list[0]?.discount) - ((item.product_list[0].selling_value - item.product_list[0]?.discount) / (1 + item.product_list[0].gst_percentage / 100)))).toFixed(2) :
         parseFloat((item.product_list[0].selling_value - (item.product_list[0].selling_value / (1 + item.product_list[0].gst_percentage / 100)))).toFixed(2),
@@ -98,6 +99,7 @@ export default class SaleCard extends Component {
       'Payment Type',
       'Invoice Number',
       'GST',
+      'HSN',
       'Selling Value',
       'Date',
     ];
@@ -120,6 +122,7 @@ export default class SaleCard extends Component {
         item.payment_type,
         item.invoice_id,
         item.gst_value,
+        item.hsn,
         item.selling_value,
         item.dos,
       ];
