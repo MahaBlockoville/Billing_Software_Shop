@@ -637,21 +637,67 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
   if(type){
     filter.$and.push({type: type});
   }
-  if (req.body.from != undefined && req.body.from != "" && req.body.to != undefined && req.body.to != "") {
+  if (req.body.from_dos != undefined && req.body.from_dos != "" && req.body.to_dos != undefined && req.body.to_dos != "") {
     filter.$and.push({dos : { 
-      $gte: moment(req.body.from).format('Y-MM-DD'),
-      $lte: moment(req.body.to).format('YYYY-MM-DD')
+      $gte: moment(req.body.from_dos).format('Y-MM-DD'),
+      $lte: moment(req.body.to_dos).format('YYYY-MM-DD')
     }});
   }
   if (req.body.dos != undefined && req.body.dos != "") {
     filter.$and.push({dos :  moment(req.body.from).format('Y-MM-DD')});
   }
   console.log(filter);
-  Sale.find(filter).sort({_id: -1})
-    .then((emp) => {
-      res.json(emp);
-    })
-    .catch((err) => res.status(400).json("Error: " + err));
+  Sale.aggregate([
+    { $match: filter },
+    { $sort: { _id: -1 } },
+    { $unwind: "$product_list" },
+    {
+      $addFields: {
+        "product_list.inward_id": { $toObjectId: "$product_list.inward_id" }
+      }
+    },  
+    {
+      $lookup: {
+        from: "inwards",
+        localField: "product_list.inward_id",
+        foreignField: "_id",
+        as: "inward_info"
+      }
+    },
+    {
+      $unwind: {
+        path: "$inward_info",
+        preserveNullAndEmptyArrays: true
+      }
+    },
+    {
+      $addFields: {
+        "product_list.hsn": "$inward_info.hsn"
+      }
+    },
+    {
+      $group: {
+        _id: "$_id",
+        doc: { $first: "$$ROOT" },
+        product_list: { $push: "$product_list" }
+      }
+    },
+    {
+      $addFields: {
+        "doc.product_list": "$product_list"
+      }
+    },
+    {
+      $replaceRoot: {
+        newRoot: "$doc"
+      }
+    }
+  ])
+  .then((emp) => {
+    res.json(emp);
+  })
+  .catch((err) => res.status(400).json("Error: " + err));
+     
 });
 
 
