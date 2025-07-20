@@ -643,6 +643,12 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
       $lte: moment(req.body.to_dos).format('YYYY-MM-DD')
     }});
   }
+  if (req.body.from != undefined && req.body.from != "" && req.body.to != undefined && req.body.to != "") {
+    filter.$and.push({dos : { 
+      $gte: moment(req.body.from).format('Y-MM-DD'),
+      $lte: moment(req.body.to).format('YYYY-MM-DD')
+    }});
+  }
   if (req.body.dos != undefined && req.body.dos != "") {
     filter.$and.push({dos :  moment(req.body.from).format('Y-MM-DD')});
   }
