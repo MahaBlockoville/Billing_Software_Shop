@@ -659,8 +659,15 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
     { $unwind: "$product_list" },
     {
       $addFields: {
-        "product_list.inward_id": { $toObjectId: "$product_list.inward_id" }
-      }
+        "product_list.inward_id": {
+          $convert: {
+            input: "$product_list.inward_id",
+            to: "objectId",
+            onError: null,
+            onNull: null
+          }
+        }
+      }      
     },  
     {
       $lookup: {
