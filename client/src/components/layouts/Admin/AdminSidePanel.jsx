@@ -240,16 +240,13 @@ export default class SidePanel extends Component {
                   <i className="fas fa-book mr-3" style={{ fontSize: "13px" }}></i>
                   {currLocation === "dayBook" ? <b>Day Close</b> : "Day Close"}
                 </li>
-              </Link>
-              {
-            this.state.admin && (this.state.admin.role === "admin") && 
+              </Link> 
               <Link to="/payroll" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">
                   <i className="fas fa-chart-line mr-3" style={{ fontSize: "13px" }}></i>
                   {currLocation === "payroll" ? <b>Profit/Loss</b> : "Profit/Loss"}
                 </li>
-              </Link>
-              }
+              </Link>              
               {
             this.state.admin && (this.state.admin.role === "admin") && 
               <Link to="/incentiveReport" style={{ textDecoration: "none" }}>
