@@ -49,6 +49,8 @@ const productRouter = require("./routes/product");
 const inwardRouter = require("./routes/inward");
 const saleRouter = require("./routes/sale");
 const quotationRouter = require("./routes/quotation");
+const labelRouter = require("./routes/label");
+
 
 app.use("/api/quotation", quotationRouter);
 app.use("/api/sale", saleRouter);
@@ -58,6 +60,7 @@ app.use("/api/branch", branchRouter);
 app.use("/api/supplier", supplierRouter);
 app.use("/api/users", usersRouter);
 app.use("/api/category", categoryRouter);
+app.use("/api/label", labelRouter);
 app.use("/api/employee", employeeRouter);
 app.use("/api/admin", adminRouter);
 app.use("/api/email", emailRouter.router);

@@ -39,14 +39,27 @@ export default class BankLedger extends Component {
       date: moment().format("YYYY-MM-DD"),
       type: "credit",
     },
+    labelList: [],
+    branchList: [],
+    from_branch: "",
+    to_branch: "",
     currentPage: 1,
     totalPages: 1,
     limit: 10,
   };
 
   async componentDidMount() {
+    const labelList = await api.get(process.env.REACT_APP_API_URL +"/api/label/getLabelList");
+    const branchList = await api.get(
+      process.env.REACT_APP_API_URL + "/api/branch/getBranchList"
+    );
+    this.setState({ labelList: labelList.data , branchList: branchList.data});
     this.fetchSalesLedger(this.state.currentPage);
   }
+
+  onBranchSelect = (name, branch) => this.setState({[name]: branch });
+
+  onChange = (e) => this.setState({ [e.target.name]: e.target.value });
 
   onInitialSelect = (cash_type) => {
     this.setState({
@@ -518,8 +531,28 @@ export default class BankLedger extends Component {
               </button>
             </div>
             <div className="modal-body">
-              {["branch", "label", "amount", "date", "type"].map(
+              {[ "label", "branch", "amount", "date", "type"].map(
                 (field, idx) => {
+                  if (field === "label") {
+                    return (
+                    <div className="form-group" key={idx}>
+                      <label>Label</label>
+                      <select
+                        name="label"
+                        className="form-control"
+                        value={newLedger.label}
+                        onChange={this.handleAddLedgerChange}
+                      >
+                        <option> Select Label</option>
+                        {this.state.labelList.map((data) => (
+                          <option value={data.name}>
+                            {data.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    );
+                  }
                   if (field === "type") {
                     return (
                       <div className="form-group" key={idx}>
@@ -567,9 +600,7 @@ export default class BankLedger extends Component {
                         type={
                           field === "amount"
                             ? "number"
-                            : field === "date"
-                            ? "date"
-                            : "text"
+                            : field === "date" ?? "date"
                         }
                         className="form-control"
                         value={newLedger[field]}
