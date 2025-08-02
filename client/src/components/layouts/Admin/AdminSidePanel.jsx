@@ -97,6 +97,13 @@ export default class SidePanel extends Component {
                 style={{ fontSize: "20px" }} aria-hidden="true"></i>
                   {currLocation === "/viewCategory" ? <b>Category</b> : "Category"}
                 </li>
+              </Link>  
+              <Link to="/viewLabel" style={{ textDecoration: "none" }}>
+                <li className="nav-item list-group-item text-dark border-0 my-1 myList">
+                <i class="fas fa-clipboard mr-4"
+                style={{ fontSize: "20px" }} aria-hidden="true"></i>
+                  {currLocation === "/viewLabel" ? <b>Label</b> : "Label"}
+                </li>
               </Link>                            
               <Link to="/viewProduct" style={{ textDecoration: "none" }}>
                 <li className="nav-item list-group-item text-dark border-0 my-1 myList">

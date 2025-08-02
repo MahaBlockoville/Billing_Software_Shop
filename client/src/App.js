@@ -60,6 +60,9 @@ import SalePersonReport from "./components/layouts/Admin/Reports/SalePersonRepor
 import QuotationList from "./components/layouts/Quotation";
 import GenerateQuotationsReport from "./components/layouts/Admin/GenerateQuotationReport";
 import SupplierReport from "./components/layouts/Admin/Reports/SupplierReport";
+import ViewLabel from "./components/layouts/Admin/ViewLabel";
+import AddLabel from "./components/layouts/Admin/AddLabel";
+import EditLabel from "./components/layouts/Admin/EditLabel";
 
 export default class App extends Component {
   render() {
@@ -102,6 +105,9 @@ export default class App extends Component {
               <Route exact path="/dayBook" component={DayBook} />
               <Route exact path="/addExpense" component={AddExpense} />
 
+              <Route exact path="/viewLabel" component={ViewLabel} />
+              <Route exact path="/addLabel" component={AddLabel} />
+              <Route exact path="/editLabel/:id" component={EditLabel} />
 
               <Route exact path="/viewCategory" component={ViewCategory} />
               <Route exact path="/addCategory" component={AddCategory} />
