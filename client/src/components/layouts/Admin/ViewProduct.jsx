@@ -217,6 +217,7 @@ export default class ViewProduct extends Component {
                                   <th>Variant</th>
                                   <th>Category</th>
                                   <th>Supplier</th>
+                                  <th>HSN</th>
                                   <th></th>
                                   <th></th>
                                 </thead>
@@ -236,6 +237,7 @@ export default class ViewProduct extends Component {
                                           data.supplier.contact_person
                                         : ""}
                                     </td>
+                                    <td>{data.hsn ? data.hsn : ''}</td>
                                     <td>
                                       <Link
                                         to={`/editProduct/${data._id}`}
