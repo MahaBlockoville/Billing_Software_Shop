@@ -717,7 +717,7 @@ router.post("/searchSale", auth, roleMiddleware, async (req, res) => {
 router.get("/getSalesCreditReport", auth, roleMiddleware, async (req, res) => {
   const matchStage = {
     payment_type: 'Credit',
-    is_settled: false
+    //saleid: Types.ObjectId('6890574aa23a0a003cd1e90e')
   };
   if (Array.isArray(req.userQuery)) {
     matchStage.userid = { $in: req.userQuery.map((id) => Types.ObjectId(id)) };
@@ -731,7 +731,7 @@ router.get("/getSalesCreditReport", auth, roleMiddleware, async (req, res) => {
   const totalCount = await Ledger.countDocuments(matchStage);
   console.log('totalCount', totalCount);
 
-  const salesList = await Ledger.aggregate([
+  const salesListResult = await Ledger.aggregate([
     { $match: matchStage },
     {
       $addFields: {
@@ -745,25 +745,40 @@ router.get("/getSalesCreditReport", auth, roleMiddleware, async (req, res) => {
       }
     },
     { $sort: { created_at: -1 } },
-    { $skip: skip },
-    { $limit: limit },
+    { $skip: 1 },
     {
-      $lookup: {
-        from: 'sales',
-        localField: 'saleid',
-        foreignField: '_id',
-        as: 'saleDetails'
-      }
-    },
-    {
-      $unwind: {
-        path: '$saleDetails',
-        preserveNullAndEmptyArrays: true
+      $facet: {
+        data: [
+          { $skip: skip },
+          { $limit: limit },
+          {
+            $lookup: {
+              from: 'sales',
+              localField: 'saleid',
+              foreignField: '_id',
+              as: 'saleDetails'
+            }
+          },
+          {
+            $unwind: {
+              path: '$saleDetails',
+              preserveNullAndEmptyArrays: true
+            }
+          }
+        ],
+        totalAmount: [
+          {
+            $group: {
+              _id: null,
+              total: { $sum: "$debit_amount_num" }
+            }
+          }
+        ]
       }
     }
   ]);
-  console.log('salesList', salesList);
-
+  const salesList = salesListResult[0].data || [];
+  console.log("salesList", salesList);
   res.send({
     totalItems: totalCount,
     totalPages: Math.ceil(totalCount / limit),
