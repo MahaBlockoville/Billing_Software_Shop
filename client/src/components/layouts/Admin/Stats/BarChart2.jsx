@@ -40,7 +40,7 @@ export default class BarChart2 extends Component {
     let teamDict = {};
 
     this.state.saleList.forEach((emp) => {
-      if(emp.inward) {
+      if(emp.inward && emp.inward.product && emp.inward.product.category) {
         if (!teamDict[emp.inward.product.category.name]) {
           teamDict[emp.inward.product.category.name] = 1;
         } else {

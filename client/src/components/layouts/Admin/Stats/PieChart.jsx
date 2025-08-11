@@ -36,10 +36,12 @@ export default class PieChart extends Component {
     let teamDict = {};
 
     this.state.inwardList.forEach((emp) => {
-      if (!teamDict[emp.product.category.name]) {
-        teamDict[emp.product.category.name] = 1;
-      } else {
-        teamDict[emp.product.category.name]++;
+      if(emp.product && emp.product.category) {
+        if (!teamDict[emp.product.category.name]) {
+          teamDict[emp.product.category.name] = 1;
+        } else {
+          teamDict[emp.product.category.name]++;
+        }
       }
     });
 

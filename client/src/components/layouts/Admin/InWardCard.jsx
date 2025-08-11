@@ -255,10 +255,10 @@ import { withRouter } from 'react-router-dom';
             </tr>
          {inwardList.map((data, index) => (
            <tr>
-                <td>{data.product.name} </td>
-                <td> {data.product.model} </td>
-                <td> {data.product.variant} </td>
-                <td> {data.product.color}</td>
+                <td>{data.product && data.product.name ? data.product.name : ''} </td>
+                <td> {data.product && data.product.model ? data.product.model : ''} </td>
+                <td> {data.product && data.product.variant ? data.product.variant : ''} </td>
+                <td> {data.product && data.product.color ? data.product.color : ''}</td>
                 <td>{data.imei_number}</td>
                 <td>{data.gst_percentage}</td>
                 <td>{data.purchase_value}</td>
@@ -298,7 +298,7 @@ import { withRouter } from 'react-router-dom';
                   onChange={(e) => this.handleCheckboxChange(e, data._id)}
                 />
                 </td>
-                <td>{data.product.name} - {data.product.model} - {data.product.variant} - {data.product.color}</td>
+                <td>{data.product && data.product.name ? data.product.name : ''} - {data.product && data.product.model ? data.product.model : ''} - {data.product && data.product.variant ? data.product.variant : ''} - {data.product && data.product.color ? data.product.color : ''}</td>
                 <td>{data.imei_number} <br/>
                 <div style={{display: 'none'}} ref={this.downloadRef} className="HpQrcode">
                 <Barcode id="barCodeEl"  value={data.imei_number}renderer={'canvas'} width={1} height={50} size={50} displayValue={false} style={{ margin: '20px' }}/>
