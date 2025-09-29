@@ -304,7 +304,7 @@ router.get("/getSalesLedgerList", auth, roleMiddleware, async (req, res) => {
       matchStage.userid = Types.ObjectId(req.userQuery);
     }
 
-    const { from, to } = req.query;
+    const { from, to, branch } = req.query;
     const dateFilterExpr = [];
 
     if (from) {
@@ -312,6 +312,18 @@ router.get("/getSalesLedgerList", auth, roleMiddleware, async (req, res) => {
     }
     if (to) {
       dateFilterExpr.push({ $lte: [{ $toDate: "$dol" }, new Date(to)] });
+    }
+    if (branch && branch != 'All') {
+      console.log("ledgerBranch", branch);
+      dateFilterExpr.push({
+        $expr: {
+          $regexMatch: {
+            input: "$branch",
+            regex: `^${branch.trim()}$`,
+            options: "i"
+          }
+        }
+      });    
     }
 
     const groupedResult = await Ledger.aggregate([

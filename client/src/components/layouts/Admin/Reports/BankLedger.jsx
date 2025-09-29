@@ -41,6 +41,7 @@ export default class BankLedger extends Component {
     },
     labelList: [],
     branchList: [],
+    searchBranch: "",
     from_branch: "",
     to_branch: "",
     currentPage: 1,
@@ -70,10 +71,12 @@ export default class BankLedger extends Component {
 
 
   handleSearch = async () => {
-    const {  from, to } = this.state;
+    const {  from, to, searchBranch } = this.state;
     const params = new URLSearchParams();
     if (from) params.append('from', from);
     if (to) params.append('to', to);
+    if(searchBranch) params.append("branch", searchBranch);
+
     console.log('params', params);
     try {
       const res = await api.get(`${process.env.REACT_APP_API_URL}/api/sale/getSalesLedgerList?${params.toString()}`);
@@ -726,6 +729,21 @@ export default class BankLedger extends Component {
                           onChange={(e) => this.setState({ to: e.target.value })}
                         />
                       </div>
+                      <div>
+                          <label htmlFor="team">Branch</label>
+                          <select className="form-control"
+                        value={this.state.searchBranch}
+                        onChange={(e) =>
+                                  this.onBranchSelect('searchBranch',e.target.value)
+                                }>
+                        <option value={"All"}>All</option>
+                        {this.state.branchList.map((data) => (
+                            <option value={data.name}>{data.name}</option>
+                        ))
+                        }
+                        <option value={"None"}>None</option>
+                        </select>
+                        </div>
                       <button className="btn btn-primary" onClick={this.handleSearch}>
                         Search
                       </button>
