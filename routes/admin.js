@@ -793,6 +793,12 @@ router.get('/incentiveReport', auth, roleMiddleware, async (req, res) => {
       { $match: query },  // Step 1: Match records
       { $unwind: "$product_list" },
       {
+        $match: {
+          "product_list.discount": 0, 
+          "product_list.is_gift": false
+        }
+      },
+      {
         $lookup: {
           from: "products",
           let: { rawLabel: "$product_list.selectionOption.label" },
