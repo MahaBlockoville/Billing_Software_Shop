@@ -10,6 +10,7 @@ const productSchema = new Schema({
   variant: { type: String },
   model: { type: String },
   hsn: { type: Number },
+  gst_percentage: {type: String, default: '0'},
   category: { type: Object },
   supplier: { type: Object },
   purchase_value: { type: String },

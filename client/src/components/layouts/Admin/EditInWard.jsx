@@ -130,6 +130,7 @@ export default class EditInWard extends Component {
       name: currentProduct[0].name,
       model: currentProduct[0].model,
       variant: currentProduct[0].variant,
+      gst_percentage: currentProduct[0].gst_percentage,
       color: currentProduct[0].color,
       category: currentProduct[0].category.name,
       selectionOption: {

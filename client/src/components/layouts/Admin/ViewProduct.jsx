@@ -218,6 +218,7 @@ export default class ViewProduct extends Component {
                                   <th>Category</th>
                                   <th>Supplier</th>
                                   <th>HSN</th>
+                                  <th>GST</th>
                                   <th></th>
                                   <th></th>
                                 </thead>
@@ -238,6 +239,7 @@ export default class ViewProduct extends Component {
                                         : ""}
                                     </td>
                                     <td>{data.hsn ? data.hsn : ''}</td>
+                                    <td>{data.gst_percentage ? data.gst_percentage : ''}</td>
                                     <td>
                                       <Link
                                         to={`/editProduct/${data._id}`}

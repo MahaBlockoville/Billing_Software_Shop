@@ -13,7 +13,7 @@ const { Types } = require("mongoose");
 router.post("/addProduct", auth, async (req, res) => {
   try {
 
-    let { name, variant, model, color, supplier, category, hsn, selling_value, purchase_value, incentive_value } = req.body;
+    let { name, variant, model, color, supplier, category, hsn, selling_value, purchase_value, incentive_value, gst_percentage } = req.body;
     // validation
     if (
       !name ||
@@ -33,7 +33,7 @@ router.post("/addProduct", auth, async (req, res) => {
     if(!req.body.product_id) {
       const newProduct = new Product({
         name, variant, model, color, supplier: supplier_value, category: category_value, 
-        hsn, selling_value, purchase_value, userid: req.user, incentive_value
+        hsn, selling_value, purchase_value, userid: req.user, incentive_value, gst_percentage
       });
       const savedProduct = await newProduct.save();
       res.json(savedProduct);
@@ -41,7 +41,8 @@ router.post("/addProduct", auth, async (req, res) => {
       Product.findOneAndUpdate(
         { _id: req.body.product_id },
         {
-          name, variant, model, color, supplier: supplier_value, category: category_value, hsn, selling_value, purchase_value, incentive_value
+          name, variant, model, color, supplier: supplier_value, category: category_value, hsn, selling_value, 
+          purchase_value, incentive_value,gst_percentage
         },
         { new: true },
         async (err, result) =>{

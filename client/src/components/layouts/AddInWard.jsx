@@ -108,6 +108,7 @@ class AddInWard extends Component {
       name: currentProduct[0].name,
       model: currentProduct[0].model,
       variant: currentProduct[0].variant,
+      gst_percentage: currentProduct[0].gst_percentage,
       color: currentProduct[0].color,
       purchase_value: currentProduct[0].purchase_value,
       initial_purchase_value: currentProduct[0].purchase_value,
@@ -491,6 +492,7 @@ class AddInWard extends Component {
                                   <input
                                     type="number"
                                     name="gst_percentage"
+                                    value={this.state.gst_percentage}
                                     className="form-control mb-3 "
                                     placeholder="GST Percentage"
                                     onChange={this.onChange}
