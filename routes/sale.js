@@ -801,7 +801,7 @@ router.get("/getSalesCreditReport", auth, roleMiddleware, async (req, res) => {
 
 router.post("/addLedgerEntry", auth, async (req, res) => {
   try {
-    const { label, branch, dol, credit_amount, debit_amount, type } = req.body;
+    const { label, branch, dol, credit_amount, debit_amount, type, remark } = req.body;
     console.log("createLedger", req.body);
     let createLedger;
     if(req.body.ledgerId) {
@@ -816,6 +816,7 @@ router.post("/addLedgerEntry", auth, async (req, res) => {
           is_settled: true,
           credit_amount: credit_amount,
           debit_amount: debit_amount,
+          remark: remark
         },
       );
       createLedger.save();
@@ -830,6 +831,7 @@ router.post("/addLedgerEntry", auth, async (req, res) => {
           is_settled: true,
           credit_amount: credit_amount,
           debit_amount: debit_amount,
+          remark: remark
         },
       );
       createLedger.save();

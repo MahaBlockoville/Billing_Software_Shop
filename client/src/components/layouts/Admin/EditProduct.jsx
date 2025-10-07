@@ -21,6 +21,7 @@ class EditProduct extends Component {
       hsn: "",
       category: "",
       supplier: "",
+      gst_percentage: "",
       categoryList: [],
       supplierList: [],
       disabled: false,
@@ -58,12 +59,13 @@ class EditProduct extends Component {
 
     const {
       name, model, color, variant, category, supplier,
-      product_id, hsn, selling_value, purchase_value,incentive_value
+      product_id, hsn, selling_value, purchase_value,incentive_value, gst_percentage
     } = this.state;
 
     try {
       const newUser = await api.post(process.env.REACT_APP_API_URL +"/api/product/addProduct", {
-        name, model, color, variant, category, supplier, product_id, hsn, selling_value, purchase_value,incentive_value
+        name, model, color, variant, category, supplier, product_id, hsn, 
+        selling_value, purchase_value,incentive_value, gst_percentage
       });
 
       toast.notify("Added new product", {
@@ -205,6 +207,19 @@ class EditProduct extends Component {
                                   value={this.state.variant}
                                   className="form-control"
                                   placeholder="Variant"
+                                  onChange={this.onChange}
+                                  required
+                                />
+                              </div>
+                              <div className="col">
+                                {/* name */}
+                                <label htmlFor="name">GST Percentage</label>
+                                <input
+                                  type="text"
+                                  name="gst_percentage"
+                                  value={this.state.gst_percentage}
+                                  className="form-control"
+                                  placeholder="GST Percentage"
                                   onChange={this.onChange}
                                   required
                                 />

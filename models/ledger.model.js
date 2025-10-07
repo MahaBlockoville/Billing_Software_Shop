@@ -11,6 +11,7 @@ const ledgerSchema = new Schema({
   credit_amount: {type: String},
   debit_amount: { type: String },
   branch: { type: String }, // Added reference to Admin  
+  remark: {type: String, default: 'None'},
   is_settled: { type: Boolean, default: false},
   ledgerid: { type: mongoose.Schema.Types.ObjectId, ref: "Ledger" }, // Added reference to Ledger  
   userid: { type: mongoose.Schema.Types.ObjectId, ref: "Admin" }, // Added reference to Admin  

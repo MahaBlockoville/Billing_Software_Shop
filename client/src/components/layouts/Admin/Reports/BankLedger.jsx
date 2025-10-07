@@ -38,6 +38,7 @@ export default class BankLedger extends Component {
       amount: "",
       date: moment().format("YYYY-MM-DD"),
       type: "credit",
+      remark: ""
     },
     labelList: [],
     branchList: [],
@@ -157,6 +158,7 @@ export default class BankLedger extends Component {
         amount: "",
         date: moment().format("YYYY-MM-DD"),
         type: "credit",
+        remark: ""
       },
     });
   };
@@ -186,6 +188,7 @@ export default class BankLedger extends Component {
         amount: ledger.credit_amount > 0 ? ledger.credit_amount : ledger.debit_amount,
         date: ledger.dol,
         type: ledger.type,
+        remark: ledger.remark
       },
     });
   };
@@ -214,6 +217,7 @@ export default class BankLedger extends Component {
       credit_amount: (newLedger.type === "credit" || newLedger.type === "scheme")? newLedger.amount : 0,
       debit_amount: newLedger.type === "debit" ? newLedger.amount : 0,
       type: newLedger.type,
+      remark: newLedger.remark
     };
 
     try {
@@ -251,7 +255,7 @@ export default class BankLedger extends Component {
   };
 
   downloadCSV = () => {
-    const headers = ["Date", "Details", "Branch", "PayType", "Credit", "Debit"];
+    const headers = ["Date", "Details", "Branch", "PayType", "Credit", "Debit", "Remark"];
     const rows = this.state.itemList.map((data) => [
       data.dol,
       data.label,
@@ -259,6 +263,7 @@ export default class BankLedger extends Component {
       data.payment_type,
       data.credit_amount,
       data.debit_amount,
+      data.remark
     ]);
   
     const csvContent =
@@ -534,7 +539,7 @@ export default class BankLedger extends Component {
               </button>
             </div>
             <div className="modal-body">
-              {[ "label", "branch", "amount", "date", "type"].map(
+              {[ "label", "branch", "amount", "date", "type", "remark"].map(
                 (field, idx) => {
                   if (field === "label") {
                     return (
@@ -554,6 +559,22 @@ export default class BankLedger extends Component {
                         ))}
                       </select>
                     </div>
+                    );
+                  }
+                  if(field === "remark") {
+                    return (
+                      <div className="form-group" key={idx}>
+                        <label>
+                          {field.charAt(0).toUpperCase() + field.slice(1)}
+                        </label>
+                        <input
+                          name={field}
+                          type="text"
+                          className="form-control"
+                          value={newLedger[field]}
+                          onChange={this.handleAddLedgerChange}
+                        />
+                      </div>
                     );
                   }
                   if (field === "type") {

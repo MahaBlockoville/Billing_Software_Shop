@@ -20,6 +20,9 @@ export default class SalePersonReport extends Component {
       loading: true,
       total_revenue: "",
       total_expense: "",
+      fromDate: "",
+      toDate: "", 
+      search: ""   
     };
   }
 
@@ -38,15 +41,38 @@ export default class SalePersonReport extends Component {
   onChange = (e) => this.setState({ [e.target.name]: e.target.value });
 
   onSearchChange = (e) => {
-    const search = e.target.value.toLowerCase();
-    const filtered = this.state.incentiveList.filter((item) =>
-      item.sales_person.toLowerCase().includes(search) ||
-      item.product_name.toLowerCase().includes(search) ||
-      item.branch.toLowerCase().includes(search) ||
-      item.date.toLowerCase().includes(search)
-    );
+    this.setState({ search: e.target.value.toLowerCase() }, this.applyFilters);
+  };
   
-    this.setState({ search, filteredList: filtered });
+  applyFilters = () => {
+    const { search, fromDate, toDate, incentiveList } = this.state;
+  
+    const filtered = incentiveList.filter((item) => {
+      const matchesSearch =
+        item.sales_person.toLowerCase().includes(search) ||
+        item.product_name.toLowerCase().includes(search) ||
+        item.branch.toLowerCase().includes(search) ||
+        item.date.toLowerCase().includes(search);
+  
+      const itemDate = new Date(item.date); // Ensure your item.date is in 'YYYY-MM-DD' format
+      const from = fromDate ? new Date(fromDate) : null;
+      const to = toDate ? new Date(toDate) : null;
+  
+      const matchesFromDate = from ? itemDate >= from : true;
+      const matchesToDate = to ? itemDate <= to : true;
+  
+      return matchesSearch && matchesFromDate && matchesToDate;
+    });
+  
+    this.setState({ filteredList: filtered });
+  };  
+
+  onFromDateChange = (e) => {
+    this.setState({ fromDate: e.target.value }, this.applyFilters);
+  };
+  
+  onToDateChange = (e) => {
+    this.setState({ toDate: e.target.value }, this.applyFilters);
   };
 
   downloadCSV = () => {
@@ -98,18 +124,34 @@ export default class SalePersonReport extends Component {
                     <div className="col mt-3" style={props}>
                     <h4>Incentive Report</h4>
 
-                    <div className="d-flex justify-content-between align-items-center my-6">
-                    <input
+                    <div className="d-flex justify-content-between align-items-center my-3 gap-2 flex-wrap">
+                      <input
                         type="text"
                         className="form-control w-25"
                         placeholder="Search by SalesPerson, Product or Branch"
                         value={this.state.search}
                         onChange={this.onSearchChange}
-                    />
-                    <button className="btn btn-success" onClick={this.downloadCSV}>
+                      />
+
+                      <input
+                        type="date"
+                        className="form-control w-auto"
+                        value={this.state.fromDate}
+                        onChange={this.onFromDateChange}
+                      />
+
+                      <input
+                        type="date"
+                        className="form-control w-auto"
+                        value={this.state.toDate}
+                        onChange={this.onToDateChange}
+                      />
+
+                      <button className="btn btn-success" onClick={this.downloadCSV}>
                         Download
-                    </button>
+                      </button>
                     </div>
+
 
                       <div className="container">
                         {/* branch list */}
