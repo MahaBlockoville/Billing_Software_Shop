@@ -11,7 +11,8 @@ class GenerateSalesReport extends Component {
     this.state = {
         sale_id: '',
         salesCount: '',
-        total: ''
+        total: '',
+        loading: true,
     };
     this.reportTemplateRef = React.createRef();
   }
@@ -51,9 +52,7 @@ class GenerateSalesReport extends Component {
 
     this.setState({ total });
     console.log(salesData.data, 'salesData')
-    this.setState({
-      ...salesData.data,
-    });
+    this.setState({ ...salesData.data, loading: false }); // ← set loading false here
   };
 
 handleGeneratePdf = (e) => {
@@ -77,20 +76,24 @@ handleGeneratePdf = (e) => {
   };
 
   render() {
+    const { loading } = this.state;
+  
     return (
-        <div className="text-center">
+      <div className="text-center">
         <input
-        onClick={this.handleGeneratePdf}
-        type="button"
-        value="Invoice"
-        className="btn"
-        style={{backgroundColor: 'black', color: 'white'}}
+          onClick={this.handleGeneratePdf}
+          type="button"
+          value="Invoice"
+          className="btn"
+          style={{ backgroundColor: 'black', color: 'white' }}
         />
-        <div ref={this.reportTemplateRef}>
-        <ReportTemplate {...this.state} />
-        </div>
-        </div>
-    )
+        {!loading && (   // ← only render when data is ready
+          <div ref={this.reportTemplateRef}>
+            <ReportTemplate {...this.state} />
+          </div>
+        )}
+      </div>
+    );
   }
 }
 
