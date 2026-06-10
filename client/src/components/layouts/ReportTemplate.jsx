@@ -20,6 +20,7 @@ class ReportTemplate extends Component {
   componentDidMount() {
     // Dynamically set the image source based on branchAdminId
     const { branchAdminId } = this.props;
+    console.log("Branch Admin ID:", branchAdminId); // Debugging log
     if (branchAdminId) {
       try {
         const imagePath = require(`../../assets/images/${branchAdminId}.jpeg`);
