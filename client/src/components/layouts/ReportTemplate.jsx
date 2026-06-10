@@ -2,7 +2,6 @@ import React, { Component } from "react";
 import "../../assets/billTemplate.css";
 import { ToWords } from 'to-words';
 import moment from 'moment';
-import demo  from "../../assets/images/67f82a0f263f5b0057e0a197.jpeg";
 
 const toWords = new ToWords();
 let body = document.querySelector('body');
@@ -10,19 +9,35 @@ let body = document.querySelector('body');
 body.style.setProperty('-webkit-print-color-adjust', 'exact');
 
 class ReportTemplate extends Component {
-  constructor() {
-    super();
+  constructor(props) {
+    super(props);
     this.state = {
       ...this.props,
+      imageSrc: null, // State to hold the dynamic image source
     };
   }
 
+  componentDidMount() {
+    // Dynamically set the image source based on branchAdminId
+    const { branchAdminId } = this.props;
+    if (branchAdminId) {
+      try {
+        const imagePath = require(`../../assets/images/${branchAdminId}.jpeg`);
+        this.setState({ imageSrc: imagePath });
+      } catch (error) {
+        console.error("Image not found for branchAdminId:", branchAdminId);
+      }
+    }
+  }
+
   render() {
+    const { imageSrc } = this.state;
+
     return (
       <div className="bill-template">
        <table className="table" style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
     <tr style={{border: '3px solid black', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
-    <td className="header-cell" id="header-cell" colspan="4" rowspan="4" style={{backgroundImage: `url('${demo}')`, backgroundRepeat: "no-repeat", border: '3px solid black', backgroundPosition: 'right', backgroundSize: '200px', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
+    <td className="header-cell" id="header-cell" colspan="4" rowspan="4" style={{backgroundImage: imageSrc ? `url('${imageSrc}')` : 'none', backgroundRepeat: "no-repeat", border: '3px solid black', backgroundPosition: 'right', backgroundSize: '200px', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact'}}>
       <div className="header_cell_shop_details">
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', fontSize: '25px', fontWeight: 'bold'}}>{this.props.branchName}</div>
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', fontSize: '17px', fontWeight: 'normal'}}>{this.props.branchAddress}</div>
